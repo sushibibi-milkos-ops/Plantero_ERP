@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Logotype } from '@/components/logotype';
+import { Logotype, PRODUCT_NAME } from '@/components/logotype';
 import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Giriş' };
@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           (14px) idi, hiçbir yerde 13px kullanılmıyordu. */}
       <div className="mb-8 flex flex-col items-center gap-3">
         <Logotype size="lg" />
-        <p className="text-[13px] text-muted-foreground">Bigetaş Biyoteknoloji · Üretim ve finans ikizi</p>
+        <p className="text-[13px] text-muted-foreground"><span className="font-semibold text-foreground">{PRODUCT_NAME}</span> · Bigetaş Biyoteknoloji · Üretim ve finans ikizi</p>
       </div>
       <div className="rounded-xl border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)]">
         {/* login-01: h1 16px/600 → 20px/500 (tracking -0.01em) — puan kartı h1 için 20-24px/medium

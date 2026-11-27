@@ -28,7 +28,7 @@ async function sandboxSend(): Promise<MessageResult> {
 async function liveSend(input: EmailInput): Promise<MessageResult> {
   try {
     const info = await getTransporter().sendMail({
-      from: process.env.SMTP_FROM ?? 'Plantero ERP <noreply@plantero.local>',
+      from: process.env.SMTP_FROM ?? 'ResanPro <noreply@plantero.local>',
       to: input.to,
       subject: input.subject,
       text: input.body,

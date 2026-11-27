@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LogOut, LayoutDashboard } from 'lucide-react';
 import { requirePermission } from '@/lib/auth';
-import { Logotype } from '@/components/logotype';
+import { Logotype, PRODUCT_NAME } from '@/components/logotype';
 import { OperatorClock } from '@/components/operator-clock';
 import { operatorLogout } from '@/modules/production/actions';
 
@@ -15,7 +15,7 @@ export default async function OperatorLayout({ children }: { children: React.Rea
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="flex h-16 items-center gap-4 border-b border-border/60 bg-card px-4 sm:px-6">
         <Logotype size="md" />
-        <span className="hidden text-sm text-muted-foreground sm:inline">Operatör terminali</span>
+        <span className="hidden text-sm text-muted-foreground sm:inline">{PRODUCT_NAME} · Operatör terminali</span>
         <div className="ml-auto flex items-center gap-3">
           <OperatorClock />
           <span className="hidden max-w-[160px] truncate text-sm font-medium sm:inline">{user.fullName}</span>

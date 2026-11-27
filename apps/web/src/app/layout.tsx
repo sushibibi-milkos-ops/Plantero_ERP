@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Plantero ERP', template: '%s · Plantero' },
-  description: 'Plantero — bitkisel gıda üretiminin dijital ikizi',
-  applicationName: 'Plantero ERP',
+  title: { default: 'ResanPro', template: '%s · ResanPro' },
+  description: 'ResanPro — Plantero (Bigetaş Biyoteknoloji) üretim ve finans dijital ikizi',
+  applicationName: 'ResanPro',
 };
 
 export const viewport: Viewport = {

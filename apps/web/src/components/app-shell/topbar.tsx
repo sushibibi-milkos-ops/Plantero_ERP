@@ -25,7 +25,7 @@ type Crumb = { label: string; href?: string };
 /** Yol → breadcrumb parçaları. Bilinmeyen id segmentleri kısaltılarak gösterilir. */
 export function buildCrumbs(pathname: string): Crumb[] {
   const match = matchNav(pathname);
-  if (!match) return [{ label: 'Plantero' }];
+  if (!match) return [{ label: 'ResanPro' }];
   const { group, item } = match;
   const crumbs: Crumb[] = [];
   if (group.items.length > 1 || group.items[0]!.href !== item.href) {
