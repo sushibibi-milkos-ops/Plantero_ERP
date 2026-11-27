@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./ios3.css";
 
 /* Koyu tema: next-themes class stratejisi (<html class="dark">) */
 @custom-variant dark (&:is(.dark *));
@@ -16,13 +17,11 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Tasarım token'ları — iPadOS tasarım dili (tint: Plantero yeşili)    */
+/* Tasarım token'ları — iOS 3.0 (2009) skeuomorfik dil; tint: Plantero yeşili */
 /* ------------------------------------------------------------------ */
 @theme inline {
-  /* Sistem yazı yığını: Apple cihazlarda SF Pro (optik boyutlandırma tarayıcıda otomatik),
-     diğer platformlarda Inter yedeği. Inter, `system-ui`'den ÖNCE — Linux/Windows'ta system-ui
-     rastgele bir yüze (DejaVu vb.) düşüyordu. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
+  /* iOS 3 yazı yığını: Helvetica Neue / Helvetica / Arial; Inter yalnızca bunların hiçbiri yoksa yedek. */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, var(--font-inter), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* iOS tip ölçeği: gövde 15px (text-sm), ikincil 13px (text-xs), giriş/büyük gövde 17px (text-base) */
@@ -95,111 +94,132 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Açık tema — iOS "grouped background" zemini, beyaz kartlar, tek tint: Plantero yeşili.
-   İkincil metin #6E6E73 sınıfında (beyaz üstünde 5,0:1, gruplu zeminde 4,7:1 — WCAG AA);
-   iOS'un #8E8E93'ü küçük boyutta AA'yı geçemediği için kullanılmadı. */
+/* Açık tema — iOS 3 gruplu tablo zemini (pinstripe #c5ccd4), beyaz gruplu kartlar, tint: Plantero yeşili.
+   İkincil metin #465068 (beyaz üstünde 7:1, pinstripe üstünde ≥4,5:1 — WCAG AA). */
 :root {
-  --radius: 12px;
-  --background: oklch(0.963 0.004 286);
-  --foreground: oklch(0.2 0.004 286);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.004 286);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.004 286);
-  --primary: oklch(0.51 0.145 152);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.935 0.004 286);
-  --secondary-foreground: oklch(0.25 0.004 286);
-  --muted: oklch(0.945 0.004 286);
-  --muted-foreground: oklch(0.52 0.008 286);
-  --accent: oklch(0.945 0.004 286);
-  --accent-foreground: oklch(0.2 0.004 286);
-  --destructive: oklch(0.577 0.235 27.3);
-  --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.55 0.15 152);
-  --warning: oklch(0.75 0.17 70);
-  --info: oklch(0.55 0.17 255);
-  /* Ayraç: 1px @ %8 siyah = hairline (iOS separator). `input`: alan çerçevesi gereken yerler (seçici vb.) */
-  --border: oklch(0 0 0 / 8%);
-  --input: oklch(0 0 0 / 14%);
-  --ring: oklch(0.51 0.145 152);
-  /* iOS "tertiary fill" — #767680 @ %12: arama alanı, metin girişi, segment zemini */
-  --fill: oklch(0.569 0.015 286 / 12%);
-  /* Tint zemin üstündeki metin için koyultulmuş tonlar (rozet: tint %15 zemin + bu metin) */
-  --ink-primary: oklch(0.42 0.12 152);
-  --ink-success: oklch(0.42 0.12 152);
-  --ink-info: oklch(0.45 0.16 255);
-  --ink-warning: oklch(0.46 0.12 65);
-  --ink-danger: oklch(0.49 0.21 27);
-  --chart-1: oklch(0.55 0.16 152);
-  --chart-2: oklch(0.6 0.15 250);
-  --chart-3: oklch(0.72 0.17 70);
-  --chart-4: oklch(0.65 0.2 20);
-  --chart-5: oklch(0.6 0.12 300);
-  /* Kenar çubuğu: yarı saydam materyal (backdrop-blur ile birlikte) */
-  --sidebar: oklch(0.975 0.003 286 / 72%);
-  --sidebar-foreground: oklch(0.28 0.004 286);
-  --sidebar-primary: oklch(0.51 0.145 152);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.51 0.145 152 / 14%);
-  --sidebar-accent-foreground: oklch(0.42 0.12 152);
-  --sidebar-border: oklch(0 0 0 / 8%);
-  --sidebar-ring: oklch(0.51 0.145 152);
-  --material: oklch(0.963 0.004 286 / 72%);
-  /* Telefon kabuğu ölçüleri: alt sekme çubuğu 56px + güvenli alan, üst bar 48px + çentik.
-     `main` alt dolgusu, yapışkan eylem şeritleri ve tablo başlıkları bu değişkenlerden hesaplanır. */
+  --radius: 10px;
+  --background: #c5ccd4;
+  --foreground: #14171c;
+  --card: #ffffff;
+  --card-foreground: #14171c;
+  --popover: #ffffff;
+  --popover-foreground: #14171c;
+  --primary: #1f7a67;
+  --primary-foreground: #ffffff;
+  --secondary: #e6e8ec;
+  --secondary-foreground: #1c1f24;
+  --muted: #e9ecf0;
+  --muted-foreground: #465068;
+  --accent: #e3eeeb;
+  --accent-foreground: #14171c;
+  --destructive: #c4271a;
+  --destructive-foreground: #ffffff;
+  --success: #2a8a4f;
+  --warning: #e0901a;
+  --info: #2b6cb0;
+  /* Ayraç: iOS tablo satır ayracı (#d9d9d9 ≈ border/60 beyaz üstünde). `input`: alan çerçevesi #b5b5b5 */
+  --border: #c6c6c9;
+  --input: #b5b5b5;
+  --ring: #3aa08a;
+  --fill: rgb(60 70 90 / 10%);
+  /* Tint zemin üstündeki metin için koyultulmuş tonlar */
+  --ink-primary: #186461;
+  --ink-success: #1d6b3b;
+  --ink-info: #1f5a96;
+  --ink-warning: #8a5300;
+  --ink-danger: #b3261e;
+  --chart-1: #2f8a76;
+  --chart-2: #3b82c4;
+  --chart-3: #d99a14;
+  --chart-4: #d9534f;
+  --chart-5: #7a5cb8;
+  --sidebar: #c5ccd4;
+  --sidebar-foreground: #14171c;
+  --sidebar-primary: #1f7a67;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3eeeb;
+  --sidebar-accent-foreground: #186461;
+  --sidebar-border: #a9abae;
+  --sidebar-ring: #3aa08a;
+  --material: #dfe3e8;
+  --material-solid: #dfe3e8;
+  --scrim: rgb(0 0 0 / 42%);
+  /* Telefon kabuğu ölçüleri: alt sekme çubuğu 56px + güvenli alan, üst bar 48px + çentik. */
   --tabbar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
   --topbar-h: calc(3rem + env(safe-area-inset-top, 0px));
-  --material-solid: oklch(0.963 0.004 286 / 94%);
-  --scrim: oklch(0 0 0 / 32%);
+  /* iOS 3 imzası: pinstripe zemin ve parlak (glossy) gradyanlar — yalnızca CSS, görsel dosya yok */
+  --pinstripe: repeating-linear-gradient(90deg, #c5ccd4 0 3px, #cbd2d8 3px 4px, #c5ccd4 4px 7px, #dbe1e7 7px 8px);
+  --chrome: linear-gradient(to bottom, #6fc3ad 0%, #3a9a84 22%, #2f8a76 49%, #267b68 50%, #2a8470 78%, #1d6857 100%);
+  --chrome-border: #14493f;
+  --chrome-hi: rgb(255 255 255 / 30%);
+  --group-border: #a9abae;
+  --group-sep: #d9d9d9;
+  --section-ink: #4c566c;
 }
 
-/* Koyu tema — saf siyah zemin, #1C1C1E gruplu kartlar, #2C2C2E yükseltilmiş yüzeyler */
+/* Koyu tema — iOS 3'te yoktu; "siyah parlak" varyant (iPod uygulaması gibi): siyah pinstripe,
+   #1C1C1E gruplu kartlar. Aynı token seti iOS 3 uyarı kutusu/açılır menü/popover yüzeylerinde de
+   (açık temada bile) kullanılır: koyu yüzey içindeki metin/alan/rozet otomatik açık tonlara döner. */
+.dark,
+[data-slot="dialog-content"],
+[data-slot="popover-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="select-content"],
+[data-slot="tooltip-content"] {
+  --background: #000000;
+  --foreground: #f2f2f7;
+  --card: #1c1c1e;
+  --card-foreground: #f2f2f7;
+  --popover: #26282f;
+  --popover-foreground: #f2f2f7;
+  --primary: #5cc4aa;
+  --primary-foreground: #04201a;
+  --secondary: #2c2c2e;
+  --secondary-foreground: #f2f2f7;
+  --muted: #262628;
+  --muted-foreground: #b4bac6;
+  --accent: #2c2c2e;
+  --accent-foreground: #f2f2f7;
+  --destructive: #ff6b5e;
+  --destructive-foreground: #1a0503;
+  --success: #5ad186;
+  --warning: #ffbf47;
+  --info: #6ab0ff;
+  --border: #3a3a3c;
+  --input: #48484a;
+  --ring: #5cc4aa;
+  --fill: rgb(255 255 255 / 12%);
+  --ink-primary: #8ee0c8;
+  --ink-success: #8be0a8;
+  --ink-info: #9fc8ff;
+  --ink-warning: #ffd27a;
+  --ink-danger: #ff9d94;
+  --chart-1: #5cc4aa;
+  --chart-2: #6ab0ff;
+  --chart-3: #ffbf47;
+  --chart-4: #ff7a6e;
+  --chart-5: #b79cff;
+  --sidebar: #000000;
+  --sidebar-foreground: #f2f2f7;
+  --sidebar-primary: #5cc4aa;
+  --sidebar-primary-foreground: #04201a;
+  --sidebar-accent: #2c2c2e;
+  --sidebar-accent-foreground: #8ee0c8;
+  --sidebar-border: #3a3a3c;
+  --sidebar-ring: #5cc4aa;
+  --material: #17181b;
+  --material-solid: #17181b;
+  --scrim: rgb(0 0 0 / 62%);
+}
 .dark {
-  --background: oklch(0 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.227 0.004 286);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.275 0.004 286);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.74 0.17 152);
-  --primary-foreground: oklch(0.15 0.03 152);
-  --secondary: oklch(0.294 0.004 286);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.26 0.004 286);
-  --muted-foreground: oklch(0.74 0.005 286);
-  --accent: oklch(0.294 0.004 286);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.7 0.19 22.2);
-  --destructive-foreground: oklch(0.15 0 0);
-  --success: oklch(0.76 0.17 152);
-  --warning: oklch(0.82 0.16 75);
-  --info: oklch(0.72 0.14 255);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.74 0.17 152);
-  --fill: oklch(0.569 0.015 286 / 24%);
-  --ink-primary: oklch(0.8 0.15 152);
-  --ink-success: oklch(0.8 0.15 152);
-  --ink-info: oklch(0.78 0.12 255);
-  --ink-warning: oklch(0.84 0.14 80);
-  --ink-danger: oklch(0.76 0.16 22);
-  --chart-1: oklch(0.74 0.17 152);
-  --chart-2: oklch(0.72 0.13 255);
-  --chart-3: oklch(0.82 0.16 75);
-  --chart-4: oklch(0.72 0.18 20);
-  --chart-5: oklch(0.7 0.12 300);
-  --sidebar: oklch(0.18 0.004 286 / 72%);
-  --sidebar-foreground: oklch(0.88 0.004 286);
-  --sidebar-primary: oklch(0.74 0.17 152);
-  --sidebar-primary-foreground: oklch(0.15 0.03 152);
-  --sidebar-accent: oklch(0.74 0.17 152 / 18%);
-  --sidebar-accent-foreground: oklch(0.82 0.15 152);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.74 0.17 152);
-  --material: oklch(0.12 0.003 286 / 72%);
-  --material-solid: oklch(0.12 0.003 286 / 94%);
-  --scrim: oklch(0 0 0 / 55%);
+  --pinstripe: repeating-linear-gradient(90deg, #000 0 3px, #0d0d0f 3px 4px, #000 4px 7px, #17171a 7px 8px);
+  --chrome: linear-gradient(to bottom, #3d8f7c 0%, #2a7566 22%, #1f6254 49%, #185548 50%, #1b5c4e 78%, #10413a 100%);
+  --chrome-border: #000000;
+  --chrome-hi: rgb(255 255 255 / 22%);
+  --group-border: #3a3a3c;
+  --group-sep: #38383a;
+  --section-ink: #aeb6c6;
 }
 
 /* ------------------------------------------------------------------ */

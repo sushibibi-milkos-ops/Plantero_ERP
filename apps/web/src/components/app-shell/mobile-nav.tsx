@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutGrid, LogOut } from 'lucide-react';
+import { ChevronRight, LayoutGrid, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { canSee, isActivePath, MOBILE_TABS } from '@/lib/nav';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logotype } from '@/components/logotype';
 import { logout } from '@/modules/auth/actions';
 import { useShell } from './app-shell';
+import { NavBadge } from './nav-badge';
 import { roleLabel } from './user-menu';
 
 /** Mobil: alt sekme çubuğu + tam menü sheet'i (md altı) */
@@ -22,8 +23,8 @@ export function MobileNav() {
       <nav
         aria-label="Hızlı erişim"
         className={cn(
-          // iPadOS sekme çubuğu: yarı saydam materyal (blur + doygunluk), üstte hairline.
-          'material fixed inset-x-0 bottom-0 z-30 flex border-t border-border md:hidden',
+          // iOS 3 sekme çubuğu: siyah parlak gradyan, üstte #4a4a4a çizgi (ios3.css `.ios-tabbar`)
+          'ios-tabbar fixed inset-x-0 bottom-0 z-30 flex md:hidden',
           'pb-[env(safe-area-inset-bottom)]',
         )}
       >
@@ -35,12 +36,11 @@ export function MobileNav() {
               href={t.href}
               data-pressable
               aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px]',
-                active ? 'text-(--ink-primary) dark:text-primary' : 'text-muted-foreground',
-              )}
+              className="ios-tab flex h-14 flex-1 flex-col items-center justify-center gap-0.5 leading-none font-bold"
             >
-              <t.icon className="size-6" strokeWidth={active ? 2.1 : 1.6} />
+              <span className="ios-tab-icon">
+                <t.icon className="size-6" strokeWidth={active ? 2.1 : 1.7} />
+              </span>
               {t.label}
             </Link>
           );
@@ -48,16 +48,18 @@ export function MobileNav() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px] text-muted-foreground"
+          className="ios-tab flex h-14 flex-1 flex-col items-center justify-center gap-0.5 leading-none font-bold"
         >
-          <LayoutGrid className="size-6" strokeWidth={1.6} />
+          <span className="ios-tab-icon">
+            <LayoutGrid className="size-6" strokeWidth={1.7} />
+          </span>
           Menü
         </button>
       </nav>
 
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent side="left" className="w-[85vw] max-w-xs gap-0 p-0 ">
-          <SheetHeader className="border-b border-border px-5 py-3.5">
+          <SheetHeader className="ios-logo-strip px-5 py-3.5">
             <SheetTitle asChild>
               <div>
                 <Logotype size="sm" />
@@ -67,25 +69,19 @@ export function MobileNav() {
               {user.fullName} · {user.roles.map(roleLabel).join(', ')}
             </div>
           </SheetHeader>
-          <div className="scrollbar-thin flex-1 overflow-y-auto px-3 py-2">
+          <div className="scrollbar-thin flex-1 overflow-y-auto px-2.5 py-2">
             {nav.map((group) => (
-              <div key={group.id} className="mb-2">
-                <div className="px-3 pt-3 pb-1 text-[12px] font-medium tracking-[0.2px] text-muted-foreground uppercase">{group.label}</div>
-                <ul>
+              <div key={group.id} className="mb-1">
+                <div className="ios-section-title pt-3 pb-1.5">{group.label}</div>
+                <ul className="ios-list">
                   {group.items.map((item) => {
                     const active = isActivePath(pathname, item.href);
                     return (
                       <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          data-pressable
-                          className={cn(
-                            'flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px]',
-                            active ? 'bg-primary/15 font-medium text-(--ink-primary) dark:text-primary' : 'text-foreground/85',
-                          )}
-                        >
-                          <item.icon className={cn('size-[18px]', active ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.75} />
-                          {item.label}
+                        <Link href={item.href} data-pressable aria-current={active ? 'page' : undefined} className="ios-row !font-normal">
+                          <NavBadge groupId={group.id} icon={item.icon} />
+                          <span className="flex-1 truncate">{item.label}</span>
+                          <ChevronRight className="ios-chevron size-[18px]" strokeWidth={2.5} aria-hidden />
                         </Link>
                       </li>
                     );
@@ -94,8 +90,8 @@ export function MobileNav() {
               </div>
             ))}
           </div>
-          <form action={logout} className="border-t border-border p-3">
-            <button type="submit" className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-[15px] text-destructive">
+          <form action={logout} className="border-t border-[var(--group-border)] p-3">
+            <button type="submit" className="ios-list ios-row !w-full !justify-center !border-b-[var(--group-border)] !text-[var(--ink-danger)]">
               <LogOut className="size-4" /> Çıkış yap
             </button>
           </form>

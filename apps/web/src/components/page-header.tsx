@@ -23,7 +23,8 @@ export function PageHeader({
 }) {
   return (
     <div className={cn('mb-5 md:mb-7', className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      {/* iOS 3: başlık, parlak yeşil gradyanlı şerit (gezinme çubuğu dili); çubuk düğmeleri şeridin içinde */}
+      <div className="ios-bar ios-title-strip flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           {eyebrow ? <div className="mb-0.5 text-[13px] font-medium text-muted-foreground">{eyebrow}</div> : null}
           {/* iOS Large Title: 28px (mobil) / 32px (masaüstü), 700, -0.4px tracking (globals.css `large-title`) */}

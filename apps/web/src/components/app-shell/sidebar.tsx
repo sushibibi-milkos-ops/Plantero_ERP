@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isActivePath, type NavGroup } from '@/lib/nav';
 import { Logotype } from '@/components/logotype';
+import { NavBadge } from './nav-badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
@@ -38,20 +39,20 @@ export function Sidebar() {
     <aside
       data-collapsed={collapsed}
       className={cn(
-        // iPadOS kenar çubuğu: yarı saydam materyal (blur + doygunluk), hairline sağ kenar
-        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground backdrop-blur-2xl backdrop-saturate-150 md:flex',
+        // iOS 3 Ayarlar uygulaması: pinstripe zemin üzerinde gruplu liste (ios3.css `.ios-sidebar`)
+        'ios-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col text-sidebar-foreground md:flex',
         collapsed ? 'w-14' : 'w-60',
       )}
     >
-      <div className={cn('flex h-12 items-center', collapsed ? 'justify-center px-0' : 'px-5')}>
+      <div className={cn('ios-logo-strip flex h-12 shrink-0 items-center', collapsed ? 'justify-center px-0' : 'px-5')}>
         <Logotype size="sm" compact={collapsed} href="/kokpit" />
       </div>
 
-      <nav aria-label="Ana menü" className="scrollbar-thin flex-1 overflow-y-auto px-3 py-2">
+      <nav aria-label="Ana menü" className="scrollbar-thin flex-1 overflow-y-auto px-2.5 py-3">
         {collapsed ? <CollapsedGroups nav={nav} pathname={pathname} /> : <ExpandedGroups nav={nav} pathname={pathname} />}
       </nav>
 
-      <div className={cn('flex items-center border-t border-sidebar-border p-2.5', collapsed ? 'justify-center' : 'justify-between')}>
+      <div className={cn('flex items-center border-t border-[var(--group-border)] p-2.5', collapsed ? 'justify-center' : 'justify-between')}>
         {!collapsed ? (
           <span className="px-2 text-[12px] text-muted-foreground">
             <kbd className="rounded-md bg-fill px-1.5 py-px font-mono text-[11px]">⌘B</kbd> daralt
@@ -97,42 +98,30 @@ function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }
   };
 
   return (
-    <ul className="space-y-0.5">
+    <ul className="ios-list">
       {nav.map((group) => {
         const single = group.items.length === 1 && group.items[0]!.href === '/kokpit';
         if (single) {
           const item = group.items[0]!;
           return (
             <li key={group.id}>
-              <NavLink href={item.href} icon={item.icon} label={item.label} active={isActivePath(pathname, item.href)} />
+              <NavLink groupId={group.id} href={item.href} icon={item.icon} label={item.label} active={isActivePath(pathname, item.href)} />
             </li>
           );
         }
         const opened = isOpen(group);
-        const groupActive = group.id === activeGroupId;
         return (
-          <li key={group.id} className="pt-0.5">
-            <button
-              type="button"
-              onClick={() => toggle(group.id)}
-              aria-expanded={opened}
-              className={cn(
-                'flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-[15px] font-medium',
-                'hover:bg-fill hover:text-foreground',
-                groupActive ? 'text-foreground' : 'text-sidebar-foreground',
-              )}
-            >
-              <group.icon className="size-[18px] shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <li key={group.id}>
+            <button type="button" onClick={() => toggle(group.id)} aria-expanded={opened} className="ios-row">
+              <NavBadge groupId={group.id} icon={group.icon} />
               <span className="flex-1 truncate text-left">{group.label}</span>
-              <ChevronDown
-                className={cn('size-3.5 text-muted-foreground/70 transition-transform duration-150 ease-out', opened ? 'rotate-0' : '-rotate-90')}
-              />
+              <ChevronRight className={cn('ios-chevron size-[18px]', opened && 'rotate-90')} strokeWidth={2.5} aria-hidden />
             </button>
             {opened ? (
-              <ul className="mt-0.5 mb-1.5 space-y-0.5">
+              <ul>
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <NavLink href={item.href} label={item.label} active={isActivePath(pathname, item.href)} nested />
+                    <NavLink groupId={group.id} href={item.href} label={item.label} active={isActivePath(pathname, item.href)} nested />
                   </li>
                 ))}
               </ul>
@@ -145,12 +134,14 @@ function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }
 }
 
 function NavLink({
+  groupId,
   href,
   icon: Icon,
   label,
   active,
   nested,
 }: {
+  groupId: string;
   href: string;
   icon?: NavGroup['icon'];
   label: string;
@@ -158,18 +149,10 @@ function NavLink({
   nested?: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        // Seçili öğe: 10px yuvarlak, tint %15 zemin + tint metin (iPadOS kenar çubuğu)
-        'relative flex items-center gap-2.5 rounded-[10px] text-[15px]',
-        nested ? 'h-9 pr-2.5 pl-[38px]' : 'h-9 px-2.5 font-medium',
-        active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-fill hover:text-foreground',
-      )}
-    >
-      {Icon ? <Icon className={cn('size-[18px] shrink-0', active ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.75} /> : null}
-      <span className="truncate">{label}</span>
+    <Link href={href} aria-current={active ? 'page' : undefined} className={nested ? 'ios-row-sub' : 'ios-row'}>
+      {Icon ? <NavBadge groupId={groupId} icon={Icon} /> : null}
+      <span className="flex-1 truncate">{label}</span>
+      <ChevronRight className="ios-chevron size-[18px]" strokeWidth={2.5} aria-hidden />
     </Link>
   );
 }
@@ -184,12 +167,11 @@ function CollapsedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string 
         const trigger = (
           <span
             className={cn(
-              'grid size-10 place-items-center rounded-[10px]',
-              'hover:bg-fill hover:text-foreground',
-              active ? 'bg-sidebar-accent text-primary' : 'text-muted-foreground',
+              'grid size-10 place-items-center rounded-[10px] hover:bg-fill',
+              active && 'bg-[image:var(--chrome)] shadow-[inset_0_1px_0_var(--chrome-hi)]',
             )}
           >
-            <Icon className="size-[18px]" strokeWidth={1.75} />
+            <NavBadge groupId={group.id} icon={Icon} />
           </span>
         );
         if (single) {
@@ -226,7 +208,7 @@ function CollapsedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string 
                 {group.items.map((item) => (
                   <DropdownMenuItem key={item.href} asChild>
                     <Link href={item.href} className={cn(isActivePath(pathname, item.href) && 'bg-accent')}>
-                      <item.icon className="size-[18px] text-muted-foreground" />
+                      <item.icon className="size-[18px]" />
                       {item.label}
                     </Link>
                   </DropdownMenuItem>

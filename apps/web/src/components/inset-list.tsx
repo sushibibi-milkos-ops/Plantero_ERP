@@ -16,7 +16,7 @@ export function InsetSection({
 }) {
   return (
     <section className={cn('mb-5 break-inside-avoid', className)}>
-      {title ? <h3 className="mb-1.5 px-4 text-[13px] font-medium tracking-[0.2px] text-muted-foreground uppercase">{title}</h3> : null}
+      {title ? <h3 className="ios-section-title mb-1.5">{title}</h3> : null}
       <dl className="grouped-card border border-border/50">{children}</dl>
     </section>
   );

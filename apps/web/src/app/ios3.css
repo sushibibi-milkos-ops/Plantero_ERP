@@ -1,0 +1,933 @@
+/* ==================================================================== */
+/* iOS 3.0 (2009) skeuomorfik tema katmanı                               */
+/* Katmansız (layer dışı) yazıldı: Tailwind yardımcı sınıflarını ezer;   */
+/* böylece 111 ekran token + data-slot düzeyinde tek yerden dönüşür.     */
+/* Görsel dosya yok: yalnızca CSS gradyan / gölge / kenarlık.            */
+/* ==================================================================== */
+
+/* ------------------------------ Zemin ------------------------------- */
+html,
+body {
+  background-color: var(--background);
+  background-image: var(--pinstripe);
+}
+.bg-background {
+  background-image: var(--pinstripe);
+}
+
+/* Gruplu kart: 10px köşe, 1px #a9abae kenarlık, içte ince beyaz parlaklık (iOS gruplu tablo).
+   `md:rounded-none` taşıyan hücreler (KPI şeridi blokları) kart değil, kartın içidir — dokunulmaz. */
+.rounded-\[14px\]:not(.md\:rounded-none),
+.grouped-card,
+[data-slot="card"] {
+  border-radius: 10px;
+}
+.rounded-\[14px\].border:not(.md\:rounded-none),
+.grouped-card.border,
+[data-slot="card"],
+.border-border\/50 {
+  border-color: var(--group-border);
+}
+.rounded-\[14px\].bg-card:not(.md\:rounded-none),
+.grouped-card,
+[data-slot="card"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 1px 0 rgb(255 255 255 / 55%);
+}
+.dark .rounded-\[14px\].bg-card:not(.md\:rounded-none),
+.dark .grouped-card,
+.dark [data-slot="card"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+.border-border\/60,
+.border-border {
+  border-color: var(--group-sep);
+}
+.dark .border-border\/60,
+.dark .border-border {
+  border-color: var(--group-sep);
+}
+
+/* Sayfa başlığı H1 (strip dışı yerlerde) ve genel başlıklar: bold + hafif beyaz gölge pinstripe üstünde */
+h1,
+h2 {
+  font-weight: 700;
+}
+
+/* ----------------------------- Düğmeler ----------------------------- */
+[data-slot="button"] {
+  border-radius: 8px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+[data-slot="button"][data-variant="default"] {
+  color: #fff;
+  background: linear-gradient(to bottom, #6fc3ad 0%, #3d9d87 48%, #277b68 50%, #2f8a76 100%);
+  border-color: #17594b #17594b #103f35;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 38%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 1px 0 rgb(255 255 255 / 40%);
+}
+[data-slot="button"][data-variant="destructive"] {
+  color: #fff;
+  background: linear-gradient(to bottom, #ee6f5a 0%, #d34a38 48%, #b71c1c 50%, #c43225 100%);
+  border-color: #8a1111 #8a1111 #660b0b;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 1px 0 rgb(255 255 255 / 40%);
+}
+[data-slot="button"][data-variant="secondary"],
+[data-slot="button"][data-variant="outline"],
+[data-slot="button"][data-variant="tinted"] {
+  color: #1d2026;
+  background: linear-gradient(to bottom, #fdfdfd 0%, #e9e9e9 48%, #d3d3d3 50%, #dcdcdc 100%);
+  border-color: #8f9297 #8f9297 #6e7277;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 75%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 1px 0 rgb(255 255 255 / 45%);
+}
+[data-slot="button"][data-variant="tinted"] {
+  color: #144f46;
+}
+[data-slot="button"][data-variant="ghost"] {
+  background: transparent;
+  text-shadow: none;
+  box-shadow: none;
+}
+[data-slot="button"][data-variant="link"] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-primary);
+  border-color: transparent;
+}
+/* Basılı: gradyan koyulaşır, içe gölge (iOS 3 pressed state). Hover yalnızca ince parlaklık. */
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="button"]:hover:not(:disabled):not([data-variant="ghost"]):not([data-variant="link"]) {
+    filter: brightness(1.05);
+  }
+  [data-slot="button"][data-variant="ghost"]:hover:not(:disabled) {
+    background: rgb(0 0 0 / 7%);
+  }
+}
+[data-slot="button"][data-variant="default"]:active:not(:disabled) {
+  background: linear-gradient(to bottom, #1f6656 0%, #1c5e4f 50%, #174d41 51%, #1c5a4c 100%);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 45%);
+}
+[data-slot="button"][data-variant="destructive"]:active:not(:disabled) {
+  background: linear-gradient(to bottom, #8f2217 0%, #7d1b12 50%, #6a140c 51%, #7a1b12 100%);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 50%);
+}
+[data-slot="button"][data-variant="secondary"]:active:not(:disabled),
+[data-slot="button"][data-variant="outline"]:active:not(:disabled),
+[data-slot="button"][data-variant="tinted"]:active:not(:disabled) {
+  background: linear-gradient(to bottom, #b9b9b9 0%, #a9a9a9 50%, #9b9b9b 51%, #a5a5a5 100%);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 40%);
+}
+[data-slot="button"][data-variant="ghost"]:active:not(:disabled) {
+  background: rgb(0 0 0 / 14%);
+}
+[data-slot="button"]:disabled {
+  opacity: 0.5;
+  filter: saturate(0.5);
+}
+/* Koyu tema: aynı parlak gradyanlar, daha koyu */
+.dark [data-slot="button"][data-variant="default"] {
+  background: linear-gradient(to bottom, #4aa790 0%, #2d8571 48%, #1e6757 50%, #257866 100%);
+  border-color: #000;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.dark [data-slot="button"][data-variant="destructive"] {
+  background: linear-gradient(to bottom, #d9594a 0%, #b53a2c 48%, #922016 50%, #a42c20 100%);
+  border-color: #000;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+.dark [data-slot="button"][data-variant="secondary"],
+.dark [data-slot="button"][data-variant="outline"],
+.dark [data-slot="button"][data-variant="tinted"],
+[data-slot="dialog-content"] [data-slot="button"][data-variant="secondary"],
+[data-slot="dialog-content"] [data-slot="button"][data-variant="outline"],
+[data-slot="popover-content"] [data-slot="button"][data-variant="secondary"],
+[data-slot="popover-content"] [data-slot="button"][data-variant="outline"] {
+  color: #fff;
+  background: linear-gradient(to bottom, #7a7d86 0%, #55585f 48%, #3f4248 50%, #4a4d54 100%);
+  border-color: #000;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+.dark [data-slot="button"][data-variant="tinted"] {
+  color: #fff;
+}
+[data-slot="dialog-content"] [data-slot="button"][data-variant="default"] {
+  border-color: #0c2f28;
+}
+.dark [data-slot="button"][data-variant="link"] {
+  color: var(--ink-primary);
+}
+
+/* Çubuk düğmeleri (gezinme çubuğu / başlık şeridi içi): koyu gradyanlı dikdörtgen kapsüller */
+.ios-bar [data-slot="button"] {
+  color: #fff;
+  background: linear-gradient(to bottom, #4c9d8a 0%, #2c7a68 48%, #1d6456 50%, #26705f 100%);
+  border-color: #0f4036 #0f4036 #0b2f28;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 1px 0 rgb(255 255 255 / 22%);
+}
+.ios-bar [data-slot="button"]:active:not(:disabled) {
+  background: linear-gradient(to bottom, #164d41 0%, #123f35 50%, #0e332b 51%, #123c33 100%);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 55%);
+}
+.ios-bar [data-slot="button"][data-variant="ghost"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 1px 0 rgb(255 255 255 / 22%);
+}
+/* Çubuktaki ana eylem (varsayılan düğme) açık gradyanlı kalır: ikincil çubuk düğmelerinden ayrışır */
+.ios-bar [data-slot="button"][data-variant="default"] {
+  background: linear-gradient(to bottom, #f9fbfa 0%, #e0ece9 48%, #c3d8d2 50%, #cfe1dc 100%);
+  color: #0f3d36;
+  border-color: #0f4036;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 70%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgb(255 255 255 / 25%);
+}
+.ios-bar [data-slot="button"][data-variant="default"]:active:not(:disabled) {
+  background: linear-gradient(to bottom, #9dbcb4 0%, #8fb0a7 50%, #82a49a 51%, #8aaba1 100%);
+}
+
+/* ------------------------- Form alanları ---------------------------- */
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"],
+[role="combobox"]:not([data-slot="command-input"]) {
+  background-color: #fff;
+  color: #111;
+  border: 1px solid #b5b5b5;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 18%);
+}
+[data-slot="input"]::placeholder,
+[data-slot="textarea"]::placeholder {
+  color: #6b6f78;
+  opacity: 1;
+}
+[data-slot="select-trigger"] [data-placeholder] {
+  color: #6b6f78;
+}
+[data-slot="input"]:focus-visible,
+[data-slot="textarea"]:focus-visible,
+[data-slot="select-trigger"]:focus-visible,
+[data-slot="select-trigger"][data-state="open"],
+[role="combobox"]:not([data-slot="command-input"]):focus-visible,
+[role="combobox"][aria-expanded="true"]:not([data-slot="command-input"]) {
+  background-color: #fff;
+  border-color: #2f8a76;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 18%), 0 0 0 3px rgb(58 160 138 / 40%);
+}
+[data-slot="input"][aria-invalid="true"],
+[data-slot="textarea"][aria-invalid="true"],
+[data-slot="select-trigger"][aria-invalid="true"] {
+  border-color: #c4271a;
+}
+[data-slot="input"]:disabled,
+[data-slot="textarea"]:disabled,
+[data-slot="select-trigger"]:disabled {
+  background-color: #ececee;
+  color: #6b6f78;
+}
+.dark [data-slot="input"],
+.dark [data-slot="textarea"],
+.dark [data-slot="select-trigger"],
+.dark [role="combobox"]:not([data-slot="command-input"]) {
+  background-color: #2c2c2e;
+  color: #f2f2f7;
+  border-color: #48484a;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 55%);
+}
+.dark [data-slot="input"]::placeholder,
+.dark [data-slot="textarea"]::placeholder,
+.dark [data-slot="select-trigger"] [data-placeholder] {
+  color: #a0a6b3;
+}
+.dark [data-slot="input"]:focus-visible,
+.dark [data-slot="textarea"]:focus-visible,
+.dark [data-slot="select-trigger"]:focus-visible,
+.dark [data-slot="select-trigger"][data-state="open"],
+.dark [role="combobox"]:not([data-slot="command-input"]):focus-visible {
+  background-color: #2c2c2e;
+  border-color: #5cc4aa;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 55%), 0 0 0 3px rgb(92 196 170 / 40%);
+}
+.dark [data-slot="input"]:disabled,
+.dark [data-slot="textarea"]:disabled,
+.dark [data-slot="select-trigger"]:disabled {
+  background-color: #1c1c1e;
+  color: #8a8f9a;
+}
+/* Dialog içi alanlar (açık temada da): beyaz alan korunur — koyu yüzey üstünde iOS 3 metin kutusu */
+[data-slot="dialog-content"] [data-slot="input"],
+[data-slot="dialog-content"] [data-slot="textarea"],
+[data-slot="dialog-content"] [data-slot="select-trigger"],
+[data-slot="dialog-content"] [role="combobox"]:not([data-slot="command-input"]) {
+  background-color: #fff;
+  color: #111;
+  border-color: #b5b5b5;
+}
+[data-slot="dialog-content"] [data-slot="input"]::placeholder,
+[data-slot="dialog-content"] [data-slot="textarea"]::placeholder {
+  color: #6b6f78;
+}
+.dark [data-slot="dialog-content"] [data-slot="input"],
+.dark [data-slot="dialog-content"] [data-slot="textarea"],
+.dark [data-slot="dialog-content"] [data-slot="select-trigger"] {
+  background-color: #2c2c2e;
+  color: #f2f2f7;
+  border-color: #48484a;
+}
+/* Gezinme çubuğundaki arama alanı (iOS 3 arama çubuğu: yuvarlak, beyaz, içe gölgeli) */
+.ios-bar [data-slot="search-pill"] {
+  background: #fff;
+  color: #5a606c;
+  border: 1px solid #0f4036;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 35%), 0 1px 0 rgb(255 255 255 / 30%);
+}
+.ios-bar [data-slot="search-pill"] kbd {
+  background: #e6e8ec;
+  color: #465068;
+}
+
+/* Onay kutusu: iOS 3 sade kare kutu + yeşil dolgu */
+[data-slot="checkbox"]:not([data-state="checked"]) {
+  box-shadow: none;
+}
+[data-slot="checkbox"]::after,
+[data-slot="checkbox"] {
+  border-color: #8e9096;
+}
+[data-slot="checkbox"][data-state="checked"] {
+  background-image: linear-gradient(to bottom, #3f9f89, #1f6f5d);
+}
+@media (max-width: 47.9375rem) {
+  [data-slot="checkbox"] {
+    background-image: none;
+  }
+  [data-slot="checkbox"][data-state="checked"]::after {
+    background-image: linear-gradient(to bottom, #3f9f89, #1f6f5d);
+  }
+}
+
+/* --------------------------- Anahtar (ON/OFF) ------------------------ */
+[data-slot="switch"] .ios-switch-track {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #5d6068;
+  background: linear-gradient(to bottom, #b8bbc2 0%, #d9dbe0 100%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 38%), 0 1px 0 rgb(255 255 255 / 55%);
+  transition: background-color 160ms var(--ease-out);
+}
+[data-slot="switch"][data-state="checked"] .ios-switch-track {
+  border-color: #14493f;
+  background: linear-gradient(to bottom, #2a7f6c 0%, #3a9a84 50%, #4fae98 100%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 42%), 0 1px 0 rgb(255 255 255 / 55%);
+}
+.ios-switch-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.ios-switch-label[data-side="on"] {
+  left: 0;
+  width: 55%;
+  justify-content: center;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%);
+}
+.ios-switch-label[data-side="off"] {
+  right: 0;
+  width: 55%;
+  justify-content: center;
+  color: #4a4f5a;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 70%);
+}
+[data-slot="switch-thumb"] {
+  border-radius: 999px;
+  border: 1px solid #5d6068;
+  background: linear-gradient(to bottom, #ffffff 0%, #f1f1f1 48%, #d6d6d6 50%, #e6e6e6 100%) !important;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 45%), inset 0 1px 0 #fff !important;
+}
+.dark [data-slot="switch"] .ios-switch-track {
+  border-color: #000;
+  background: linear-gradient(to bottom, #3a3a3e 0%, #55565c 100%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 60%), 0 1px 0 rgb(255 255 255 / 12%);
+}
+.dark [data-slot="switch"][data-state="checked"] .ios-switch-track {
+  background: linear-gradient(to bottom, #1d6857 0%, #2d8571 50%, #3f9d88 100%);
+}
+.dark .ios-switch-label[data-side="off"] {
+  color: #e2e4ea;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+}
+
+/* -------------------------- Sekmeler (segmented) ---------------------- */
+[data-slot="tabs-list"] {
+  gap: 0 !important;
+  padding: 0 !important;
+  border-radius: 8px;
+  border: 1px solid #2c3544 !important;
+  background: linear-gradient(to bottom, #8996ad 0%, #6c7a94 48%, #566379 50%, #627088 100%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 1px 0 rgb(255 255 255 / 45%);
+  overflow-y: hidden;
+}
+[data-slot="tabs-trigger"] {
+  color: #fff !important;
+  font-weight: 700;
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid rgb(30 40 58 / 70%) !important;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%);
+  background: transparent;
+}
+[data-slot="tabs-trigger"]:last-of-type {
+  border-right: 0 !important;
+}
+[data-slot="tabs-trigger"][data-state="active"] {
+  color: #fff !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Seçili parça: koyu yeşil, içe gölgeli (kayan gösterge zemin görevini üstlenir) */
+[data-slot="tabs-indicator"] {
+  border-radius: 7px !important;
+  background: linear-gradient(to bottom, #164f43 0%, #1d6657 48%, #1a5d4f 50%, #258571 100%) !important;
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 55%), 0 0 0 1px #0c3029 !important;
+}
+.dark [data-slot="tabs-list"] {
+  border-color: #000 !important;
+  background: linear-gradient(to bottom, #55575e 0%, #3d3f45 48%, #2f3136 50%, #383a40 100%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+.dark [data-slot="tabs-indicator"] {
+  background: linear-gradient(to bottom, #0f3d34 0%, #17594b 48%, #134f42 50%, #1d6c5a 100%) !important;
+}
+
+/* ------------------------- Tablolar (DataTable) ---------------------- */
+thead tr {
+  background: linear-gradient(to bottom, #f7f7f7 0%, #e6e6e6 100%);
+  border-bottom: 1px solid #b9b9b9;
+}
+thead th {
+  background: transparent;
+  color: #3b4352;
+  font-weight: 700;
+  font-size: 13px;
+}
+.dark thead tr {
+  background: linear-gradient(to bottom, #3a3a3d 0%, #2a2a2d 100%);
+  border-bottom-color: #4a4a4d;
+}
+.dark thead th {
+  color: #d8dce5;
+}
+tbody tr {
+  border-color: var(--group-sep);
+}
+@media (hover: hover) and (pointer: fine) {
+  tr[data-row-id][tabindex="0"]:hover {
+    background: #e7f2ef;
+  }
+  .dark tr[data-row-id][tabindex="0"]:hover {
+    background: #243a35;
+  }
+}
+/* Tıklanabilir satır: sağda gri chevron (›) */
+tr[data-row-id][tabindex="0"] > td:last-child {
+  position: relative;
+  padding-right: 28px;
+}
+tr[data-row-id][tabindex="0"] > td:last-child::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border-top: 2px solid #b0b2b8;
+  border-right: 2px solid #b0b2b8;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* ---------------------- Bölüm başlıkları / KPI ---------------------- */
+.ios-section-title {
+  color: var(--section-ink);
+  font-weight: 700;
+  font-size: 17px;
+  text-transform: none;
+  letter-spacing: 0;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 85%);
+  padding-left: 10px;
+}
+.dark .ios-section-title {
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 80%);
+}
+[data-slot="kpi-value"],
+.kpi-value {
+  font-weight: 700;
+}
+
+/* ------------------------------ Rozetler ----------------------------- */
+.ios-pill {
+  color: #fff;
+  border: 1px solid rgb(0 0 0 / 30%);
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+.ios-pill[data-tone="neutral"] { background: linear-gradient(to bottom, #707887, #566073); }
+.ios-pill[data-tone="muted"] { background: linear-gradient(to bottom, #7d8493, #656d7c); }
+.ios-pill[data-tone="info"] { background: linear-gradient(to bottom, #3c78b9, #235a96); }
+.ios-pill[data-tone="success"] { background: linear-gradient(to bottom, #3a9158, #1f6e3c); }
+.ios-pill[data-tone="primary"] { background: linear-gradient(to bottom, #3a9a84, #1d6857); }
+/* Uyarı/hata: iOS 3 kırmızı bildirim rozeti (gradyan + beyaz kenar + gölge) */
+.ios-pill[data-tone="danger"],
+.ios-pill[data-tone="warning"] {
+  border: 2px solid #fff;
+  background: linear-gradient(to bottom, #f27a6a 0%, #d9301f 50%, #b31f10 51%, #c92a1a 100%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+.ios-pill[data-tone="warning"] {
+  background: linear-gradient(to bottom, #f7ae48 0%, #e08410 50%, #b85f00 51%, #c96e08 100%);
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 50%);
+}
+.dark .ios-pill[data-tone="danger"],
+.dark .ios-pill[data-tone="warning"] {
+  border-color: #e9e9ee;
+}
+
+/* --------------------- Uyarı kutusu (Dialog) / Popover --------------- */
+[data-slot="dialog-overlay"],
+[data-slot="sheet-overlay"] {
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 38%), rgb(0 0 0 / 62%));
+}
+[data-slot="dialog-content"],
+[data-slot="popover-content"] {
+  color: #fff;
+  border: 2px solid rgb(255 255 255 / 60%);
+  border-radius: 12px;
+  background-color: transparent;
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 20%) 0, rgb(255 255 255 / 0%) 72px),
+    linear-gradient(to bottom, rgb(30 40 70 / 94%), rgb(10 15 35 / 97%));
+  box-shadow: 0 6px 24px rgb(0 0 0 / 65%), inset 0 1px 0 rgb(255 255 255 / 30%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+[data-slot="dialog-title"],
+[data-slot="popover-title"] {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 60%);
+}
+[data-slot="dialog-description"],
+[data-slot="popover-description"] {
+  color: #dfe4f1;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%);
+}
+[data-slot="dialog-content"] > .absolute,
+[data-slot="sheet-content"] > .absolute {
+  color: #fff;
+}
+[data-slot="dialog-content"] > .absolute > span:first-child,
+[data-slot="sheet-content"] > .absolute > span:first-child {
+  background: rgb(0 0 0 / 38%);
+}
+/* Açılır menü / seçici: iOS 3 koyu menü, yeşil vurgu satırı */
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="select-content"] {
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 10px;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgb(40 52 88 / 95%), rgb(14 20 42 / 97%));
+  box-shadow: 0 6px 20px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+[data-slot="tooltip-content"] {
+  color: #fff;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgb(40 52 88 / 96%), rgb(14 20 42 / 98%));
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 8px;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 50%);
+}
+[data-slot="tooltip-content"] svg {
+  display: none;
+}
+[data-slot="dropdown-menu-item"][data-highlighted],
+[data-slot="dropdown-menu-checkbox-item"][data-highlighted],
+[data-slot="dropdown-menu-radio-item"][data-highlighted],
+[data-slot="dropdown-menu-sub-trigger"][data-highlighted],
+[data-slot="dropdown-menu-sub-trigger"][data-state="open"],
+[data-slot="select-item"][data-highlighted],
+[data-slot="command-item"][data-selected="true"] {
+  color: #fff;
+  background-image: linear-gradient(to bottom, #5fbda4, #2f8a76);
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+}
+[data-slot="dropdown-menu-item"][data-highlighted] svg,
+[data-slot="command-item"][data-selected="true"] svg,
+[data-slot="select-item"][data-highlighted] svg {
+  color: #fff;
+}
+[data-slot="dropdown-menu-separator"],
+[data-slot="select-separator"],
+[data-slot="command-separator"] {
+  background-color: rgb(255 255 255 / 22%);
+}
+[data-slot="dropdown-menu-label"],
+[data-slot="select-label"] {
+  color: #cfd6e6;
+}
+[data-slot="command-input-wrapper"] {
+  border-color: rgb(255 255 255 / 25%);
+}
+/* Popover içindeki liste/komut paneli saydam kalır: gradyan dış kabuktan gelir */
+[data-slot="popover-content"] [data-slot="command"] {
+  background: transparent;
+}
+
+/* Uyarı çerçevesi (Alert bileşeni): açık gruplu kart, solda renk şeridi — iOS 3 satır içi uyarı */
+[data-slot="alert"] {
+  border: 1px solid var(--group-border);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 1px 0 rgb(255 255 255 / 55%);
+}
+[data-slot="alert"][role="alert"] {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 70%), transparent 60%);
+}
+
+/* ------------------------------ Sheet -------------------------------- */
+[data-slot="sheet-content"] {
+  color: var(--foreground);
+  background-color: var(--background);
+  background-image: var(--pinstripe);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--group-border);
+  border-radius: 0;
+  box-shadow: 0 0 24px rgb(0 0 0 / 55%);
+}
+[data-slot="sheet-header"] {
+  background: var(--chrome);
+  border-bottom: 1px solid var(--chrome-border);
+  box-shadow: inset 0 1px 0 var(--chrome-hi);
+  --muted-foreground: #fff;
+}
+[data-slot="sheet-header"] [data-slot="sheet-title"] {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%);
+}
+[data-slot="sheet-header"] [data-slot="sheet-description"] {
+  color: #fff;
+}
+/* Sheet içindeki kart/liste zemini gruplu liste dili */
+[data-slot="sheet-content"] [data-slot="sheet-footer"] {
+  border-top: 1px solid var(--group-sep);
+}
+
+/* ------------------------------ Toast -------------------------------- */
+[data-sonner-toast] {
+  color: #fff !important;
+  background: linear-gradient(to bottom, rgb(48 48 52 / 92%), rgb(8 8 10 / 94%)) !important;
+  border: 1px solid rgb(255 255 255 / 25%) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 22%) !important;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 50%);
+}
+[data-sonner-toast] [data-description] {
+  color: #d5d9e2 !important;
+}
+
+/* ------------------------- Gezinme çubuğu (üst) ---------------------- */
+.ios-bar {
+  background: var(--chrome);
+  border-bottom: 1px solid var(--chrome-border);
+  box-shadow: inset 0 1px 0 var(--chrome-hi), 0 1px 3px rgb(0 0 0 / 35%);
+  color: #fff;
+  --muted-foreground: rgb(255 255 255 / 92%);
+  --foreground: #fff;
+}
+.ios-bar-title {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+}
+.ios-bar a,
+.ios-bar [data-slot="breadcrumb-link"] {
+  color: #fff;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+}
+.ios-bar svg {
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 35%));
+}
+/* "Geri" kapsülü: iOS 3 ok uçlu düğme — sol uç clip-path ile sivriltilir */
+.ios-back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  max-width: 9.5rem;
+  min-width: 44px;
+  padding: 0 12px 0 20px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 45%);
+  /* ok ucu + kapsül */
+  clip-path: polygon(0 50%, 14px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 14px 100%);
+  background: linear-gradient(to bottom, #4c9d8a 0%, #2c7a68 48%, #1d6456 50%, #26705f 100%);
+  filter: drop-shadow(0 0 0 #0f4036);
+}
+.ios-back::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  clip-path: polygon(0 50%, 13px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 13px 100%);
+  background: linear-gradient(to bottom, rgb(255 255 255 / 30%), rgb(255 255 255 / 0) 50%);
+  pointer-events: none;
+}
+.ios-back-wrap {
+  display: inline-flex;
+  align-items: center;
+  /* 44px dokunma hedefi: görünen kapsül 30px, alan 44px */
+  min-height: 44px;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 25%)) drop-shadow(0 -1px 0 #0f4036) drop-shadow(1px 0 0 #0f4036);
+}
+.ios-back-wrap:active .ios-back {
+  background: linear-gradient(to bottom, #164d41 0%, #123f35 50%, #0e332b 51%, #123c33 100%);
+}
+
+@media (max-width: 47.9375rem) {
+  .ios-back {
+    padding-right: 8px;
+    max-width: 5.25rem;
+  }
+}
+
+/* Sayfa başlığı şeridi (PageHeader) */
+.ios-title-strip {
+  border: 1px solid var(--chrome-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 var(--chrome-hi), 0 1px 2px rgb(0 0 0 / 30%);
+}
+.ios-title-strip .large-title {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+}
+@media (min-width: 48rem) {
+  .ios-title-strip .large-title {
+    font-size: 1.625rem;
+  }
+}
+
+/* --------------------- Kenar çubuğu (Ayarlar uygulaması) -------------- */
+.ios-sidebar {
+  background-color: var(--background);
+  background-image: var(--pinstripe);
+  border-right: 1px solid var(--group-border);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 30%);
+}
+.dark .ios-sidebar {
+  box-shadow: none;
+}
+.ios-logo-strip {
+  --muted-foreground: #465068;
+  background: linear-gradient(to bottom, #ffffff, #eef1f4);
+  border-bottom: 1px solid var(--group-border);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+.dark .ios-logo-strip {
+  --muted-foreground: #465068;
+  background: linear-gradient(to bottom, #2c2c2f, #0a0a0b);
+  border-bottom-color: #3a3a3c;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+.ios-list {
+  background: var(--card);
+  border: 1px solid var(--group-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 55%);
+}
+.dark .ios-list {
+  box-shadow: none;
+}
+.ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--group-sep);
+  background: transparent;
+  text-align: left;
+}
+.ios-list > li:last-child > .ios-row:last-child,
+.ios-list > li:last-child > .ios-row-last {
+  border-bottom: 0;
+}
+.ios-row-sub {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px 0 52px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--foreground);
+  background: #f4f6f8;
+  border-bottom: 1px solid var(--group-sep);
+}
+.dark .ios-row-sub {
+  background: #141416;
+}
+.ios-row[aria-current="page"],
+.ios-row-sub[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(to bottom, #5fbda4 0%, #3a9a84 49%, #2f8a76 50%, #2a8370 100%);
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
+  border-bottom-color: #1f6a5a;
+}
+.ios-row[aria-current="page"] .ios-chevron,
+.ios-row-sub[aria-current="page"] .ios-chevron {
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ios-row:hover:not([aria-current="page"]),
+  .ios-row-sub:hover:not([aria-current="page"]) {
+    background: #e7f2ef;
+  }
+  .dark .ios-row:hover:not([aria-current="page"]),
+  .dark .ios-row-sub:hover:not([aria-current="page"]) {
+    background: #1f2f2b;
+  }
+}
+.ios-chevron {
+  color: #b0b2b8;
+  flex: none;
+  transition: transform 150ms var(--ease-out);
+}
+.ios-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: #fff;
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 16%) 50%, rgb(255 255 255 / 0%) 50.5%, rgb(0 0 0 / 14%) 100%),
+    linear-gradient(to bottom, var(--ic-a), var(--ic-b));
+  border: 1px solid rgb(0 0 0 / 45%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 1px 1px rgb(0 0 0 / 30%);
+}
+.ios-icon svg {
+  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 35%));
+}
+
+/* -------------------------- Alt sekme çubuğu ------------------------- */
+.ios-tabbar {
+  background: linear-gradient(to bottom, #2b2b2b 0%, #1a1a1a 50%, #000 51%, #000 100%);
+  border-top: 1px solid #4a4a4a;
+  box-shadow: 0 -1px 0 #000;
+}
+.ios-tab {
+  color: #a3a3a8;
+  font-size: 10px;
+  text-shadow: 0 -1px 0 #000;
+}
+.ios-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 28px;
+  border-radius: 8px;
+}
+.ios-tab[aria-current="page"] {
+  color: #fff;
+}
+.ios-tab[aria-current="page"] .ios-tab-icon {
+  color: #7fe3c6;
+  background: linear-gradient(to bottom, #3a3a3c, #1d1d1f);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 80%), 0 0 10px rgb(95 189 164 / 45%);
+}
+.ios-tab[aria-current="page"] .ios-tab-icon svg {
+  filter: drop-shadow(0 0 4px rgb(111 222 190 / 70%));
+}
+@media (max-width: 47.9375rem) {
+  /* Telefonda etiket 12px tabanı korunur (docs/MOBILE-AUDIT.md) */
+  .ios-tab {
+    font-size: 12px;
+  }
+}
+
+/* ------------------------- Diğer ince ayarlar ------------------------ */
+::selection {
+  background: rgb(58 160 138 / 35%);
+}
+/* Odak halkası yeşil */
+:focus-visible {
+  outline-color: rgb(58 160 138 / 65%);
+}
+[data-slot="separator"] {
+  background-color: var(--group-sep);
+}
+[data-slot="progress"] {
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #b9bec6, #dfe2e7);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%);
+  border: 1px solid #8f939b;
+}
+[data-slot="progress-indicator"] {
+  background-image: linear-gradient(to bottom, #6fc3ad, #2f8a76 50%, #267b68 51%, #3a9a84);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+
+/* Gezinme çubuğundaki avatar ve bildirim sayacı */
+.ios-bar [data-slot="avatar-fallback"] {
+  background: #fff;
+  color: #186461;
+  font-weight: 700;
+}
+.ios-bar .bg-destructive {
+  border: 1.5px solid #fff;
+  background: linear-gradient(to bottom, #f27a6a, #c92a1a);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 55%);
+}
+
+/* Şeffaflık azaltma: yarı saydam iOS 3 yüzeyleri opak olur, bulanıklık kalkar */
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="dialog-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: linear-gradient(to bottom, #283458, #0e1430);
+  }
+  [data-sonner-toast] {
+    background: #1c1c1e !important;
+  }
+}
