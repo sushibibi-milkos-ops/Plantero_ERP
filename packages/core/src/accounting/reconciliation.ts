@@ -84,7 +84,7 @@ export async function buildCandidates(tx: DbOrTx, bankTransactionId: string): Pr
         .select({ li: loanInstallments, loanCode: loans.code })
         .from(loanInstallments)
         .innerJoin(loans, eq(loans.id, loanInstallments.loanId))
-        .where(and(eq(loanInstallments.status, 'scheduled'), eq(loans.isActive, true)))
+        .where(and(inArray(loanInstallments.status, ['scheduled', 'overdue']), eq(loans.isActive, true))) // overdue: gecikmiş taksit de banka hareketiyle eşleşebilmeli (ödeme yolu yalnızca 'paid'i reddeder)
     : [];
 
   const learningRows = await tx.select().from(reconciliationLearnings);

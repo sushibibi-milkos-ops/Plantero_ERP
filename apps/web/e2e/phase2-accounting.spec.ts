@@ -213,16 +213,18 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     // günler (ör. taksit bugün + bir sonraki 6 gün sonra) testi ön koşuldan düşürüyordu. Artık bugüne
     // en yakın taksit ±5 gün içinden seçilir; ekstre satırının tarihi Adım 3'te taksit vadesine göre
     // konur (vade ileriyse bugün → dayDiff 1..5; vade bugün/geçmişse vade−1 → dayDiff 1) — her iki
+    // Gecikmiş (overdue) taksitler de adaydır: Excel taksit günleri (5/11/21/22/23/29) ayın 12–16'sında
+    // yalnızca 'scheduled' ile ±5 gün penceresini boş bırakıyordu; motor da overdue'yu artık eşleştiriyor.
     // durumda güven 0,92 eşiğinin altında kalır (dayDiff 0 → 0,95 otomatik uygulanırdı) ve ekstre
     // tarihi hiçbir zaman bugünden ileri düşmez (I33).
     const loanRow = psqlRows(`
       select li.id, l.code, li.due_date, li.installment, l.account_code
       from loan_installments li join loans l on l.id = li.loan_id
-      where li.status = 'scheduled' and l.is_active = true
+      where li.status in ('scheduled', 'overdue') and l.is_active = true
         and li.due_date >= current_date - 5 and li.due_date <= current_date + 5
       order by abs(li.due_date - current_date), li.due_date limit 1
     `)[0];
-    if (!loanRow) throw new Error('DB ön koşulu: ±5 gün içinde vadesi olan (scheduled) kredi taksidi bulunamadı — havuz tükenmiş olabilir (bkz. rapor).');
+    if (!loanRow) throw new Error('DB ön koşulu: ±5 gün içinde vadesi olan ödenmemiş (scheduled/overdue) kredi taksidi bulunamadı — havuz tükenmiş olabilir (bkz. rapor).');
     [ctx.loanInstId, ctx.loanCode, ctx.loanDueDate, ctx.loanInstallment, ctx.loanAccountCode] = loanRow;
 
     ctx.partnerBalanceBeforeInvoice = psqlOne(`select balance from partners where id = '${ctx.partnerId}'`)!;
