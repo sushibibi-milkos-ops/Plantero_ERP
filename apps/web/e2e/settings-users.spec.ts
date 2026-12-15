@@ -1,15 +1,26 @@
 import { test, expect, type Page } from '@playwright/test';
+import { execSync } from 'node:child_process';
 import { loginAs, logout } from './fixtures/auth';
 
 /**
  * Akış: admin → Ayarlar > Kullanıcılar'da yeni kullanıcı (rol: satis) oluşturur → listede görünür →
  * yeni kullanıcıyla giriş/çıkış → admin parolayı sıfırlar → eski parola reddedilir, yenisi kabul edilir →
  * admin kullanıcıyı pasifleştirir → giriş reddedilir. Ayrıca satis rolü /ayarlar/kullanicilar'a giremez.
- * Benzersizlik zaman damgalı RUN etiketiyle; test kullanıcısı pasifleştirilerek bırakılır.
+ * Benzersizlik zaman damgalı RUN etiketiyle; koşu sonunda test kullanıcısı DB'den silinir
+ * (auth-rbac.spec "12 kullanıcı" sayımına ve seed'e dokunmamak için — user_roles/sessions cascade).
  */
 const RUN = Date.now().toString(36);
 const EMAIL = `qa.${RUN}@plantero.local`;
 const NAME = `QA Kullanıcı ${RUN}`;
+const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/plantero';
+
+test.afterAll(() => {
+  try {
+    execSync(`psql "${DATABASE_URL}" -q -c "delete from audit_log where user_id in (select id from users where email like 'qa.%@plantero.local') or (table_name = 'users' and record_id in (select id::text from users where email like 'qa.%@plantero.local')); delete from users where email like 'qa.%@plantero.local'"`, { stdio: 'ignore' });
+  } catch {
+    /* temizlik en iyi çaba — psql yoksa kayıt kalır */
+  }
+});
 
 async function tryLogin(page: Page, email: string, password: string) {
   await page.goto('/login');
