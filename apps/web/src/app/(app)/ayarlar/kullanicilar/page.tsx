@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import { UserPlus } from 'lucide-react';
 import { requirePermission } from '@/lib/auth';
-import { listUsers } from '@/modules/settings/queries';
+import { listRoles, listUsers } from '@/modules/settings/queries';
 import { PageHeader } from '@/components/page-header';
-import { Button } from '@/components/ui/button';
+import { NewUserDialog } from '@/modules/settings/components/new-user-dialog';
 import { UsersTable } from '@/modules/settings/components/users-table';
 
 export const metadata: Metadata = { title: 'Kullanıcılar' };
@@ -11,7 +10,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function UsersPage() {
   await requirePermission('admin.users');
-  const users = await listUsers();
+  const [users, roleRows] = await Promise.all([listUsers(), listRoles()]);
+  const roles = roleRows.map((r) => ({ code: r.code, name: r.name, isActive: r.isActive }));
   const active = users.filter((u) => u.isActive).length;
 
   return (
@@ -19,13 +19,9 @@ export default async function UsersPage() {
       <PageHeader
         title="Kullanıcılar"
         description={`${users.length} kullanıcı · ${active} aktif`}
-        actions={
-          <Button disabled title="Yakında">
-            <UserPlus className="size-4" /> Yeni kullanıcı
-          </Button>
-        }
+        actions={<NewUserDialog roles={roles} />}
       />
-      <UsersTable users={users} />
+      <UsersTable users={users} roles={roles} />
     </>
   );
 }

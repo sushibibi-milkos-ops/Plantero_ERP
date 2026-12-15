@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { KeyRound, UserX, UserCheck, Pencil } from 'lucide-react';
-import { toast } from 'sonner';
 import { DataTable, type ColumnDef, type DataTableFilter } from '@/components/data-table';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
@@ -10,10 +9,17 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { formatDateTime, relativeTime, initials } from '@/lib/format';
 import { roleLabel } from '@/components/app-shell/user-menu';
 import type { UserRow } from '../queries';
+import { EditUserDialog } from './edit-user-dialog';
+import { ResetPasswordDialog } from './reset-password-dialog';
+import { ToggleUserActiveDialog } from './toggle-user-active-dialog';
+import type { RoleOption } from './role-checklist';
 
 const ROLE_ORDER = ['admin', 'genel_mudur', 'muhasebe', 'finans', 'satis', 'satin_alma', 'depo', 'uretim_sefi', 'uretim_operatoru', 'kalite', 'bakim', 'arge', 'ihracat'];
 
-export function UsersTable({ users }: { users: UserRow[] }) {
+export function UsersTable({ users, roles }: { users: UserRow[]; roles: RoleOption[] }) {
+  const [editUser, setEditUser] = useState<UserRow | null>(null);
+  const [resetUser, setResetUser] = useState<UserRow | null>(null);
+  const [toggleUser, setToggleUser] = useState<UserRow | null>(null);
   const columns = useMemo<ColumnDef<UserRow, unknown>[]>(
     () => [
       {
@@ -100,6 +106,7 @@ export function UsersTable({ users }: { users: UserRow[] }) {
   ];
 
   return (
+    <>
     <DataTable
       columns={columns}
       data={users}
@@ -110,12 +117,16 @@ export function UsersTable({ users }: { users: UserRow[] }) {
       emptyTitle="Henüz kullanıcı yok"
       emptyDescription="Seed çalıştırıldığında test hesapları burada listelenir (pnpm db:seed)."
       rowActions={(u) => [
-        { label: 'Düzenle', icon: Pencil, onSelect: () => toast.info('Kullanıcı düzenleme yakında.') },
-        { label: 'Şifre sıfırla', icon: KeyRound, onSelect: () => toast.info('Şifre sıfırlama yakında.') },
+        { label: 'Düzenle', icon: Pencil, onSelect: () => setEditUser(u) },
+        { label: 'Şifre sıfırla', icon: KeyRound, onSelect: () => setResetUser(u) },
         u.isActive
-          ? { label: 'Pasifleştir', icon: UserX, destructive: true, separatorBefore: true, onSelect: () => toast.info('Pasifleştirme yakında.') }
-          : { label: 'Aktifleştir', icon: UserCheck, separatorBefore: true, onSelect: () => toast.info('Aktifleştirme yakında.') },
+          ? { label: 'Pasifleştir', icon: UserX, destructive: true, separatorBefore: true, onSelect: () => setToggleUser(u) }
+          : { label: 'Aktifleştir', icon: UserCheck, separatorBefore: true, onSelect: () => setToggleUser(u) },
       ]}
     />
+    <EditUserDialog user={editUser} roles={roles} onClose={() => setEditUser(null)} />
+    <ResetPasswordDialog user={resetUser} onClose={() => setResetUser(null)} />
+    <ToggleUserActiveDialog user={toggleUser} onClose={() => setToggleUser(null)} />
+    </>
   );
 }

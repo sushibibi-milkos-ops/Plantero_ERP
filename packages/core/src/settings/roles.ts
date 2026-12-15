@@ -26,7 +26,7 @@ export const ROLE_CODE_PATTERN = /^[a-z][a-z0-9_]{1,39}$/;
 export type DeactivationEntry = { at: string; previousPermissionCodes: string[]; deactivatedBy: string | null };
 type DeactivationMap = Record<string, DeactivationEntry>;
 
-async function readDeactivationMap(tx: DbOrTx): Promise<DeactivationMap> {
+export async function readDeactivationMap(tx: DbOrTx): Promise<DeactivationMap> {
   const [row] = await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, DEACTIVATED_SETTINGS_KEY)).limit(1);
   return (row?.value as DeactivationMap | undefined) ?? {};
 }

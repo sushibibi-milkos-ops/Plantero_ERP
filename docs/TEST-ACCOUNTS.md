@@ -16,3 +16,5 @@
 | ihracat@plantero.local | Plantero!2026 | ihracat |
 
 Giriş: `/login` → cookie `plantero_session`. Playwright için `apps/web/e2e/fixtures/auth.ts` içindeki `loginAs(page, 'admin')` yardımcısı.
+
+Yeni kullanıcı Ayarlar > Kullanıcılar'dan oluşturulur (`/ayarlar/kullanicilar`, `admin.users` izni); seed hesapları dışındaki hesaplar bu ekrandan yönetilir, parola sıfırlama ve pasifleştirme de oradadır.
