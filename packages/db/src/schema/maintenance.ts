@@ -5,7 +5,7 @@ import { users } from './core.js';
 
 export const machineStatusEnum = pgEnum('machine_status', ['running', 'idle', 'down', 'maintenance', 'retired']);
 
-/** Makine kartları — kapasite raporu ekipmanları */
+/** Makine kartları — sentetik ekipmanlar */
 export const machines = pgTable('machines', {
   id: id(),
   code: text('code').notNull(), // MK-001

@@ -57,7 +57,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
         ama bu şeritteki KPI'lar bu sayfanın TEK kuruş-hassasiyetli gösterimidir — `KpiCard`'ın kendi
         yorumu ("bir KPI şeridindeki tüm kartlara aynı değer geçilmeli") gereği 4 kart da aynı hassasiyeti
         paylaşır (P0 e2e bulgusu: "Bu ay net nakit" 0 ondalıkla basılıyordu, DB'deki net_cashflow
-        33.278,0298 TL doğruydu — hesap değil GÖSTERİM eksikti).
+        örnek değer TL doğruydu — hesap değil GÖSTERİM eksikti).
       */}
       <KpiStripRow>
         <KpiCard variant="strip" title="Dönem başı nakit" value={openingCash} format="money" fractionDigits={2} hint={lines[0]?.period ? formatDate(`${lines[0].period}-01`) : undefined} />

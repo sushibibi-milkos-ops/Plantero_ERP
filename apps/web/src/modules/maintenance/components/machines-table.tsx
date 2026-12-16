@@ -80,7 +80,7 @@ export function MachinesTable({ machines }: { machines: MachineListRow[] }) {
       filters={filters}
       initialSorting={[{ id: 'code', desc: false }]}
       emptyTitle="Henüz makine kaydı yok"
-      emptyDescription="Bakım seed'i çalıştırıldığında kapasite raporundaki 36 makine burada listelenir."
+      emptyDescription="Bakım seed'i çalıştırıldığında demo ekipmanları burada listelenir."
     />
   );
 }

@@ -210,7 +210,7 @@ export const runReplenishmentAction = withAudit('purchasing.runReplenishment', a
       return { evaluated: rules.length, suggested: 0, draftedOrders: 0, autoOrdered: 0 } satisfies RunReplenishmentResult;
     }
 
-    const [tire] = await tx.select().from(warehouses).where(eq(warehouses.code, 'TIRE')).limit(1);
+    const [tire] = await tx.select().from(warehouses).where(eq(warehouses.code, 'DEMO-FAB')).limit(1);
     const productRows = await tx.select().from(products);
     const productById = new Map(productRows.map((p) => [p.id, p]));
 

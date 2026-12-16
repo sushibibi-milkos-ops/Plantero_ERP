@@ -19,12 +19,12 @@ type ApplyResult = { created: number; updated: number; unchanged: number; confli
 
 /** `packages/db/src/import/anaveri.ts`'in beklediği "Ana Veri" sayfası başlıkları — şablonla birebir aynı olmalı. */
 const EXPECTED_COLUMNS: { name: string; example: string }[] = [
-  { name: 'SKU', example: '110010001' },
+  { name: 'SKU', example: '110700001' },
   { name: 'Kısa Kod', example: 'PLT-BDM-1' },
   { name: 'Ürün Adı', example: 'Badem Bazı 1L' },
   { name: 'Kategori 1 / 2 / 3', example: 'Bitkisel Süt Konsantreleri → Badem' },
   { name: 'Ambalaj / Adet', example: '1 Adet' },
-  { name: 'Barkod (EAN-13) / Koli Barkodu', example: '8683529780001' },
+  { name: 'Barkod (EAN-13) / Koli Barkodu', example: '2000000780001' },
   { name: 'Durum', example: 'Aktif' },
   { name: 'Lokasyon', example: 'Tire/R01-A1' },
   { name: 'Miktar', example: '120' },
@@ -138,7 +138,7 @@ export function ImportWizard({ history = [] }: { history?: ImportHistoryRow[] })
                   <Upload className="size-8 text-muted-foreground" strokeWidth={1.5} />
                   <div>
                     <p className="text-sm font-medium">Excel dosyasını buraya sürükleyin</p>
-                    <p className="text-[12px] text-muted-foreground">veya tıklayıp seçin — Plantero_AnaVeri_KonusanKod.xlsx formatı (&quot;Ana Veri&quot; + &quot;Kod Yapısı&quot; sayfaları)</p>
+                    <p className="text-[12px] text-muted-foreground">veya tıklayıp seçin — Excel şablonu (&quot;Ana Veri&quot; + &quot;Kod Yapısı&quot; sayfaları)</p>
                   </div>
                 </>
               )}

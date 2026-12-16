@@ -273,7 +273,7 @@ export const paymentAllocations = pgTable('payment_allocations', {
 export const bankAccounts = pgTable('bank_accounts', {
   id: id(),
   code: text('code').notNull(),
-  bankName: text('bank_name').notNull(), // Vakıfbank, QNB, ...
+  bankName: text('bank_name').notNull(), // Demo Banka A, Demo Banka B, ...
   branch: text('branch'),
   iban: text('iban'),
   accountNo: text('account_no'),

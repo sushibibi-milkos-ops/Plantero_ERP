@@ -3,13 +3,13 @@ import type { DbOrTx } from '../client.js';
 import { bankAccounts, bankTransactions } from '../schema/index.js';
 import { SYSTEM_ACTOR, importStatement, persistAndApply, type ReconciliationMatchInput } from '@plantero/core';
 import { D } from '@plantero/core/money';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 /**
  * `docs/modules/muhasebe.md` seed §`bank.ts` — muhasebe modülünün YENİ mutabakat motorunu
  * (`packages/core/src/accounting/reconciliation.ts`) `finance/bankReconciliation.ts`'in
  * KAPSAMADIĞI türlerle (gider/banka masrafı) egzersiz eder. `finance-payments` seed adımı zaten bir
- * Vakıfbank TL ekstresi + fatura-eşleşmeli mutabakat üretmişti (SEED-BT-001..007) — biri hâlâ
+ * Demo Banka A TL ekstresi + fatura-eşleşmeli mutabakat üretmişti (SEED-BT-001..007) — biri hâlâ
  * `unmatched` kalmıştı (SEED-BT-006, "SEDAŞ Elektrik Faturası" — finans modülünün fatura-only motoru
  * gider hareketlerini hiç değerlendirmiyor). Bu dosya o boşluğu (gider eşleştirme) kapatan yeni
  * hareketler ekler.
@@ -30,8 +30,8 @@ import { log, type SeedSummary } from './_helpers.js';
 export async function seedBank(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   log('bank', 'gider mutabakatı önerileri (yeni AI Mutabakat Ajanı kapsamı — yalnızca suggested)...');
 
-  const [vkfTl] = await tx.select().from(bankAccounts).where(eq(bankAccounts.code, 'VKF-TIRE-TL')).limit(1);
-  if (!vkfTl) throw new Error('seed:bank — VKF-TIRE-TL banka hesabı bulunamadı; önce accounting seed çalışmalı');
+  const [vkfTl] = await tx.select().from(bankAccounts).where(eq(bankAccounts.code, 'DEMO-A-TRY')).limit(1);
+  if (!vkfTl) throw new Error('seed:bank — DEMO-A-TRY banka hesabı bulunamadı; önce accounting seed çalışmalı');
 
   let suggestedCount = 0;
   const suggest = async (btId: string, matches: ReconciliationMatchInput[]) => {
@@ -46,20 +46,20 @@ export async function seedBank(tx: DbOrTx, summary: SeedSummary): Promise<void> 
   const [electricityBt] = await tx.select().from(bankTransactions).where(and(eq(bankTransactions.bankAccountId, vkfTl.id), eq(bankTransactions.externalRef, 'SEED-BT-006'))).limit(1);
   if (electricityBt && electricityBt.status === 'unmatched') {
     await suggest(electricityBt.id, [
-      { kind: 'expense', expenseAccountCode: '770.06', confidence: 0.75, rationale: 'Açıklama "Elektrik Faturası" (SEDAŞ) deseniyle eşleşiyor → Enerji gider hesabı (770.06)', source: 'rule' },
+      { kind: 'expense', expenseAccountCode: '770.06', confidence: 0.75, rationale: 'Açıklama "Elektrik Faturası" (demo) deseniyle eşleşiyor → Enerji gider hesabı (770.06)', source: 'rule' },
     ]);
   }
 
   /* -------------------------------------------------------------- */
   /* 2) Yeni banka hareketleri: sabit giderler (kira/muhasebe/masraf) */
   /* -------------------------------------------------------------- */
+  type DebugBankMovement = {
+    externalRef: string; txDate: string; amount: string; description: string; txType: 'transfer' | 'fee';
+  };
+  const { expenseBankTransactions } = await readDebugFixture<{ expenseBankTransactions: DebugBankMovement[] }>('finance');
   const { importedCount } = await importStatement(tx, {
     bankAccountId: vkfTl.id, source: 'open_banking',
-    lines: [
-      { externalRef: 'SEED-BT-101', txDate: '2026-08-05', amount: D('-150000.0000'), description: 'Kira Ödemesi — Tire OSB', txType: 'transfer' },
-      { externalRef: 'SEED-BT-102', txDate: '2026-08-15', amount: D('-10000.0000'), description: 'Mali Müşavirlik Ücreti', txType: 'transfer' },
-      { externalRef: 'SEED-BT-103', txDate: '2026-08-28', amount: D('-185.5000'), description: 'Hesap İşletim Ücreti', txType: 'fee' },
-    ],
+    lines: expenseBankTransactions.map((row) => ({ ...row, amount: D(row.amount) })),
   }, SYSTEM_ACTOR);
   summary.add('bank_transactions (bank seed)', importedCount);
 

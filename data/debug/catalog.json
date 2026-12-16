@@ -1,0 +1,733 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "products": [
+    {
+      "sku": "110700001",
+      "shortCode": "DBG-001",
+      "name": "Demo Bitkisel Süt Konsantreleri 001",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000015"
+    },
+    {
+      "sku": "110700002",
+      "shortCode": "DBG-002",
+      "name": "Demo Bitkisel Süt Konsantreleri 002",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "2'li",
+      "barcode": "2000000000022"
+    },
+    {
+      "sku": "110700003",
+      "shortCode": "DBG-003",
+      "name": "Demo Bitkisel Süt Konsantreleri 003",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "3'lü",
+      "barcode": "2000000000039"
+    },
+    {
+      "sku": "110700004",
+      "shortCode": "DBG-004",
+      "name": "Demo Bitkisel Süt Konsantreleri 004",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "6'lı",
+      "barcode": "2000000000046"
+    },
+    {
+      "sku": "110700005",
+      "shortCode": "DBG-005",
+      "name": "Demo Bitkisel Süt Konsantreleri 005",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000053"
+    },
+    {
+      "sku": "110700006",
+      "shortCode": "DBG-006",
+      "name": "Demo Bitkisel Süt Konsantreleri 006",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "2'li",
+      "barcode": "2000000000060"
+    },
+    {
+      "sku": "110700007",
+      "shortCode": "DBG-007",
+      "name": "Demo Bitkisel Süt Konsantreleri 007",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "3'lü",
+      "barcode": "2000000000077"
+    },
+    {
+      "sku": "110700008",
+      "shortCode": "DBG-008",
+      "name": "Demo Bitkisel Süt Konsantreleri 008",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "6'lı",
+      "barcode": "2000000000084"
+    },
+    {
+      "sku": "110700009",
+      "shortCode": "DBG-009",
+      "name": "Demo Bitkisel Süt Konsantreleri 009",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000091"
+    },
+    {
+      "sku": "110700010",
+      "shortCode": "DBG-010",
+      "name": "Demo Bitkisel Süt Konsantreleri 010",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "2'li",
+      "barcode": "2000000000107"
+    },
+    {
+      "sku": "110700011",
+      "shortCode": "DBG-011",
+      "name": "Demo Bitkisel Süt Konsantreleri 011",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "3'lü",
+      "barcode": "2000000000114"
+    },
+    {
+      "sku": "110700012",
+      "shortCode": "DBG-012",
+      "name": "Demo Bitkisel Süt Konsantreleri 012",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "6'lı",
+      "barcode": "2000000000121"
+    },
+    {
+      "sku": "110700013",
+      "shortCode": "DBG-013",
+      "name": "Demo Bitkisel Süt Konsantreleri 013",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000138"
+    },
+    {
+      "sku": "110700014",
+      "shortCode": "DBG-014",
+      "name": "Demo Bitkisel Süt Konsantreleri 014",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000145"
+    },
+    {
+      "sku": "110700015",
+      "shortCode": "DBG-015",
+      "name": "Demo Bitkisel Süt Konsantreleri 015",
+      "category1": "Mamuller",
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000152"
+    },
+    {
+      "sku": "120700016",
+      "shortCode": "DBG-016",
+      "name": "Demo Barista Serisi 016",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000169"
+    },
+    {
+      "sku": "120700017",
+      "shortCode": "DBG-017",
+      "name": "Demo Barista Serisi 017",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000176"
+    },
+    {
+      "sku": "120700018",
+      "shortCode": "DBG-018",
+      "name": "Demo Barista Serisi 018",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000183"
+    },
+    {
+      "sku": "120700019",
+      "shortCode": "DBG-019",
+      "name": "Demo Barista Serisi 019",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000190"
+    },
+    {
+      "sku": "130700020",
+      "shortCode": "DBG-020",
+      "name": "Demo Protein Tozları 020",
+      "category1": "Mamuller",
+      "category2": "Protein Tozları",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000206"
+    },
+    {
+      "sku": "130700021",
+      "shortCode": "DBG-021",
+      "name": "Demo Protein Tozları 021",
+      "category1": "Mamuller",
+      "category2": "Protein Tozları",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000213"
+    },
+    {
+      "sku": "130700022",
+      "shortCode": "DBG-022",
+      "name": "Demo Protein Tozları 022",
+      "category1": "Mamuller",
+      "category2": "Protein Tozları",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000220"
+    },
+    {
+      "sku": "140700023",
+      "shortCode": "DBG-023",
+      "name": "Demo Sürülebilir Ürünler 023",
+      "category1": "Mamuller",
+      "category2": "Sürülebilir Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000237"
+    },
+    {
+      "sku": "140700024",
+      "shortCode": "DBG-024",
+      "name": "Demo Sürülebilir Ürünler 024",
+      "category1": "Mamuller",
+      "category2": "Sürülebilir Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000244"
+    },
+    {
+      "sku": "140700025",
+      "shortCode": "DBG-025",
+      "name": "Demo Sürülebilir Ürünler 025",
+      "category1": "Mamuller",
+      "category2": "Sürülebilir Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000251"
+    },
+    {
+      "sku": "150700026",
+      "shortCode": "DBG-026",
+      "name": "Demo Toz Kremalar 026",
+      "category1": "Mamuller",
+      "category2": "Toz Kremalar",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000268"
+    },
+    {
+      "sku": "160700027",
+      "shortCode": "DBG-027",
+      "name": "Demo Egzotik Ürünler 027",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000275"
+    },
+    {
+      "sku": "160700028",
+      "shortCode": "DBG-028",
+      "name": "Demo Egzotik Ürünler 028",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000282"
+    },
+    {
+      "sku": "160700029",
+      "shortCode": "DBG-029",
+      "name": "Demo Egzotik Ürünler 029",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000299"
+    },
+    {
+      "sku": "160700030",
+      "shortCode": "DBG-030",
+      "name": "Demo Egzotik Ürünler 030",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000305"
+    },
+    {
+      "sku": "160700031",
+      "shortCode": "DBG-031",
+      "name": "Demo Egzotik Ürünler 031",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000312"
+    },
+    {
+      "sku": "160700032",
+      "shortCode": "DBG-032",
+      "name": "Demo Egzotik Ürünler 032",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000329"
+    },
+    {
+      "sku": "160700033",
+      "shortCode": "DBG-033",
+      "name": "Demo Egzotik Ürünler 033",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000336"
+    },
+    {
+      "sku": "160700034",
+      "shortCode": "DBG-034",
+      "name": "Demo Egzotik Ürünler 034",
+      "category1": "Mamuller",
+      "category2": "Egzotik Ürünler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000343"
+    },
+    {
+      "sku": "170700035",
+      "shortCode": "DBG-035",
+      "name": "Demo Promosyon 035",
+      "category1": "Mamuller",
+      "category2": "Promosyon",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000350"
+    },
+    {
+      "sku": "170700036",
+      "shortCode": "DBG-036",
+      "name": "Demo Promosyon 036",
+      "category1": "Mamuller",
+      "category2": "Promosyon",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000367"
+    },
+    {
+      "sku": "170700037",
+      "shortCode": "DBG-037",
+      "name": "Demo Promosyon 037",
+      "category1": "Mamuller",
+      "category2": "Promosyon",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000374"
+    },
+    {
+      "sku": "170700038",
+      "shortCode": "DBG-038",
+      "name": "Demo Promosyon 038",
+      "category1": "Mamuller",
+      "category2": "Promosyon",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000381"
+    },
+    {
+      "sku": "180700039",
+      "shortCode": "DBG-039",
+      "name": "Demo Setler 039",
+      "category1": "Mamuller",
+      "category2": "Setler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000398"
+    },
+    {
+      "sku": "180700040",
+      "shortCode": "DBG-040",
+      "name": "Demo Setler 040",
+      "category1": "Mamuller",
+      "category2": "Setler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000404"
+    },
+    {
+      "sku": "180700041",
+      "shortCode": "DBG-041",
+      "name": "Demo Setler 041",
+      "category1": "Mamuller",
+      "category2": "Setler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000411"
+    },
+    {
+      "sku": "180700042",
+      "shortCode": "DBG-042",
+      "name": "Demo Setler 042",
+      "category1": "Mamuller",
+      "category2": "Setler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000428"
+    },
+    {
+      "sku": "180700043",
+      "shortCode": "DBG-043",
+      "name": "Demo Setler 043",
+      "category1": "Mamuller",
+      "category2": "Setler",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000435"
+    },
+    {
+      "sku": "190700044",
+      "shortCode": "DBG-044",
+      "name": "Demo Barista Serisi 044",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000442"
+    },
+    {
+      "sku": "190700045",
+      "shortCode": "DBG-045",
+      "name": "Demo Barista Serisi 045",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "3'lü",
+      "barcode": "2000000000459"
+    },
+    {
+      "sku": "190700046",
+      "shortCode": "DBG-046",
+      "name": "Demo Barista Serisi 046",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "12 Adet",
+      "barcode": "2000000000466"
+    },
+    {
+      "sku": "190700047",
+      "shortCode": "DBG-047",
+      "name": "Demo Barista Serisi 047",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Palet",
+      "barcode": "2000000000473"
+    },
+    {
+      "sku": "190700048",
+      "shortCode": "DBG-048",
+      "name": "Demo Barista Serisi 048",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Tekli",
+      "barcode": "2000000000480"
+    },
+    {
+      "sku": "190700049",
+      "shortCode": "DBG-049",
+      "name": "Demo Barista Serisi 049",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "3'lü",
+      "barcode": "2000000000497"
+    },
+    {
+      "sku": "190700050",
+      "shortCode": "DBG-050",
+      "name": "Demo Barista Serisi 050",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "12 Adet",
+      "barcode": "2000000000503"
+    },
+    {
+      "sku": "190700051",
+      "shortCode": "DBG-051",
+      "name": "Demo Barista Serisi 051",
+      "category1": "Mamuller",
+      "category2": "Barista Serisi",
+      "category3": "Demo Grup",
+      "packaging": "Palet",
+      "barcode": "2000000000510"
+    },
+    {
+      "sku": "301700052",
+      "shortCode": "DBG-052",
+      "name": "Demo Hammaddeler 052",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "301700053",
+      "shortCode": "DBG-053",
+      "name": "Demo Hammaddeler 053",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "302700058",
+      "shortCode": "DBG-054",
+      "name": "Demo Hammaddeler 054",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "302700059",
+      "shortCode": "DBG-055",
+      "name": "Demo Hammaddeler 055",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "303700061",
+      "shortCode": "DBG-056",
+      "name": "Demo Hammaddeler 056",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "303700062",
+      "shortCode": "DBG-057",
+      "name": "Demo Hammaddeler 057",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "304700063",
+      "shortCode": "DBG-058",
+      "name": "Demo Hammaddeler 058",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "304700064",
+      "shortCode": "DBG-059",
+      "name": "Demo Hammaddeler 059",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "304700065",
+      "shortCode": "DBG-060",
+      "name": "Demo Hammaddeler 060",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "304700066",
+      "shortCode": "DBG-061",
+      "name": "Demo Hammaddeler 061",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "304700067",
+      "shortCode": "DBG-062",
+      "name": "Demo Hammaddeler 062",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "305700068",
+      "shortCode": "DBG-063",
+      "name": "Demo Hammaddeler 063",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "306700069",
+      "shortCode": "DBG-064",
+      "name": "Demo Hammaddeler 064",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "306700070",
+      "shortCode": "DBG-065",
+      "name": "Demo Hammaddeler 065",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "306700071",
+      "shortCode": "DBG-066",
+      "name": "Demo Hammaddeler 066",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "306700072",
+      "shortCode": "DBG-067",
+      "name": "Demo Hammaddeler 067",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "306700073",
+      "shortCode": "DBG-068",
+      "name": "Demo Hammaddeler 068",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "306700074",
+      "shortCode": "DBG-069",
+      "name": "Demo Hammaddeler 069",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "307700075",
+      "shortCode": "DBG-070",
+      "name": "Demo Hammaddeler 070",
+      "category1": "Hammaddeler",
+      "category2": "Hammaddeler",
+      "category3": "Demo Grup",
+      "packaging": null
+    },
+    {
+      "sku": "800700088",
+      "shortCode": "EKP-URT-PKT-01",
+      "name": "Demo Teknik Ekipman 071",
+      "category1": "Teknik Ekipman",
+      "category2": "Teknik Ekipman",
+      "category3": "Demo Grup",
+      "packaging": null
+    }
+  ],
+  "segments": [
+    {
+      "segment": "T",
+      "context": null,
+      "code": "1",
+      "label": "Mamul"
+    },
+    {
+      "segment": "T",
+      "context": null,
+      "code": "2",
+      "label": "Yarı mamul"
+    },
+    {
+      "segment": "T",
+      "context": null,
+      "code": "3",
+      "label": "Hammadde"
+    },
+    {
+      "segment": "T",
+      "context": null,
+      "code": "4",
+      "label": "Ambalaj"
+    },
+    {
+      "segment": "T",
+      "context": null,
+      "code": "8",
+      "label": "Ekipman"
+    },
+    {
+      "segment": "T",
+      "context": null,
+      "code": "9",
+      "label": "Demirbaş"
+    }
+  ]
+}

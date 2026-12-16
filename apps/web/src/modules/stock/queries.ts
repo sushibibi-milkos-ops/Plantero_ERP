@@ -201,7 +201,7 @@ export type LotRow = {
 
 export async function listLots(): Promise<LotRow[]> {
   // `locationCodes`: sütun başlığı "Lokasyon" iken değer aslında lokasyon SAYISI'ydı (1/2) — kullanıcı
-  // bunu raf kodu sanıyordu. Tek lokasyonlu lotlarda gerçek kodu göstermek için (ör. "TIRE/HAM/R01/A")
+  // bunu raf kodu sanıyordu. Tek lokasyonlu lotlarda gerçek kodu göstermek için (ör. "DEMO-FAB/HAM/R01/A")
   // en küçük kodu da topluyoruz; UI birden çok lokasyonda "<kod> +N" biçimine düşer.
   const onHand = await db
     .select({
@@ -353,7 +353,7 @@ export async function getDeliveryDetail(id: string) {
 export type TransferRow = {
   id: string; docNo: string; status: string; fromWarehouseCode: string; toWarehouseCode: string;
   /** İlk satırın lokasyon kodları — depo içi transferlerde güzergah bunlarla gösterilir (bkz.
-   *  transfers-table.tsx routeLabel): "TIRE → TIRE" ambar bazında hiçbir bilgi taşımıyordu (Tur 4
+   *  transfers-table.tsx routeLabel): "DEMO-FAB → DEMO-FAB" ambar bazında hiçbir bilgi taşımıyordu (Tur 4
    *  P1 bulgusu). Çok satırlı transferlerde satırlar farklı lokasyon çiftleri taşıyabilir; ilk satır
    *  temsili gösterilir (aynı kalıp transfer-lines-table.tsx'te satır bazında zaten tam görünür). */
   fromLocationCode: string; toLocationCode: string;

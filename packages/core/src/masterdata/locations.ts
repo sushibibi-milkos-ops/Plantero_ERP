@@ -6,7 +6,7 @@ import { NotFoundError, ValidationError } from '../auth/errors.js';
 
 /**
  * Depo/lokasyon ağacı — Tire (fabrika) + Buca. `code`/`path` her zaman aynı tam yol string'idir
- * (ör. `TIRE/HAM/R01/A`); yeni lokasyon eklerken üst düğümün kodu + kısa bir segment birleştirilir.
+ * (ör. `DEMO-FAB/HAM/R01/A`); yeni lokasyon eklerken üst düğümün kodu + kısa bir segment birleştirilir.
  */
 
 export type CreateLocationInput = {

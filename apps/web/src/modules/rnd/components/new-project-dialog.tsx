@@ -87,7 +87,7 @@ export function NewProjectDialog({ productOptions }: { productOptions: ProductOp
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="proj-sku">Hedef SKU (metin)</Label>
-              <Input id="proj-sku" value={targetSku} onChange={(e) => setTargetSku(e.target.value)} placeholder="110050001" disabled={productId !== 'none'} />
+              <Input id="proj-sku" value={targetSku} onChange={(e) => setTargetSku(e.target.value)} placeholder="110700015" disabled={productId !== 'none'} />
             </div>
           </div>
           <div className="space-y-1.5">

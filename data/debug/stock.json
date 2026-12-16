@@ -1,0 +1,589 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "rawMaterials": [
+    {
+      "sku": "304700065",
+      "cost": 180,
+      "qty": 80
+    },
+    {
+      "sku": "301700054",
+      "cost": 320,
+      "qty": 60
+    },
+    {
+      "sku": "306700071",
+      "cost": 150,
+      "qty": 100
+    },
+    {
+      "sku": "306700073",
+      "cost": 600,
+      "qty": 50
+    },
+    {
+      "sku": "307700075",
+      "cost": 260,
+      "qty": 60
+    },
+    {
+      "sku": "307700076",
+      "cost": 15,
+      "qty": 700
+    },
+    {
+      "sku": "301700055",
+      "cost": 280,
+      "qty": 65
+    },
+    {
+      "sku": "303700061",
+      "cost": 450,
+      "qty": 55
+    },
+    {
+      "sku": "306700070",
+      "cost": 200,
+      "qty": 75
+    },
+    {
+      "sku": "308700080",
+      "cost": 90,
+      "qty": 160
+    },
+    {
+      "sku": "302700060",
+      "cost": 120,
+      "qty": 125
+    },
+    {
+      "sku": "306700069",
+      "cost": 150,
+      "qty": 100
+    },
+    {
+      "sku": "301700052",
+      "cost": 210,
+      "qty": 90
+    },
+    {
+      "sku": "308700077",
+      "cost": 250,
+      "qty": 70
+    },
+    {
+      "sku": "301700056",
+      "cost": 380,
+      "qty": 55
+    },
+    {
+      "sku": "308700078",
+      "cost": 800,
+      "qty": 50
+    },
+    {
+      "sku": "301700053",
+      "cost": 45,
+      "qty": 330
+    },
+    {
+      "sku": "306700072",
+      "cost": 900,
+      "qty": 50
+    },
+    {
+      "sku": "306700074",
+      "cost": 500,
+      "qty": 50
+    },
+    {
+      "sku": "302700058",
+      "cost": 700,
+      "qty": 50
+    },
+    {
+      "sku": "304700063",
+      "cost": 900,
+      "qty": 50
+    },
+    {
+      "sku": "308700079",
+      "cost": 600,
+      "qty": 50
+    },
+    {
+      "sku": "303700062",
+      "cost": 450,
+      "qty": 55
+    },
+    {
+      "sku": "301700057",
+      "cost": 40,
+      "qty": 375
+    },
+    {
+      "sku": "305700068",
+      "cost": 1200,
+      "qty": 50
+    },
+    {
+      "sku": "304700064",
+      "cost": 900,
+      "qty": 50
+    },
+    {
+      "sku": "302700059",
+      "cost": 650,
+      "qty": 50
+    },
+    {
+      "sku": "304700067",
+      "cost": 900,
+      "qty": 50
+    },
+    {
+      "sku": "304700066",
+      "cost": 900,
+      "qty": 50
+    }
+  ],
+  "packaging": [
+    {
+      "sku": "402700085",
+      "cost": 18,
+      "qty": 1500
+    },
+    {
+      "sku": "401700083",
+      "cost": 8,
+      "qty": 5000
+    },
+    {
+      "sku": "401700082",
+      "cost": 10,
+      "qty": 3000
+    },
+    {
+      "sku": "401700081",
+      "cost": 22,
+      "qty": 2000
+    },
+    {
+      "sku": "401700084",
+      "cost": 25,
+      "qty": 800
+    },
+    {
+      "sku": "402700087",
+      "cost": 15,
+      "qty": 2500
+    },
+    {
+      "sku": "402700086",
+      "cost": 9,
+      "qty": 8000
+    }
+  ],
+  "finished": [
+    {
+      "sku": "140700025",
+      "cost": 105,
+      "qty": 60,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "140700024",
+      "cost": 95,
+      "qty": 70,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700002",
+      "cost": 280,
+      "qty": 40,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700006",
+      "cost": 250,
+      "qty": 40,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700010",
+      "cost": 320,
+      "qty": 35,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700003",
+      "cost": 420,
+      "qty": 30,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700007",
+      "cost": 375,
+      "qty": 30,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700011",
+      "cost": 480,
+      "qty": 25,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700004",
+      "cost": 840,
+      "qty": 15,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700008",
+      "cost": 750,
+      "qty": 15,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700012",
+      "cost": 960,
+      "qty": 12,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700001",
+      "cost": 140,
+      "qty": 120,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 365
+    },
+    {
+      "sku": "180700039",
+      "cost": 425,
+      "qty": 25,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "180700043",
+      "cost": 460,
+      "qty": 20,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "180700041",
+      "cost": 480,
+      "qty": 20,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "180700040",
+      "cost": 320,
+      "qty": 25,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "120700016",
+      "cost": 155,
+      "qty": 90,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 365
+    },
+    {
+      "sku": "120700017",
+      "cost": 140,
+      "qty": 85,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "120700018",
+      "cost": 175,
+      "qty": 70,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "120700019",
+      "cost": 65,
+      "qty": 100,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "190700045",
+      "cost": 90,
+      "qty": 60,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 300
+    },
+    {
+      "sku": "190700044",
+      "cost": 30,
+      "qty": 180,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 300
+    },
+    {
+      "sku": "190700046",
+      "cost": 360,
+      "qty": 20,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 300
+    },
+    {
+      "sku": "190700047",
+      "cost": 30,
+      "qty": 480,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 300
+    },
+    {
+      "sku": "170700035",
+      "cost": 320,
+      "qty": 15,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": null
+    },
+    {
+      "sku": "130700021",
+      "cost": 195,
+      "qty": 70,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700005",
+      "cost": 125,
+      "qty": 140,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700034",
+      "cost": 95,
+      "qty": 90,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700009",
+      "cost": 160,
+      "qty": 110,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700013",
+      "cost": 165,
+      "qty": 45,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "140700023",
+      "cost": 175,
+      "qty": 55,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700032",
+      "cost": 340,
+      "qty": 40,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "150700026",
+      "cost": 60,
+      "qty": 150,
+      "line": "HAT3",
+      "lots": 2,
+      "shelfLife": 365
+    },
+    {
+      "sku": "180700042",
+      "cost": 410,
+      "qty": 20,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "130700020",
+      "cost": 185,
+      "qty": 75,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700028",
+      "cost": 240,
+      "qty": 55,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700029",
+      "cost": 260,
+      "qty": 45,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700027",
+      "cost": 230,
+      "qty": 55,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700030",
+      "cost": 220,
+      "qty": 50,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "170700038",
+      "cost": 85,
+      "qty": 25,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": null
+    },
+    {
+      "sku": "130700022",
+      "cost": 195,
+      "qty": 65,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "170700036",
+      "cost": 165,
+      "qty": 20,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": null
+    },
+    {
+      "sku": "160700031",
+      "cost": 140,
+      "qty": 80,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "160700033",
+      "cost": 180,
+      "qty": 45,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": 365
+    },
+    {
+      "sku": "110700014",
+      "cost": 55,
+      "qty": 200,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 365
+    },
+    {
+      "sku": "170700037",
+      "cost": 240,
+      "qty": 18,
+      "line": "HAT2",
+      "lots": 1,
+      "shelfLife": null
+    },
+    {
+      "sku": "190700049",
+      "cost": 66,
+      "qty": 60,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 300
+    },
+    {
+      "sku": "190700048",
+      "cost": 22,
+      "qty": 190,
+      "line": "HAT1",
+      "lots": 2,
+      "shelfLife": 300
+    },
+    {
+      "sku": "190700050",
+      "cost": 264,
+      "qty": 20,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 300
+    },
+    {
+      "sku": "190700051",
+      "cost": 22,
+      "qty": 480,
+      "line": "HAT1",
+      "lots": 1,
+      "shelfLife": 300
+    }
+  ]
+}

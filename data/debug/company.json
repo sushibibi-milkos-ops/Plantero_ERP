@@ -1,0 +1,118 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "company": {
+    "legalName": "Örnek Üretim Laboratuvarı",
+    "brand": "Plantero Demo",
+    "taxNumber": null,
+    "taxOffice": null,
+    "mersis": null,
+    "tradeRegistryNo": null,
+    "chamberRegistryNo": null,
+    "productionAddress": "Demo Üretim Alanı 01",
+    "headOfficeAddress": "Demo Ofis 01",
+    "website": "https://plantero.example",
+    "currency": "TRY",
+    "nace": [],
+    "productionStartDate": null
+  },
+  "testUsers": [
+    {
+      "email": "admin@plantero.local",
+      "fullName": "Sistem Yöneticisi",
+      "password": "Plantero!2026",
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "email": "gm@plantero.local",
+      "fullName": "Genel Müdür",
+      "password": "Plantero!2026",
+      "roles": [
+        "genel_mudur"
+      ]
+    },
+    {
+      "email": "muhasebe@plantero.local",
+      "fullName": "Muhasebe Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "muhasebe",
+        "finans"
+      ]
+    },
+    {
+      "email": "depo@plantero.local",
+      "fullName": "Depo Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "depo"
+      ]
+    },
+    {
+      "email": "operator@plantero.local",
+      "fullName": "Üretim Operatörü",
+      "password": "Plantero!2026",
+      "roles": [
+        "uretim_operatoru"
+      ],
+      "pin": "1234"
+    },
+    {
+      "email": "uretim@plantero.local",
+      "fullName": "Üretim Şefi",
+      "password": "Plantero!2026",
+      "roles": [
+        "uretim_sefi"
+      ]
+    },
+    {
+      "email": "satis@plantero.local",
+      "fullName": "Satış Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "satis"
+      ]
+    },
+    {
+      "email": "satinalma@plantero.local",
+      "fullName": "Satın Alma Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "satin_alma"
+      ]
+    },
+    {
+      "email": "kalite@plantero.local",
+      "fullName": "Kalite Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "kalite"
+      ]
+    },
+    {
+      "email": "bakim@plantero.local",
+      "fullName": "Bakım Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "bakim"
+      ]
+    },
+    {
+      "email": "arge@plantero.local",
+      "fullName": "Ar-Ge Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "arge"
+      ]
+    },
+    {
+      "email": "ihracat@plantero.local",
+      "fullName": "İhracat Sorumlusu",
+      "password": "Plantero!2026",
+      "roles": [
+        "ihracat"
+      ]
+    }
+  ]
+}

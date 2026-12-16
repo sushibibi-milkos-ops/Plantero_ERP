@@ -1,0 +1,463 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "manualOrders": [
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-09-01",
+      "bucket": "draft",
+      "lines": [
+        {
+          "sku": "110700001",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-08-28",
+      "bucket": "confirmed",
+      "lines": [
+        {
+          "sku": "110700005",
+          "qty": 6
+        },
+        {
+          "sku": "130700020",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-08-20",
+      "bucket": "shipped",
+      "lines": [
+        {
+          "sku": "150700026",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-08-03",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "110700009",
+          "qty": 10
+        }
+      ]
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-08-25",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "160700028",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-08-30",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "110700014",
+          "qty": 12
+        }
+      ]
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "customerCode": "C-000001",
+      "orderDate": "2026-09-01",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "120700016",
+          "qty": 6
+        },
+        {
+          "sku": "160700031",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "customerCode": "C-000002",
+      "orderDate": "2026-08-31",
+      "bucket": "draft",
+      "lines": [
+        {
+          "sku": "130700020",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "customerCode": "C-000002",
+      "orderDate": "2026-08-26",
+      "bucket": "confirmed",
+      "lines": [
+        {
+          "sku": "150700026",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "customerCode": "C-000002",
+      "orderDate": "2026-08-18",
+      "bucket": "shipped",
+      "lines": [
+        {
+          "sku": "160700031",
+          "qty": 7
+        }
+      ]
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "customerCode": "C-000002",
+      "orderDate": "2026-08-06",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "110700001",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "customerCode": "C-000002",
+      "orderDate": "2026-08-29",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "120700016",
+          "qty": 5
+        }
+      ]
+    },
+    {
+      "channelCode": "SITE",
+      "customerCode": "C-000009",
+      "orderDate": "2026-08-27",
+      "bucket": "confirmed",
+      "lines": [
+        {
+          "sku": "110700005",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "channelCode": "SITE",
+      "customerCode": "C-000009",
+      "orderDate": "2026-08-10",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "130700020",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "channelCode": "TOPTAN",
+      "customerCode": "C-000005",
+      "orderDate": "2026-09-01",
+      "bucket": "draft",
+      "lines": [
+        {
+          "sku": "110700009",
+          "qty": 10
+        }
+      ]
+    },
+    {
+      "channelCode": "TOPTAN",
+      "customerCode": "C-000006",
+      "orderDate": "2026-08-22",
+      "bucket": "shipped",
+      "lines": [
+        {
+          "sku": "160700028",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "channelCode": "TOPTAN",
+      "customerCode": "C-000004",
+      "orderDate": "2026-08-12",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "110700001",
+          "qty": 15
+        }
+      ]
+    },
+    {
+      "channelCode": "TOPTAN",
+      "customerCode": "C-000005",
+      "orderDate": "2026-08-24",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "120700016",
+          "qty": 9
+        }
+      ]
+    },
+    {
+      "channelCode": "MIGROS",
+      "customerCode": "C-000003",
+      "orderDate": "2026-08-05",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "150700026",
+          "qty": 20
+        }
+      ]
+    },
+    {
+      "channelCode": "IHRACAT",
+      "customerCode": "C-000007",
+      "orderDate": "2026-08-15",
+      "bucket": "invoiced",
+      "lines": [
+        {
+          "sku": "160700028",
+          "qty": 30
+        }
+      ]
+    },
+    {
+      "channelCode": "HAMMADDE",
+      "customerCode": "C-000008",
+      "orderDate": "2026-08-29",
+      "bucket": "shipped",
+      "lines": [
+        {
+          "sku": "306700072",
+          "qty": 15
+        }
+      ]
+    }
+  ],
+  "syncOrders": [
+    {
+      "channelCode": "TRENDYOL",
+      "externalId": "TY-SEED-001",
+      "orderedAt": "2026-08-15T11:20:00.000Z",
+      "barcodeSku": "110700014",
+      "qty": 6,
+      "unitPrice": 450,
+      "bucket": "invoiced"
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "externalId": "TY-SEED-002",
+      "orderedAt": "2026-08-18T14:05:00.000Z",
+      "barcodeSku": "150700026",
+      "qty": 4,
+      "unitPrice": 190,
+      "bucket": "invoiced"
+    },
+    {
+      "channelCode": "TRENDYOL",
+      "externalId": "TY-SEED-003",
+      "orderedAt": "2026-08-22T09:40:00.000Z",
+      "barcodeSku": "160700031",
+      "qty": 3,
+      "unitPrice": 350,
+      "bucket": "invoiced"
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "externalId": "HB-SEED-001",
+      "orderedAt": "2026-08-14T10:15:00.000Z",
+      "barcodeSku": "130700020",
+      "qty": 5,
+      "unitPrice": 650,
+      "bucket": "invoiced"
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "externalId": "HB-SEED-002",
+      "orderedAt": "2026-08-19T16:30:00.000Z",
+      "barcodeSku": "160700028",
+      "qty": 4,
+      "unitPrice": 350,
+      "bucket": "invoiced"
+    },
+    {
+      "channelCode": "HEPSIBURADA",
+      "externalId": "HB-SEED-003",
+      "orderedAt": "2026-08-24T13:00:00.000Z",
+      "barcodeSku": "120700016",
+      "qty": 6,
+      "unitPrice": 420,
+      "bucket": "invoiced"
+    }
+  ],
+  "openOpps": [
+    {
+      "title": "Demo Fırsat A1",
+      "stageCode": "lead",
+      "channelCode": "TOPTAN",
+      "amount": 4100,
+      "nextActivityDate": "2026-09-05",
+      "source": "fuar"
+    },
+    {
+      "title": "Demo Fırsat A2",
+      "stageCode": "lead",
+      "channelCode": "IHRACAT",
+      "amount": 5025,
+      "nextActivityDate": "2026-08-28",
+      "source": "referral"
+    },
+    {
+      "title": "Demo Fırsat A3",
+      "stageCode": "lead",
+      "partnerCode": "C-000006",
+      "channelCode": "TOPTAN",
+      "amount": 5950,
+      "nextActivityDate": "2026-09-10",
+      "source": "inbound"
+    },
+    {
+      "title": "Demo Fırsat A4",
+      "stageCode": "qualified",
+      "channelCode": "TOPTAN",
+      "amount": 6875,
+      "nextActivityDate": "2026-08-30",
+      "source": "outbound"
+    },
+    {
+      "title": "Demo Fırsat A5",
+      "stageCode": "qualified",
+      "partnerCode": "C-000005",
+      "channelCode": "TOPTAN",
+      "amount": 7800,
+      "nextActivityDate": "2026-09-08",
+      "source": "referral"
+    },
+    {
+      "title": "Demo Fırsat A6",
+      "stageCode": "proposal",
+      "channelCode": "IHRACAT",
+      "amount": 8725,
+      "nextActivityDate": "2026-09-12",
+      "source": "fuar"
+    },
+    {
+      "title": "Demo Fırsat A7",
+      "stageCode": "proposal",
+      "partnerCode": "C-000003",
+      "channelCode": "MIGROS",
+      "amount": 9650,
+      "nextActivityDate": "2026-08-25",
+      "source": "outbound"
+    },
+    {
+      "title": "Demo Fırsat A8",
+      "stageCode": "negotiation",
+      "partnerCode": "C-000008",
+      "channelCode": "HAMMADDE",
+      "amount": 10575,
+      "nextActivityDate": "2026-09-04",
+      "source": "inbound"
+    },
+    {
+      "title": "Demo Fırsat A9",
+      "stageCode": "lost",
+      "channelCode": "TOPTAN",
+      "amount": 11500,
+      "nextActivityDate": null,
+      "source": "outbound"
+    }
+  ],
+  "wonOpps": [
+    {
+      "title": "Demo Fırsat B1",
+      "stageCode": "lead",
+      "partnerCode": "C-000004",
+      "channelCode": "TOPTAN",
+      "amount": 4100,
+      "orderChannelCode": "TOPTAN",
+      "orderCustomerCode": "C-000004",
+      "orderDate": "2026-08-14",
+      "lines": [
+        {
+          "sku": "110700014",
+          "qty": 12
+        },
+        {
+          "sku": "160700031",
+          "qty": 6
+        }
+      ],
+      "bucket": "invoiced"
+    },
+    {
+      "title": "Demo Fırsat B2",
+      "stageCode": "qualified",
+      "channelCode": "SITE",
+      "amount": 5025,
+      "orderChannelCode": "SITE",
+      "orderCustomerCode": "C-000009",
+      "orderDate": "2026-08-19",
+      "lines": [
+        {
+          "sku": "150700026",
+          "qty": 10
+        },
+        {
+          "sku": "110700014",
+          "qty": 6
+        }
+      ],
+      "bucket": "shipped"
+    },
+    {
+      "title": "Demo Fırsat B3",
+      "stageCode": "qualified",
+      "partnerCode": "C-000003",
+      "channelCode": "MIGROS",
+      "amount": 5950,
+      "orderChannelCode": "MIGROS",
+      "orderCustomerCode": "C-000003",
+      "orderDate": "2026-08-27",
+      "lines": [
+        {
+          "sku": "110700001",
+          "qty": 15
+        },
+        {
+          "sku": "130700020",
+          "qty": 8
+        }
+      ],
+      "bucket": "confirmed"
+    }
+  ]
+}

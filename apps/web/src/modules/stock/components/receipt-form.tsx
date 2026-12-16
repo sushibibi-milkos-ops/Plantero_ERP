@@ -84,9 +84,9 @@ export function ReceiptForm({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      // Varsayılan depo: üretim tesisi (TIRE) — mal kabul neredeyse her zaman orada yapılır;
-      // depo listesi koda göre alfabetik geldiği için (BUCA < TIRE) ilk öğeye güvenmiyoruz.
-      warehouseId: initialWarehouseId ?? warehouses.find((w) => w.code === 'TIRE')?.id ?? warehouses[0]?.id ?? '',
+      // Varsayılan depo: üretim tesisi (DEMO-FAB) — mal kabul neredeyse her zaman orada yapılır;
+      // depo listesi koda göre alfabetik geldiği için (DEMO-DEP < DEMO-FAB) ilk öğeye güvenmiyoruz.
+      warehouseId: initialWarehouseId ?? warehouses.find((w) => w.code === 'DEMO-FAB')?.id ?? warehouses[0]?.id ?? '',
       partnerId: initialPartnerId ?? '',
       supplierDeliveryNo: '',
       supplierDeliveryDate: '',

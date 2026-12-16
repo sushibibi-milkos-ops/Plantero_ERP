@@ -27,7 +27,7 @@ export function StockTable({ rows }: { rows: StockRow[] }) {
   const [onlyCritical, setOnlyCritical] = useState(false);
 
   const data = useMemo(() => (onlyCritical ? rows.filter((r) => r.isCritical) : rows), [rows, onlyCritical]);
-  // Depo neredeyse hep tek değer taşıyor (204/204 kayıt TIRE'de) — sütun genişliğinin büyük kısmı
+  // Depo neredeyse hep tek değer taşıyor (204/204 kayıt DEMO-FAB'de) — sütun genişliğinin büyük kısmı
   // hiç bilgi taşımadan gidiyor ve "Değer" sütununu yatay kaydırmaya itiyordu. Tek depo varsa sütun
   // hiç render edilmez; depo bilgisi sayfa başlığına taşınır (bkz. stok/page.tsx).
   const distinctWarehouses = useMemo(() => new Set(rows.map((r) => r.warehouseCode)), [rows]);

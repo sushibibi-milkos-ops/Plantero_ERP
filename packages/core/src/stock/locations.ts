@@ -5,7 +5,7 @@ import type { ProductType, LocationUsage } from '../types.js';
 
 /**
  * Lokasyon yardımcıları — receipts/deliveries/transfers/counts ortak kullanır.
- * Depo kod ağacı `packages/db/src/seed/masterdata.ts`teki LOCATIONS ile birebir (TIRE/BUCA).
+ * Depo kod ağacı `packages/db/src/seed/masterdata.ts`teki LOCATIONS ile birebir (DEMO-FAB/DEMO-DEP).
  */
 
 export type LocationRow = typeof locations.$inferSelect;

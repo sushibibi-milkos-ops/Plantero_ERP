@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Tek komutla sunucu kurulumu (Ubuntu 22.04/24.04, Debian 12; AWS Lightsail/EC2 veya herhangi bir VPS).
-#   curl -fsSL https://raw.githubusercontent.com/sushibibi-milkos-ops/Plantero_ERP/claude/plantero-digital-twin-dvh9ui/scripts/deploy/vps-install.sh | sudo bash
+#   sudo PLANTERO_REPO="git@github.com:hesap/depo.git" bash scripts/deploy/vps-install.sh
 # İsteğe bağlı ortam değişkenleri: PLANTERO_DOMAIN=erp.ornek.com  PLANTERO_BRANCH=...  POSTGRES_PASSWORD=...
 set -euo pipefail
 
-REPO_URL="${PLANTERO_REPO:-https://github.com/sushibibi-milkos-ops/Plantero_ERP.git}"
-BRANCH="${PLANTERO_BRANCH:-claude/plantero-digital-twin-dvh9ui}"
+REPO_URL="${PLANTERO_REPO:-}"
+BRANCH="${PLANTERO_BRANCH:-main}"
 DIR="${PLANTERO_DIR:-/opt/plantero}"
+
+if [ ! -d "$DIR/.git" ] && [ -z "$REPO_URL" ]; then
+  echo "Yeni kurulum için PLANTERO_REPO değerini belirtin." >&2
+  exit 1
+fi
 
 if [ "$(id -u)" -ne 0 ]; then echo "root olarak çalıştırın (sudo)"; exit 1; fi
 

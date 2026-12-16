@@ -29,8 +29,8 @@ export function CreateCountDialog({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  // Varsayılan depo: üretim tesisi (TIRE) — sayımların büyük çoğunluğu orada yapılır.
-  const [warehouseId, setWarehouseId] = useState<string | null>(warehouses.find((w) => w.code === 'TIRE')?.id ?? warehouses[0]?.id ?? null);
+  // Varsayılan depo: üretim tesisi (DEMO-FAB) — sayımların büyük çoğunluğu orada yapılır.
+  const [warehouseId, setWarehouseId] = useState<string | null>(warehouses.find((w) => w.code === 'DEMO-FAB')?.id ?? warehouses[0]?.id ?? null);
   const [scopeLocationId, setScopeLocationId] = useState<string | null>(null);
   const [countDate, setCountDate] = useState<string | null>(new Date().toISOString().slice(0, 10));
   const [pending, setPending] = useState(false);

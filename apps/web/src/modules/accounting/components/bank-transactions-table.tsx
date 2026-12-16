@@ -41,7 +41,7 @@ export function BankTransactionsTable({ rows }: { rows: BankTransactionRow[] }) 
       // Ayrı sütun + `meta.mobile:'meta'` (boş değerler DataTable tarafından otomatik elenir —
       // `apps/web/src/components/data-table/mobile-cards.tsx`), 'subtitle' değil: karşı taraf her
       // hareket için dolu değildir, 'subtitle' boş olsa bile satırı işgal ederdi. Aynı inline-block
-      // truncate deseni: uzun cari adları (ör. "Kahve Dünyası Yeşil Kahve ve Egzotik Ürünler Ltd. Şti.")
+      // truncate deseni: uzun cari adları (ör. "Demo Tedarikçi 06")
       // width hint'ini yoksayıp td'yi büyütüyordu.
       { accessorKey: 'counterpartyName', header: 'Karşı taraf', meta: { width: 170, mobile: 'meta' }, cell: ({ row }) => row.original.counterpartyName ? <span className="inline-block max-w-full truncate align-bottom md:w-[146px]" title={row.original.counterpartyName}>{row.original.counterpartyName}</span> : <span className="text-muted-foreground">—</span> },
       { accessorKey: 'bankAccountCode', header: 'Hesap', meta: { width: 110, mobile: 'hidden' } },

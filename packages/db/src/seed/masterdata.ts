@@ -7,8 +7,8 @@ import {
   partners, supplierProducts,
   type locationUsageEnum, type channelKindEnum, type productTypeEnum,
 } from '../schema/index.js';
-import { parseAnaVeri, importAnaVeri } from '../import/anaveri.js';
-import { log, readImportFile, type SeedSummary } from './_helpers.js';
+import { buildParsedProduct, importAnaVeri, type ParsedSegment } from '../import/anaveri.js';
+import { log, readDebugFixture, type SeedSummary } from './_helpers.js';
 
 type LocationUsage = (typeof locationUsageEnum.enumValues)[number];
 type ChannelKind = (typeof channelKindEnum.enumValues)[number];
@@ -19,9 +19,17 @@ type ProductType = (typeof productTypeEnum.enumValues)[number];
 /* ==================================================================== */
 
 async function seedAnaVeriImport(db: DbOrTx, summary: SeedSummary): Promise<void> {
-  log('masterdata', 'Plantero_AnaVeri_KonusanKod.xlsx okunuyor...');
-  const buffer = await readImportFile('Plantero_AnaVeri_KonusanKod.xlsx');
-  const parsed = await parseAnaVeri(buffer);
+  const fixture = await readDebugFixture<{ products: Record<string, unknown>[]; segments: ParsedSegment[] }>('catalog');
+  const warnings: string[] = [];
+  const parsed = {
+    products: fixture.products.map((product, i) => {
+      const result = buildParsedProduct(i + 1, product, warnings);
+      if (!result) throw new Error(`Invalid debug catalog row ${i + 1}`);
+      return result;
+    }),
+    segments: fixture.segments,
+    warnings,
+  };
   if (parsed.warnings.length) {
     log('masterdata', `Ana Veri importu ${parsed.warnings.length} uyarı:`);
     for (const w of parsed.warnings) log('masterdata', `  - ${w}`);
@@ -43,28 +51,9 @@ type NewProductDef = {
   category1: string; category2: string; category3: string; uomCode: 'ADET' | 'KG';
 };
 
-const NEW_RAW_MATERIALS: NewProductDef[] = [
-  { sku: '301030000', shortCode: 'HAM-KYM-01', name: 'Badem', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kuruyemiş Hammaddeleri', category3: 'Badem', uomCode: 'KG' },
-  { sku: '301040000', shortCode: 'HAM-KYM-02', name: 'Fındık', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kuruyemiş Hammaddeleri', category3: 'Fındık', uomCode: 'KG' },
-  { sku: '301050000', shortCode: 'HAM-KYM-03', name: 'Kaju', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kuruyemiş Hammaddeleri', category3: 'Kaju', uomCode: 'KG' },
-  { sku: '301060000', shortCode: 'HAM-KYM-04', name: 'Yulaf', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kuruyemiş Hammaddeleri', category3: 'Yulaf', uomCode: 'KG' },
-  { sku: '302030000', shortCode: 'HAM-TAT-03', name: 'Hurma Şurubu', type: 'raw_material', category1: 'Hammaddeler', category2: 'Protein Mix Hammaddeleri', category3: 'Tatlandırıcılar', uomCode: 'KG' },
-  { sku: '307020000', shortCode: 'HAM-DGR-02', name: 'Deniz Tuzu', type: 'raw_material', category1: 'Hammaddeler', category2: 'Protein Mix Hammaddeleri', category3: 'Diğer', uomCode: 'KG' },
-  { sku: '308010000', shortCode: 'HAM-KHV-01', name: 'Kahve Çekirdeği (Yeşil)', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kahve ve Egzotik Hammaddeler', category3: 'Kahve Çekirdeği', uomCode: 'KG' },
-  { sku: '308020000', shortCode: 'HAM-EGZ-01', name: 'Matcha Tozu (Toptan)', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kahve ve Egzotik Hammaddeler', category3: 'Matcha', uomCode: 'KG' },
-  { sku: '308030000', shortCode: 'HAM-EGZ-02', name: 'Vanilya Tozu (Toptan)', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kahve ve Egzotik Hammaddeler', category3: 'Vanilya', uomCode: 'KG' },
-  { sku: '308040000', shortCode: 'HAM-EGZ-03', name: 'Hurma (Kuru, Çekirdeksiz)', type: 'raw_material', category1: 'Hammaddeler', category2: 'Kahve ve Egzotik Hammaddeler', category3: 'Hurma', uomCode: 'KG' },
-];
+const NEW_RAW_MATERIALS = (await readDebugFixture<{ newRawMaterials: NewProductDef[] }>('masterdata')).newRawMaterials;
 
-const NEW_PACKAGING: NewProductDef[] = [
-  { sku: '401010000', shortCode: 'AMB-KVN-01', name: 'Kavanoz 500ml', type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Cam / Plastik Ambalaj', category3: 'Kavanoz', uomCode: 'ADET' },
-  { sku: '401020000', shortCode: 'AMB-KVN-02', name: 'Kapak', type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Cam / Plastik Ambalaj', category3: 'Kapak', uomCode: 'ADET' },
-  { sku: '401030000', shortCode: 'AMB-ETK-01', name: 'Etiket', type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Baskı / Etiket', category3: 'Etiket', uomCode: 'ADET' },
-  { sku: '401040000', shortCode: 'AMB-KOL-01', name: "Koli 6'lı", type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Karton Ambalaj', category3: 'Koli', uomCode: 'ADET' },
-  { sku: '402010000', shortCode: 'AMB-DYP-01', name: 'Doypack 1kg', type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Esnek Ambalaj', category3: 'Doypack', uomCode: 'ADET' },
-  { sku: '402020000', shortCode: 'AMB-SAS-01', name: 'Saşe 10g', type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Esnek Ambalaj', category3: 'Saşe', uomCode: 'ADET' },
-  { sku: '402030000', shortCode: 'AMB-KRF-01', name: 'Kraft Kahve Torbası 250g', type: 'packaging', category1: 'Ambalaj Malzemeleri', category2: 'Esnek Ambalaj', category3: 'Kraft Torba', uomCode: 'ADET' },
-];
+const NEW_PACKAGING = (await readDebugFixture<{ newPackaging: NewProductDef[] }>('masterdata')).newPackaging;
 
 async function ensureCategoryPath(db: DbOrTx, cache: Map<string, string>, cat1: string, cat2: string, cat3: string): Promise<string> {
   async function ensure(name: string, level: 1 | 2 | 3, parentPath: string | null): Promise<string> {
@@ -128,50 +117,11 @@ async function seedNewIngredients(db: DbOrTx, summary: SeedSummary): Promise<voi
 
 type LocDef = { code: string; name: string; usage: LocationUsage; warehouseCode: string | null; parentCode: string | null; isPickable: boolean };
 
-const LOCATIONS: LocDef[] = [
-  { code: 'TIRE/GIRIS', name: 'Giriş / Transit', usage: 'transit', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'TIRE/KARANTINA', name: 'Karantina', usage: 'quarantine', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'TIRE/RED', name: 'Red', usage: 'rejected', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'TIRE/HAM', name: 'Hammadde Deposu', usage: 'internal', warehouseCode: 'TIRE', parentCode: null, isPickable: false },
-  { code: 'TIRE/HAM/R01', name: 'Hammadde Raf 01', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM', isPickable: false },
-  { code: 'TIRE/HAM/R01/A', name: 'Raf 01 - A Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R01', isPickable: true },
-  { code: 'TIRE/HAM/R01/B', name: 'Raf 01 - B Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R01', isPickable: true },
-  { code: 'TIRE/HAM/R01/C', name: 'Raf 01 - C Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R01', isPickable: true },
-  { code: 'TIRE/HAM/R02', name: 'Hammadde Raf 02', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM', isPickable: false },
-  { code: 'TIRE/HAM/R02/A', name: 'Raf 02 - A Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R02', isPickable: true },
-  { code: 'TIRE/HAM/R02/B', name: 'Raf 02 - B Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R02', isPickable: true },
-  { code: 'TIRE/HAM/R02/C', name: 'Raf 02 - C Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R02', isPickable: true },
-  { code: 'TIRE/HAM/R03', name: 'Hammadde Raf 03', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM', isPickable: false },
-  { code: 'TIRE/HAM/R03/A', name: 'Raf 03 - A Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R03', isPickable: true },
-  { code: 'TIRE/HAM/R03/B', name: 'Raf 03 - B Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R03', isPickable: true },
-  { code: 'TIRE/HAM/R03/C', name: 'Raf 03 - C Gözü', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/HAM/R03', isPickable: true },
-  { code: 'TIRE/AMB', name: 'Ambalaj Deposu', usage: 'internal', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'TIRE/MAMUL', name: 'Mamul Deposu', usage: 'internal', warehouseCode: 'TIRE', parentCode: null, isPickable: false },
-  { code: 'TIRE/MAMUL/R01', name: 'Mamul Raf 01', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/MAMUL', isPickable: true },
-  { code: 'TIRE/MAMUL/R02', name: 'Mamul Raf 02', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/MAMUL', isPickable: true },
-  { code: 'TIRE/MAMUL/R03', name: 'Mamul Raf 03', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/MAMUL', isPickable: true },
-  { code: 'TIRE/MAMUL/R04', name: 'Mamul Raf 04', usage: 'internal', warehouseCode: 'TIRE', parentCode: 'TIRE/MAMUL', isPickable: true },
-  { code: 'TIRE/URETIM', name: 'Üretim', usage: 'production', warehouseCode: 'TIRE', parentCode: null, isPickable: false },
-  { code: 'TIRE/URETIM/HAT1', name: 'Hat 1 — Bazlar, Barista & Kremalar', usage: 'production', warehouseCode: 'TIRE', parentCode: 'TIRE/URETIM', isPickable: false },
-  { code: 'TIRE/URETIM/HAT2', name: 'Hat 2 — Toz Karıştırma & Dolum', usage: 'production', warehouseCode: 'TIRE', parentCode: 'TIRE/URETIM', isPickable: false },
-  { code: 'TIRE/URETIM/HAT3', name: 'Hat 3 — Saşe / Stick Toz Dolum', usage: 'production', warehouseCode: 'TIRE', parentCode: 'TIRE/URETIM', isPickable: false },
-  { code: 'TIRE/SEVK', name: 'Sevkiyat / Transit', usage: 'transit', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'TIRE/HURDA', name: 'Hurda', usage: 'scrap', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'TIRE/SAYIM', name: 'Sayım Farkı', usage: 'inventory_loss', warehouseCode: 'TIRE', parentCode: null, isPickable: true },
-  { code: 'SUPPLIERS', name: 'Tedarikçiler (Sanal)', usage: 'supplier', warehouseCode: null, parentCode: null, isPickable: false },
-  { code: 'CUSTOMERS', name: 'Müşteriler (Sanal)', usage: 'customer', warehouseCode: null, parentCode: null, isPickable: false },
-  { code: 'BUCA/MAMUL', name: 'Mamul Deposu', usage: 'internal', warehouseCode: 'BUCA', parentCode: null, isPickable: false },
-  { code: 'BUCA/MAMUL/R01', name: 'Mamul Raf 01', usage: 'internal', warehouseCode: 'BUCA', parentCode: 'BUCA/MAMUL', isPickable: true },
-  { code: 'BUCA/MAMUL/R02', name: 'Mamul Raf 02', usage: 'internal', warehouseCode: 'BUCA', parentCode: 'BUCA/MAMUL', isPickable: true },
-  { code: 'BUCA/KARANTINA', name: 'Karantina', usage: 'quarantine', warehouseCode: 'BUCA', parentCode: null, isPickable: true },
-];
+const LOCATIONS = (await readDebugFixture<{ locations: LocDef[] }>('masterdata')).locations;
 
 async function seedWarehousesAndLocations(db: DbOrTx, summary: SeedSummary): Promise<Map<string, string>> {
   log('masterdata', 'depolar ve lokasyon ağacı...');
-  const WAREHOUSES: Array<{ code: string; name: string; address: string; isProduction: boolean }> = [
-    { code: 'TIRE', name: 'Tire Fabrika', address: 'Duatepe Mah. Küçük Sanayi Sitesi Sk. G-B Blok No: 14/19 Tire / İzmir', isProduction: true },
-    { code: 'BUCA', name: 'Buca Depo', address: 'Buca / İzmir', isProduction: false },
-  ];
+  const WAREHOUSES: Array<{ code: string; name: string; address: string; isProduction: boolean }> = (await readDebugFixture<{ warehouses: Array<{ code: string; name: string; address: string; isProduction: boolean }> }>('operations')).warehouses;
   const warehouseIdByCode = new Map<string, string>();
   for (const w of WAREHOUSES) {
     await db.insert(warehouses).values(w).onConflictDoUpdate({ target: warehouses.code, set: { name: w.name, address: w.address, isProduction: w.isProduction } });
@@ -194,13 +144,9 @@ async function seedWarehousesAndLocations(db: DbOrTx, summary: SeedSummary): Pro
   summary.add('locations', locationIdByCode.size);
 
   log('masterdata', 'üretim hatları...');
-  const LINES: Array<{ code: string; name: string; locationCode: string; capacityPerHour: string; shiftMinutes: number }> = [
-    { code: 'HAT1', name: 'Bazlar, Barista & Kremalar', locationCode: 'TIRE/URETIM/HAT1', capacityPerHour: '80', shiftMinutes: 480 },
-    { code: 'HAT2', name: 'Toz Karıştırma & Dolum', locationCode: 'TIRE/URETIM/HAT2', capacityPerHour: '150', shiftMinutes: 480 },
-    { code: 'HAT3', name: 'Saşe / Stick Toz Dolum', locationCode: 'TIRE/URETIM/HAT3', capacityPerHour: '600', shiftMinutes: 480 },
-  ];
-  const tireId = warehouseIdByCode.get('TIRE');
-  if (!tireId) throw new Error('TIRE deposu oluşturulamadı');
+  const LINES: Array<{ code: string; name: string; locationCode: string; capacityPerHour: string; shiftMinutes: number }> = (await readDebugFixture<{ lines: Array<{ code: string; name: string; locationCode: string; capacityPerHour: string; shiftMinutes: number }> }>('operations')).lines;
+  const tireId = warehouseIdByCode.get('DEMO-FAB');
+  if (!tireId) throw new Error('DEMO-FAB deposu oluşturulamadı');
   let lineCount = 0;
   for (const l of LINES) {
     const locationId = locationIdByCode.get(l.locationCode);
@@ -222,15 +168,7 @@ async function seedWarehousesAndLocations(db: DbOrTx, summary: SeedSummary): Pro
 
 type ChannelDef = { code: string; name: string; kind: ChannelKind; commissionPct: string; shippingDeductionPerOrder: string; otherDeductionPct: string; settlementDays: number; currency: string };
 
-const CHANNELS: ChannelDef[] = [
-  { code: 'TRENDYOL', name: 'Trendyol', kind: 'marketplace', commissionPct: '21', shippingDeductionPerOrder: '45', otherDeductionPct: '0', settlementDays: 21, currency: 'TRY' },
-  { code: 'HEPSIBURADA', name: 'Hepsiburada', kind: 'marketplace', commissionPct: '18', shippingDeductionPerOrder: '45', otherDeductionPct: '0', settlementDays: 21, currency: 'TRY' },
-  { code: 'SITE', name: 'Kendi Sitemiz (plantero.co)', kind: 'own_site', commissionPct: '0', shippingDeductionPerOrder: '0', otherDeductionPct: '0', settlementDays: 0, currency: 'TRY' },
-  { code: 'TOPTAN', name: 'Toptan / Fason', kind: 'wholesale', commissionPct: '0', shippingDeductionPerOrder: '0', otherDeductionPct: '0', settlementDays: 0, currency: 'TRY' },
-  { code: 'MIGROS', name: 'Migros', kind: 'retail_chain', commissionPct: '0', shippingDeductionPerOrder: '0', otherDeductionPct: '0', settlementDays: 60, currency: 'TRY' },
-  { code: 'IHRACAT', name: 'İhracat', kind: 'export', commissionPct: '0', shippingDeductionPerOrder: '0', otherDeductionPct: '0', settlementDays: 30, currency: 'EUR' },
-  { code: 'HAMMADDE', name: 'Doğrudan Hammadde Satışı', kind: 'raw_material', commissionPct: '0', shippingDeductionPerOrder: '0', otherDeductionPct: '0', settlementDays: 0, currency: 'TRY' },
-];
+const CHANNELS = (await readDebugFixture<{ channels: ChannelDef[] }>('masterdata')).channels;
 
 async function seedChannelsAndPriceLists(db: DbOrTx, summary: SeedSummary): Promise<{ channelIdByCode: Map<string, string> }> {
   log('masterdata', 'satış kanalları...');
@@ -246,11 +184,7 @@ async function seedChannelsAndPriceLists(db: DbOrTx, summary: SeedSummary): Prom
   summary.add('sales_channels', channelIdByCode.size);
 
   log('masterdata', 'fiyat listeleri...');
-  const PRICE_LISTS: Array<{ code: string; name: string; currency: string; includesVat: boolean }> = [
-    { code: 'PERAKENDE', name: 'Perakende / Pazaryeri Fiyat Listesi', currency: 'TRY', includesVat: true },
-    { code: 'TOPTAN', name: 'Toptan Fiyat Listesi', currency: 'TRY', includesVat: true },
-    { code: 'IHRACAT', name: 'İhracat Fiyat Listesi (EUR)', currency: 'EUR', includesVat: false },
-  ];
+  const PRICE_LISTS = (await readDebugFixture<{ priceLists: Array<{ code: string; name: string; currency: string; includesVat: boolean }> }>('masterdata')).priceLists;
   const priceListIdByCode = new Map<string, string>();
   for (const p of PRICE_LISTS) {
     await db
@@ -278,18 +212,8 @@ async function seedChannelsAndPriceLists(db: DbOrTx, summary: SeedSummary): Prom
      Bazlar ailesinde ambalaj adedi (packQty) fiyatı doğrudan çarpar (2'li/3'lü/6'lı); diğer ailelerde
      her SKU zaten kendi satış birimidir (ör. 10 saşelik kutu tek fiyat), packQty fiyatı etkilemez. */
   type FamilyPrice = { category2: string; perakende: number; toptan: number; ihracatEur: number; scalesByPackQty: boolean };
-  const FAMILY_PRICES: FamilyPrice[] = [
-    { category2: 'Bitkisel Süt Konsantreleri (Bazlar)', perakende: 450, toptan: 230, ihracatEur: 12, scalesByPackQty: true },
-    { category2: 'Barista Serisi', perakende: 420, toptan: 210, ihracatEur: 11, scalesByPackQty: false },
-    { category2: 'Protein Tozları', perakende: 650, toptan: 380, ihracatEur: 17, scalesByPackQty: false },
-    { category2: 'Sürülebilir Ürünler', perakende: 280, toptan: 160, ihracatEur: 8, scalesByPackQty: false },
-    { category2: 'Toz Kremalar', perakende: 190, toptan: 110, ihracatEur: 5, scalesByPackQty: false },
-    { category2: 'Kahveler', perakende: 350, toptan: 220, ihracatEur: 9, scalesByPackQty: false },
-    { category2: 'Egzotik Ürünler', perakende: 300, toptan: 170, ihracatEur: 8, scalesByPackQty: false },
-  ];
-  const SET_PRICES: Record<string, number> = {
-    '180010101': 1200, '180010201': 1200, '180010301': 1500, '180020101': 1800, '180020201': 3200,
-  };
+  const FAMILY_PRICES = (await readDebugFixture<{ familyPrices: FamilyPrice[] }>('masterdata')).familyPrices;
+  const SET_PRICES = (await readDebugFixture<{ setPrices: Record<string, number> }>('masterdata')).setPrices;
 
   const finished = await db.select().from(products).where(eq(products.type, 'finished'));
   let itemCount = 0;
@@ -335,57 +259,11 @@ async function seedChannelsAndPriceLists(db: DbOrTx, summary: SeedSummary): Prom
 
 type SupplierDef = { code: string; name: string; skus: string[]; leadTimeDays: number; priceByKgOrAdet: Record<string, number> };
 
-const SUPPLIERS: SupplierDef[] = [
-  {
-    code: 'S-000001', name: 'Proteinsan Gıda Hammaddeleri Ltd. Şti.',
-    skus: ['301010000', '301020000', '303010000', '303020000', '306010000', '306020000', '306030000', '306040000', '306050000', '306060000', '305010000'],
-    leadTimeDays: 18,
-    priceByKgOrAdet: { '301010000': 380, '301020000': 45, '303010000': 180, '303020000': 220, '306010000': 160, '306020000': 220, '306030000': 300, '306040000': 850, '306050000': 1200, '306060000': 380, '305010000': 1500 },
-  },
-  {
-    code: 'S-000002', name: 'Tatlısu Tatlandırıcı ve Katkı Maddeleri A.Ş.',
-    skus: ['302010000', '302020000', '302030000'],
-    leadTimeDays: 15,
-    priceByKgOrAdet: { '302010000': 120, '302020000': 900, '302030000': 90 },
-  },
-  {
-    code: 'S-000003', name: 'Aromatik Kimya Aroma ve Katkı Ltd. Şti.',
-    skus: ['304010000', '304020000', '304030000', '304040000', '304050000', '307010000', '307020000', '308020000', '308030000', '308040000'],
-    leadTimeDays: 20,
-    priceByKgOrAdet: { '304010000': 650, '304020000': 400, '304030000': 210, '304040000': 380, '304050000': 420, '307010000': 260, '307020000': 15, '308020000': 650, '308030000': 900, '308040000': 120 },
-  },
-  {
-    code: 'S-000004', name: 'Ege Ambalaj Sanayi ve Ticaret A.Ş.',
-    skus: ['401010000', '401020000', '401030000', '401040000', '402010000', '402020000', '402030000'],
-    leadTimeDays: 12,
-    priceByKgOrAdet: { '401010000': 8.5, '401020000': 1.2, '401030000': 0.6, '401040000': 4.5, '402010000': 3.2, '402020000': 0.35, '402030000': 2.8 },
-  },
-  {
-    code: 'S-000005', name: 'Anadolu Kuruyemiş ve Tarım Ürünleri Ltd. Şti.',
-    skus: ['301030000', '301040000', '301050000', '301060000'],
-    leadTimeDays: 10,
-    priceByKgOrAdet: { '301030000': 180, '301040000': 220, '301050000': 260, '301060000': 45 },
-  },
-  {
-    code: 'S-000006', name: 'Kahve Dünyası Yeşil Kahve ve Egzotik Ürünler Ltd. Şti.',
-    skus: ['308010000'],
-    leadTimeDays: 25,
-    priceByKgOrAdet: { '308010000': 220 },
-  },
-];
+const SUPPLIERS = (await readDebugFixture<{ suppliers: SupplierDef[] }>('masterdata')).suppliers;
 
 type CustomerDef = { code: string; name: string; channelCode: string; termKind: 'cash' | 'days' | 'marketplace_cycle'; termDays: number; country?: string; currency?: string; priceListCode?: string };
 
-const CUSTOMERS: CustomerDef[] = [
-  { code: 'C-000001', name: 'Trendyol Pazaryeri', channelCode: 'TRENDYOL', termKind: 'marketplace_cycle', termDays: 21, priceListCode: 'PERAKENDE' },
-  { code: 'C-000002', name: 'Hepsiburada Pazaryeri', channelCode: 'HEPSIBURADA', termKind: 'marketplace_cycle', termDays: 21, priceListCode: 'PERAKENDE' },
-  { code: 'C-000003', name: 'Migros Ticaret A.Ş.', channelCode: 'MIGROS', termKind: 'days', termDays: 60, priceListCode: 'PERAKENDE' },
-  { code: 'C-000004', name: 'Yeşil Sofra Gıda Dağıtım Ltd. Şti.', channelCode: 'TOPTAN', termKind: 'cash', termDays: 0, priceListCode: 'TOPTAN' },
-  { code: 'C-000005', name: 'Doğal Yaşam Market Zinciri Ltd. Şti.', channelCode: 'TOPTAN', termKind: 'cash', termDays: 0, priceListCode: 'TOPTAN' },
-  { code: 'C-000006', name: 'Fit Life Beslenme Ürünleri Ltd. Şti.', channelCode: 'TOPTAN', termKind: 'cash', termDays: 0, priceListCode: 'TOPTAN' },
-  { code: 'C-000007', name: 'BioGrün Handels GmbH', channelCode: 'IHRACAT', termKind: 'days', termDays: 30, country: 'DE', currency: 'EUR', priceListCode: 'IHRACAT' },
-  { code: 'C-000008', name: 'Vegan Gıda Üretim San. Tic. Ltd. Şti.', channelCode: 'HAMMADDE', termKind: 'cash', termDays: 0 },
-];
+const CUSTOMERS = (await readDebugFixture<{ customers: CustomerDef[] }>('masterdata')).customers;
 
 async function seedPartners(db: DbOrTx, summary: SeedSummary, channelIdByCode: Map<string, string>): Promise<void> {
   log('masterdata', 'tedarikçiler...');
@@ -437,8 +315,8 @@ async function seedPartners(db: DbOrTx, summary: SeedSummary, channelIdByCode: M
 
   log('masterdata', 'banka carileri...');
   const BANKS = [
-    { code: 'BNK-000001', name: 'Vakıfbank Tire Şubesi' },
-    { code: 'BNK-000002', name: 'QNB Ödemiş Şubesi' },
+    { code: 'BNK-000001', name: 'Demo Banka A Demo Şube A' },
+    { code: 'BNK-000002', name: 'Demo Banka B Demo Şube B' },
   ];
   for (const b of BANKS) {
     await db.insert(partners).values({ code: b.code, name: b.name, kind: 'bank', country: 'TR', currency: 'TRY' }).onConflictDoUpdate({ target: partners.code, set: { name: b.name } });
@@ -449,8 +327,7 @@ async function seedPartners(db: DbOrTx, summary: SeedSummary, channelIdByCode: M
 /* ==================================================================== */
 /* 6) Reçeteler (BOM) — seed/uretim-bom.ts                              */
 /* ==================================================================== */
-// Uydurma örnek reçeteler kaldırıldı: reçeteler artık gerçek Üretim Excel'inden
-// (data/import/Plantero_Uretim_Ana_Excel.xlsx) `seed/uretim-bom.ts` adımıyla üretilir
+// Debug reçeteleri `seed/uretim-bom.ts` adımında oluşturulur.
 // (çok seviyeli: mamul → yarı mamul baz + ambalaj; yarı mamul → hammaddeler).
 
 /* ==================================================================== */

@@ -3,11 +3,11 @@ import { productTypeFromSku, statusFromDurum, parsePackQty, barcodeFromCell, def
 
 describe('productTypeFromSku', () => {
   it('SKU ilk hanesinden doğru tipi çözer', () => {
-    expect(productTypeFromSku('110010001').type).toBe('finished');
-    expect(productTypeFromSku('301010000').type).toBe('raw_material');
-    expect(productTypeFromSku('401010000').type).toBe('packaging');
-    expect(productTypeFromSku('810010001').type).toBe('equipment');
-    expect(productTypeFromSku('910010001').type).toBe('fixed_asset');
+    expect(productTypeFromSku('110700001').type).toBe('finished');
+    expect(productTypeFromSku('301700052').type).toBe('raw_material');
+    expect(productTypeFromSku('401700081').type).toBe('packaging');
+    expect(productTypeFromSku('899700001').type).toBe('equipment');
+    expect(productTypeFromSku('999700001').type).toBe('fixed_asset');
   });
 
   it('bilinmeyen hane için service + unknown=true döner', () => {
@@ -43,9 +43,9 @@ describe('parsePackQty', () => {
 
 describe('barcodeFromCell', () => {
   it('sayısal barkodu 13 haneye tamamlar, string barkodu olduğu gibi bırakır', () => {
-    expect(barcodeFromCell(8683529789049)).toBe('8683529789049');
+    expect(barcodeFromCell(2000000000015)).toBe('2000000000015');
     expect(barcodeFromCell(123)).toBe('0000000000123');
-    expect(barcodeFromCell('8683529789049')).toBe('8683529789049');
+    expect(barcodeFromCell('2000000000015')).toBe('2000000000015');
     expect(barcodeFromCell(null)).toBeNull();
     expect(barcodeFromCell(undefined)).toBeNull();
   });

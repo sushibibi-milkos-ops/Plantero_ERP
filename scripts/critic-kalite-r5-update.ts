@@ -69,7 +69,7 @@ set(
   [
     'kriter 3: 4 (değişmedi) — karar verilmemiş kontrolde (QC-2026-000001) ekranın alt yarısı tek satırlık forma ve boş duruma ayrılmış; 1440x900\'de ilk ekranda taşınan bilgi 6 alan + 1 giriş.',
     'kriter 12: 4 (değişmedi) — "Sonuç girişi" kartının içindeki "Genel değerlendirme" kendi çerçeveli kutusunda (kutu içinde kutu).',
-    'kriter 6: 5 (değişmedi) — kapatılan bulgular yeniden doğrulandı: "14 KG · TIRE/RED" birimli, sonuç değeri "14,2" virgüllü, boş kalem "—" ile basılıyor (4/4 satır dolu).',
+    'kriter 6: 5 (değişmedi) — kapatılan bulgular yeniden doğrulandı: "14 KG · DEMO-FAB/RED" birimli, sonuç değeri "14,2" virgüllü, boş kalem "—" ile basılıyor (4/4 satır dolu).',
   ],
   { desktop: { rows: 4, rowHeights: [36, 37, 37], distinctColors: 20, fontLadder: [24, 18, 15, 14, 13, 12, 11, 10] }, mobile: { scrollWidth: 390, touchBelow44: 0, chainRail: { hidden: 961, snap: true, fade: true }, navOverlap: null } },
 );
@@ -151,7 +151,7 @@ set(
   ],
   {
     desktop: { scrollWidth: 1440, distinctColors: 17 },
-    mobile: { scrollWidth: 390, kpiRail: { scrollWidth: 792, clientWidth: 358 }, clippedLeaf: { text: 'Proteinsan Gıda Hammaddeleri Ltd. Şti.', right: 393, vw: 390 }, touchBelow44: 0, navOverlap: null },
+    mobile: { scrollWidth: 390, kpiRail: { scrollWidth: 792, clientWidth: 358 }, clippedLeaf: { text: 'Demo Tedarikçi 01', right: 393, vw: 390 }, touchBelow44: 0, navOverlap: null },
     deeplink: { firstPaintBusy: 1, skeletons: 11, resolvedMs: 1747 },
   },
   [

@@ -1,0 +1,141 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "planDefs": [
+    {
+      "machineCode": "MK-001",
+      "name": "Haftalık bıçak/hazne temizliği",
+      "intervalValue": 1,
+      "intervalUnit": "week",
+      "checklist": [
+        "Bıçak keskinliği",
+        "Parçalama haznesi temizliği",
+        "Hijyen kontrolü"
+      ],
+      "estimatedMinutes": 30
+    },
+    {
+      "machineCode": "MK-002",
+      "name": "500 çalışma saatinde rulman kontrolü",
+      "intervalValue": 500,
+      "intervalUnit": "runtime_hours",
+      "checklist": [
+        "Rulman sesi/ısısı",
+        "Yağlama"
+      ],
+      "estimatedMinutes": 60
+    },
+    {
+      "machineCode": "MK-003",
+      "name": "Aylık conta ve basınç kontrolü",
+      "intervalValue": 1,
+      "intervalUnit": "month",
+      "checklist": [
+        "Conta aşınması",
+        "Basınç testi",
+        "Sızdırmazlık"
+      ],
+      "estimatedMinutes": 45
+    },
+    {
+      "machineCode": "MK-004",
+      "name": "Aylık sıyırıcı ve tank iç yüzey kontrolü",
+      "intervalValue": 1,
+      "intervalUnit": "month",
+      "checklist": [
+        "Sıyırıcı aşınması",
+        "İç yüzey paslanma"
+      ],
+      "estimatedMinutes": 40
+    },
+    {
+      "machineCode": "MK-005",
+      "name": "Haftalık nozul temizliği",
+      "intervalValue": 1,
+      "intervalUnit": "week",
+      "checklist": [
+        "Nozul tıkanıklığı",
+        "Dolum hassasiyeti",
+        "Contalar"
+      ],
+      "estimatedMinutes": 25
+    },
+    {
+      "machineCode": "MK-008",
+      "name": "Aylık indüksiyon başlığı kalibrasyonu",
+      "intervalValue": 1,
+      "intervalUnit": "month",
+      "checklist": [
+        "Kapatma sıcaklığı",
+        "Folyo yapışma testi"
+      ],
+      "estimatedMinutes": 30
+    },
+    {
+      "machineCode": "MK-010",
+      "name": "3 aylık genel bakım",
+      "intervalValue": 3,
+      "intervalUnit": "month",
+      "checklist": [
+        "Isıtma elemanı",
+        "Karıştırıcı motoru",
+        "Emniyet valfi"
+      ],
+      "estimatedMinutes": 90
+    },
+    {
+      "machineCode": "MK-011",
+      "name": "Haftalık mikser temizliği",
+      "intervalValue": 1,
+      "intervalUnit": "week",
+      "checklist": [
+        "İç yüzey temizliği",
+        "Kapak contası"
+      ],
+      "estimatedMinutes": 30
+    },
+    {
+      "machineCode": "MK-014",
+      "name": "Aylık dolum kalibrasyonu",
+      "intervalValue": 1,
+      "intervalUnit": "month",
+      "checklist": [
+        "Gramaj kalibrasyonu",
+        "Toz kaçağı kontrolü"
+      ],
+      "estimatedMinutes": 40
+    },
+    {
+      "machineCode": "MK-015",
+      "name": "Aylık bant ve kapatma kontrolü",
+      "intervalValue": 1,
+      "intervalUnit": "month",
+      "checklist": [
+        "Isıtma bandı sıcaklığı",
+        "Kapatma sızdırmazlığı"
+      ],
+      "estimatedMinutes": 35
+    },
+    {
+      "machineCode": "MK-018",
+      "name": "Haftalık stick nozul temizliği",
+      "intervalValue": 1,
+      "intervalUnit": "week",
+      "checklist": [
+        "Nozul temizliği",
+        "Gramaj testi"
+      ],
+      "estimatedMinutes": 20
+    },
+    {
+      "machineCode": "MK-023",
+      "name": "Günlük hassasiyet testi",
+      "intervalValue": 1,
+      "intervalUnit": "day",
+      "checklist": [
+        "Fe/Non-Fe/SS test parçası geçişi",
+        "Reddetme mekanizması"
+      ],
+      "estimatedMinutes": 10
+    }
+  ]
+}

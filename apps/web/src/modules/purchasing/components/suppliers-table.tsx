@@ -21,7 +21,7 @@ import type { SupplierCardRow } from '../queries';
  * Tur 5 P0 tedarik-tedarikciler-11 kök neden: `name` sütunu özel bir `cell` TANIMLAMIYORDU —
  * DataTable ham metni doğrudan basıyordu, bu da (productName/preferredSupplierName sütunlarındaki
  * AYNI kök nedenin bir tekrarı, bkz. critical-stock-table.tsx notu) `white-space:nowrap` altında
- * uzun tedarikçi adlarının (ör. "Proteinsan Gıda Hammaddeleri Ltd. Şti.") td'nin `meta.width`
+ * uzun tedarikçi adlarının (ör. "Demo Tedarikçi 01") td'nin `meta.width`
  * İPUCUNU (220px) aşıp tabloyu 1205px'e genişletmesine yol açıyordu — kabın (1152px) 53px dışına
  * taşan bu fazlalık son sütunu ('Açık tutar') kırpıyordu. Diğer sütunlardaki aynı kalıpla (bounded
  * inline-block + truncate + title) düzeltildi.

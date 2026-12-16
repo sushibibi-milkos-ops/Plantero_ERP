@@ -13,8 +13,8 @@ const ANA_VERI_HEADERS = [
   'Ambalaj / Adet', 'Barkod (EAN-13)', 'Koli Barkodu', 'Durum', 'Lokasyon', 'Miktar', 'Eski SKU', 'Not',
 ];
 const ANA_VERI_EXAMPLE = [
-  '110010001', 'PLT-BDM-1', 'Badem Bazı 1L', 'Bitkisel Süt Konsantreleri (Bazlar)', 'Badem', '',
-  '', '1 Adet', '8683529780001', '', 'Aktif', 'Tire/R01-A1', '120', '', '',
+  '110700001', 'PLT-BDM-1', 'Badem Bazı 1L', 'Bitkisel Süt Konsantreleri (Bazlar)', 'Badem', '',
+  '', '1 Adet', '2000000780001', '', 'Aktif', 'Tire/R01-A1', '120', '', '',
 ];
 
 export async function GET() {

@@ -185,7 +185,7 @@ export type DecideInput = {
   decision: 'released' | 'rejected';
   /** decision='released' hedefi (fiziksel hammadde/ambalaj lokasyonu) */
   releaseToLocationId?: string | null;
-  /** decision='rejected' hedefi (TIRE/RED vb.) */
+  /** decision='rejected' hedefi (DEMO-FAB/RED vb.) */
   rejectToLocationId?: string | null;
   note?: string | null;
   /**

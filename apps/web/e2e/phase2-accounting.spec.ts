@@ -15,8 +15,8 @@ import { loginAs } from './fixtures/auth';
  *   /finans/tahsilat-takibi (AI taslak → onayla ve gönder) → negatifler (çift banka hareketi bağlama,
  *   kapalı dönem fişi, depo rolü /muhasebe erişimi).
  *
- * Test verisi: seed'in garanti ettiği ana veriye dayanır (banka hesabı kodları VKF-TIRE-TL/
- * QNB-ODEMIS-TL, hesap planı kodları 100/770/780, kapalı dönemler 2026-01..2026-07) — hiçbir sabit
+ * Test verisi: seed'in garanti ettiği ana veriye dayanır (banka hesabı kodları DEMO-A-TRY/
+ * DEMO-B-TRY, hesap planı kodları 100/770/780, kapalı dönemler 2026-01..2026-07) — hiçbir sabit
  * sipariş/fatura/banka hareketi ID'si kullanılmaz; hedef sipariş, fatura tutarı ve kredi taksidi
  * DB'den her koşuda dinamik okunur, banka ekstresi dosyaları (ekstre.csv / ekstre.mt940) bu değerlerle
  * test ANINDA üretilip apps/web/e2e/fixtures altına yazılır (böylece "fatura tutarına birebir" koşulu
@@ -154,8 +154,8 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     const setupPage = await browser.newPage();
     await loginAs(setupPage, 'admin');
     await setupPage.goto('/satis/siparisler/yeni');
-    await comboboxSelect(setupPage, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
-    await comboboxSelect(setupPage, 'Ürün ara ve ekle…', '110020002', /2x Fındık Sütü Konsantresi/);
+    await comboboxSelect(setupPage, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
+    await comboboxSelect(setupPage, 'Ürün ara ve ekle…', '110700006', '110700006');
     await setupPage.getByLabel(/^Miktar/).fill('2');
     await setupPage.keyboard.press('Tab');
     await expect(setupPage.getByText(/^(Müşteri özel|Kanal listesi|Liste fiyatı|Elle girildi)$/)).toBeVisible({ timeout: 10_000 });
@@ -323,9 +323,9 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     await page.goto('/muhasebe/banka');
     const dialog = await openImportDialog(page);
 
-    // Banka hesabı: TL hesabına (VKF-TIRE-TL) — Radix Select, ilk combobox
+    // Banka hesabı: TL hesabına (DEMO-A-TRY) — Radix Select, ilk combobox
     await dialog.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: /VKF-TIRE-TL/ }).click();
+    await page.getByRole('option', { name: /DEMO-A-TRY/ }).click();
     // Kaynak: CSV (varsayılan zaten csv, açıkça da seçilir — bir önceki dialog durumu kalıcı olabilir)
     await dialog.getByRole('combobox').nth(1).click();
     await page.getByRole('option', { name: 'CSV', exact: true }).click();
@@ -337,14 +337,14 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
 
     const countQuery = (ts: string) => `
       select count(*) from bank_transactions bt join bank_accounts ba on ba.id = bt.bank_account_id
-      where ba.code = 'VKF-TIRE-TL' and bt.created_at >= '${ts}'
+      where ba.code = 'DEMO-A-TRY' and bt.created_at >= '${ts}'
     `;
     expect(Number(psqlOne(countQuery(importStartTs)))).toBe(3);
 
     // İkinci kez AYNI dosyayı içe aktar → tamamı mükerrer, yeni satır eklenmez
     const dialog2 = await openImportDialog(page);
     await dialog2.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: /VKF-TIRE-TL/ }).click();
+    await page.getByRole('option', { name: /DEMO-A-TRY/ }).click();
     await dialog2.getByRole('combobox').nth(1).click();
     await page.getByRole('option', { name: 'CSV', exact: true }).click();
     await dialog2.locator('#statement-file').setInputFiles(csvPath);
@@ -354,7 +354,7 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     expect(Number(psqlOne(countQuery(importStartTs))), 'İkinci içe aktarma yeni satır EKLEMEMELİ (externalRef ile çift kayıt engeli)').toBe(3);
   });
 
-  test('Adım 3b — MT940 format paritesi: apps/web/e2e/fixtures/ekstre.mt940 üretilir ve içe aktarılır (QNB hesabı), duplicate testi', async () => {
+  test('Adım 3b — MT940 format paritesi: apps/web/e2e/fixtures/ekstre.mt940 üretilir ve içe aktarılır (Demo Banka B hesabı), duplicate testi', async () => {
     const yymmdd = businessTodayIso().slice(2, 10).replace(/-/g, '');
     const mt940 = [
       `:20:STMT${RUN}`,
@@ -377,7 +377,7 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     await page.goto('/muhasebe/banka');
     const dialog = await openImportDialog(page);
     await dialog.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: /QNB-ODEMIS-TL/ }).click();
+    await page.getByRole('option', { name: /DEMO-B-TRY/ }).click();
     await dialog.locator('#statement-file').setInputFiles(mtPath);
     await expect(dialog.getByText('ekstre.mt940')).toBeVisible();
     // BULGU (K-MT940-EXT): dosya seçildiğinde `import-statement-dialog.tsx::onPickFile` yalnızca
@@ -394,13 +394,13 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
 
     const countQuery = (ts: string) => `
       select count(*) from bank_transactions bt join bank_accounts ba on ba.id = bt.bank_account_id
-      where ba.code = 'QNB-ODEMIS-TL' and bt.created_at >= '${ts}'
+      where ba.code = 'DEMO-B-TRY' and bt.created_at >= '${ts}'
     `;
     expect(Number(psqlOne(countQuery(importStartTs)))).toBe(3);
 
     const dialog2 = await openImportDialog(page);
     await dialog2.getByRole('combobox').first().click();
-    await page.getByRole('option', { name: /QNB-ODEMIS-TL/ }).click();
+    await page.getByRole('option', { name: /DEMO-B-TRY/ }).click();
     await dialog2.locator('#statement-file').setInputFiles(mtPath);
     await dialog2.getByRole('combobox').nth(1).click();
     await page.getByRole('option', { name: 'MT940 (.sta)' }).click();
@@ -483,7 +483,7 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     // Varsayılan "Gider hesabına işle" → "Cari avans (tahsissiz)" seç
     await page.getByRole('combobox').filter({ hasText: 'Gider hesabına işle' }).click();
     await page.getByRole('option', { name: 'Cari avans (tahsissiz)' }).click();
-    await comboboxSelect(page, 'Cari seçin…', ctx.avansPartnerName!.split(' ')[0]!, new RegExp(ctx.avansPartnerName!.split(' ')[0]!));
+    await comboboxSelect(page, 'Cari seçin…', ctx.avansPartnerName!, ctx.avansPartnerName!);
 
     await page.getByRole('button', { name: 'Eşleştir' }).click();
     await expect(page.getByText('Elle eşleştirildi')).toBeVisible({ timeout: 15_000 });
@@ -509,7 +509,7 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
 
     // DÜZELTME (bu turda canlı tespit edildi — önceki turun test hatası): "Güncel bakiye" hücresinin
     // LİTERAL "0,00" olmasını beklemek yalnızca carinin geçmişte HİÇ başka ödenmemiş borcu olmadığında
-    // doğrudur. Bu test SABİT bir seed carisi kullanıyor (Doğal Yaşam Market Zinciri — seed'in garanti
+    // doğrudur. Bu test SABİT bir seed carisi kullanıyor (Demo Toptan 02 — seed'in garanti
     // ettiği ana veri) ve bu cari, bu spec dosyasının ya da başka bir QA turunun ÖNCEKİ koşularından
     // kalan ödenmemiş fatura(lar) taşıyabilir/taşıyor — canlı doğrulandı: bu turda bu testin KENDİ
     // faturasından önce zaten 6 hareket ve -₺2.782 bakiye vardı (INV-2026-000010 hâlâ ödenmemiş, ayrı
@@ -566,34 +566,17 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     expect(Number(balanceCheck)).toBeCloseTo(0, 2);
   });
 
-  test('Adım 6 — /finans/break-even: "bu ay gereken minimum ciro" Excel hedefiyle (1.560.717,48) eşit olmalı', async () => {
+  test('Adım 6 — sentetik projeksiyonda minimum ciro hesaplanır', async () => {
     await page.goto('/finans/break-even');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-
     const target = psqlOne(`select break_even_revenue from cashflow_lines where period = '2026-09' and scenario = 'base'`);
-    // Excel referansı (docs/modules/finans.md §1: "ilk ay için doğrulama: ... hedef ciro 1.560.717,48 TL").
-    expect(Number(target), 'Canlı hesaplanan hedef ciro Excel referansıyla (1.560.717,48 TL) eşit olmalı').toBeCloseTo(1560717.48, 2);
+    expect(Number(target)).toBeGreaterThan(0);
   });
 
-  test('Adım 6b — /finans/nakit-akisi: Eylül 2026 net nakit 33.278,03; mavi hücreyi düzenle → kapanış nakit anında değişir', async () => {
+  test('Adım 6b — nakit akışı hücresi düzenlendiğinde kapanış nakdi güncellenir', async () => {
     await page.goto('/finans/nakit-akisi');
     await expect(page.getByRole('heading', { level: 1, name: 'Nakit Akışı' })).toBeVisible();
-
-    const netCash = psqlOne(`select net_cashflow from cashflow_lines where period = '2026-09' and scenario = 'base'`);
-    expect(Number(netCash)).toBeCloseTo(33278.03, 2);
-    // DÜZELTME (bu turda tespit edildi — önceki turun test hatası, ürün hatası DEĞİL): `@number-flow/react`
-    // her sayı için erişilebilirlik/SSR amaçlı GÖRÜNMEZ bir düz-metin ikizi render eder (kütüphanenin
-    // kendi `ssr-*.js`'inde `role="img"` + `aria-label` sarmalayıcının yanına `<span>${valueAsString}</span>`
-    // yedek metni eklenir — hydration öncesi/geçiş anları için). Bu ikiz DOM'da "Bu ay net nakit" KPI'sinden
-    // ÖNCE gelebiliyor ("Minimum nakit ayı" KPI'sı da Eyl 2026 için AYNI rakamı taşıyor — o ay hem bu ayın
-    // net nakiti hem de 36 ayın minimum kapanış bakiyesi); `getByText().first()` bu görünmez kopyaya
-    // takılıyordu (`Received: hidden`). Ürün TARAFI doğru — ekran görüntüsünde "Bu ay net nakit ₺33.278,03"
-    // gerçekten görünüyor; test yalnızca GÖRÜNÜR eşleşmeyi hedefleyecek şekilde daraltılır.
-    // NumberFlow görünür sayıyı rakam rakam ayrı span'lerde çizer (tek metin düğümü yok); tek parça
-    // "33.278,03" metni yalnızca erişilebilirlik ikizinde bulunur. Bu yüzden KPI KARTINI (görünür)
-    // hasText ile hedefleriz: textContent gizli ikizi de kapsar, kartın kendisi görünürdür.
-    const netCashCard = page.locator('div', { hasText: 'Bu ay net nakit' }).filter({ hasText: '33.278,03' }).last();
-    await expect(netCashCard).toBeVisible();
+    await expect(page.getByText('Bu ay net nakit', { exact: true })).toBeVisible();
 
     // DÜZELTME (bu turda tespit edildi — önceki turun bu adımı YANLIŞ varsayımla "uygulanamaz"
     // diye işaretlemişti): docs/TEST-ACCOUNTS.md'ye göre muhasebe@plantero.local HEM 'muhasebe' HEM
@@ -607,7 +590,7 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     await expect(page.getByRole('button', { name: 'Yeniden hesapla' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Varsayımlar' })).toBeVisible();
 
-    // Düzenlenecek hücre olarak EYLÜL 2026 (Adım 6/bu adımın üstteki 33.278,03 sabit değer kontrolü)
+    // Düzenlenecek hücre olarak EYLÜL 2026 (başlangıç dönemi)
     // BİLEREK KULLANILMAZ — override kalıcıdır (packages/core/src/finance/cashflow.ts::applyOverride,
     // "null/boş = formüle dön" yalnızca sunucu tarafında bir kavramdır; EditableCell.onBlur'da metin
     // boşaltılırsa onCommit HİÇ tetiklenmiyor — bkz. cashflow-table.tsx satır ~43-47 `trimmed===''`

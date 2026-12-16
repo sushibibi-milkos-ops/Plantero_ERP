@@ -27,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: { default: 'ResanPro', template: '%s · ResanPro' },
-  description: 'ResanPro — Plantero (Bigetaş Biyoteknoloji) üretim ve finans dijital ikizi',
+  description: 'ResanPro — Üretim ve finans ERP uygulaması',
   applicationName: 'ResanPro',
 };
 

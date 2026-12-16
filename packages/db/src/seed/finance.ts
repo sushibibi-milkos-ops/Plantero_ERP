@@ -1,39 +1,44 @@
 import { eq } from 'drizzle-orm';
 import type { DbOrTx } from '../client.js';
 import { dunningRules, budgets, budgetLines, channelAssumptions, fixedExpenses, salesChannels, loans } from '../schema/index.js';
-import { parseNakitAkisi, importNakitAkisi } from '../import/nakitakisi.js';
+import { importNakitAkisi, type ParsedLoan, type ParsedLoanInstallment, type ParsedNakitAkisi } from '../import/nakitakisi.js';
 import { SYSTEM_ACTOR, postLoanOpeningEntry } from '@plantero/core';
-import { log, readImportFile, type SeedSummary } from './_helpers.js';
+import { log, readDebugFixture, type SeedSummary } from './_helpers.js';
 
-const DUNNING_RULES: Array<{ level: number; name: string; daysOffset: number; channels: string[]; tone: string; requiresApproval: boolean; templateHint: string }> = [
-  { level: 1, name: 'Nazik Hatırlatma (vade öncesi)', daysOffset: -3, channels: ['email'], tone: 'friendly', requiresApproval: false, templateHint: 'Faturanın vadesi yaklaşıyor, dostane hatırlatma' },
-  { level: 2, name: 'Vade Sonrası Hatırlatma', daysOffset: 3, channels: ['email', 'whatsapp'], tone: 'friendly', requiresApproval: true, templateHint: 'Vade geçti, ödeme rica ediliyor' },
-  { level: 3, name: 'Sert Hatırlatma', daysOffset: 15, channels: ['email', 'whatsapp'], tone: 'firm', requiresApproval: true, templateHint: 'Gecikme belirgin, netleşme talep ediliyor' },
-  { level: 4, name: 'İhtar', daysOffset: 30, channels: ['email'], tone: 'legal', requiresApproval: true, templateHint: 'Hukuki süreç uyarısı içeren resmi ihtar' },
-];
+const DUNNING_RULES = (await readDebugFixture<{ dunningRules: Array<{ level: number; name: string; daysOffset: number; channels: string[]; tone: string; requiresApproval: boolean; templateHint: string }> }>('finance')).dunningRules;
 
 const BUDGET_YEAR = 2026;
 const BUDGET_MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 export async function seedFinance(db: DbOrTx, summary: SeedSummary): Promise<void> {
-  log('finance', "Bigetas_Nakit_Akisi_Ciro_Hedefi.xlsx okunuyor...");
-  const buffer = await readImportFile('Bigetas_Nakit_Akisi_Ciro_Hedefi.xlsx');
-  const parsed = await parseNakitAkisi(buffer);
-  if (parsed.warnings.length) {
-    log('finance', `${parsed.warnings.length} uyarı:`);
-    for (const w of parsed.warnings) log('finance', `  - ${w}`);
-  }
-  const imported = await importNakitAkisi(db, parsed);
+  type LoanFixture = Omit<ParsedLoan, 'openedAt' | 'firstRemainingDue' | 'lastDue'> & {
+    openedAt: string; firstRemainingDue: string | null; lastDue: string | null;
+  };
+  type InstallmentFixture = Omit<ParsedLoanInstallment, 'dueDate'> & { dueDate: string };
+  const fixture = await readDebugFixture<Omit<ParsedNakitAkisi, 'loans' | 'installments' | 'warnings'> & {
+    loans: LoanFixture[]; installments: InstallmentFixture[];
+  }>('finance');
+  const date = (value: string) => new Date(`${value}T00:00:00.000Z`);
+  const imported = await importNakitAkisi(db, {
+    ...fixture,
+    loans: fixture.loans.map((loan) => ({
+      ...loan,
+      openedAt: date(loan.openedAt),
+      firstRemainingDue: loan.firstRemainingDue ? date(loan.firstRemainingDue) : null,
+      lastDue: loan.lastDue ? date(loan.lastDue) : null,
+    })),
+    installments: fixture.installments.map((row) => ({ ...row, dueDate: date(row.dueDate) })),
+    warnings: [],
+  });
   summary.add('loans', imported.loans);
   summary.add('loan_installments', imported.installments);
   summary.add('fixed_expenses', imported.fixedExpenses);
   summary.add('cashflow_assumptions', imported.assumptions);
   summary.add('channel_assumptions', imported.channelAssumptions);
 
-  // I35 (tur 14 P0) kök neden düzeltmesi: her aktif kredinin mevcut bakiyesini (loans.remainingPrincipal)
+  // I35: her aktif kredinin mevcut bakiyesini (loans.remainingPrincipal)
   // 300.xx hesabına tek seferlik bir açılış fişiyle işler (packages/core/src/finance/loans.ts) — bu
-  // olmadan 7 kredinin 5,65M TL'lik toplam bakiyesi ne VUK ne UFRS defterinde görünüyordu.
   log('finance', 'kredi açılış bakiyeleri (300.xx)...');
   const activeLoans = await db.select().from(loans).where(eq(loans.isActive, true));
   let loanOpeningCount = 0;

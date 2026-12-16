@@ -219,7 +219,7 @@ export function DataTableMobileCards<T>({
         // `min-w-0 flex-1 truncate`) bir kutu; meta bit'leri (tarih/yön gibi sabit genişlikli)
         // `shrink-0` ikinci bir kutuda — asla küçülmez, asla kırpılmaz.
         // Tur 7 P1 shell-mobile-card-meta-gap-01 kök neden: alt başlık kutusu `flex-1` (grow) idi —
-        // KISA alt başlıklarda (ör. /satin-alma/kritik-stok SKU '304030000', 9 karakter) bu, kutuyu
+        // KISA alt başlıklarda (ör. /satin-alma/kritik-stok SKU '304700065', 9 karakter) bu, kutuyu
         // kendi içeriğinden çok daha geniş, konteynerin TAMAMINI dolduracak kadar BÜYÜTÜYORDU (flex-1
         // = grow:1 basis:0 — içerik ne kadar kısa olursa olsun kalan tüm boşluğu yutar), meta
         // zincirini (MetaChain, `shrink-0`) sağ kenara itip aradaki boşluğu 181-196px'e çıkarıyordu;
@@ -298,7 +298,7 @@ export function DataTableMobileCards<T>({
                 sarmalayıcıydı ve her "bit" kendi `inline-flex` span'ine sarılıyordu — `text-overflow:
                 ellipsis` yalnızca DÜZ (block/inline, flex/inline-flex DEĞİL) bir kutunun kendi metin
                 akışını keser; iç içe inline-flex'lerde tarayıcı "…" hiç basmadan glifi sert kesiyordu
-                (/depo/skt SKU "307020000" son "0" yarım, /depo/mal-kabul tedarikçi adı son harf yarım)
+                (/depo/skt SKU "307700076" son "0" yarım, /depo/mal-kabul tedarikçi adı son harf yarım)
                 — ayrıca `justify-between gap-2` metric'e görünürde yalnızca ~4px bırakıyordu çünkü
                 taşan içerik konteynerin GENİŞLİĞİNİ zaten dolduruyordu. Sol grup artık TEK bir düz
                 (flex olmayan) metin akışı: tüm bit'ler ("·" ayraçlarıyla) aynı satırda yan yana basılır,

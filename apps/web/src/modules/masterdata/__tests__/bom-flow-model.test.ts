@@ -21,7 +21,7 @@ describe('iconForNode', () => {
   });
 
   it('ambalaj: cam şişe → Wine, plastik şişe → Milk, kapak → CircleDot, etiket → Tag, emniyet bandı → ShieldCheck, koli → Package, saşe → Pipette', () => {
-    expect(mat('packaging', 'Cam Şişe Baştürk Cam Hale 250ml')).toBe(Wine);
+    expect(mat('packaging', 'Demo Cam Şişe 250ml')).toBe(Wine);
     expect(mat('packaging', 'PET Şişe 1L')).toBe(Milk);
     expect(mat('packaging', 'Tarihli Gold 38mm Twistoff Kapak')).toBe(CircleDot);
     expect(mat('packaging', 'Yeniler Etiket Badem Konsantresi 250g')).toBe(Tag);

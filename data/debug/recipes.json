@@ -1,0 +1,1192 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "items": [
+    {
+      "sku": "280000101",
+      "name": "Demo Yarı Mamul 1",
+      "type": "semi_finished",
+      "uom": "KG",
+      "category1": "Yarı Mamuller",
+      "category2": "Demo Karışım",
+      "category3": "Demo Grup",
+      "shortCode": "DBG-YM-1",
+      "shelfLifeDays": 180,
+      "standardCostTL": null
+    },
+    {
+      "sku": "280000102",
+      "name": "Demo Yarı Mamul 2",
+      "type": "semi_finished",
+      "uom": "KG",
+      "category1": "Yarı Mamuller",
+      "category2": "Demo Karışım",
+      "category3": "Demo Grup",
+      "shortCode": "DBG-YM-2",
+      "shelfLifeDays": 180,
+      "standardCostTL": null
+    },
+    {
+      "sku": "280000103",
+      "name": "Demo Yarı Mamul 3",
+      "type": "semi_finished",
+      "uom": "KG",
+      "category1": "Yarı Mamuller",
+      "category2": "Demo Karışım",
+      "category3": "Demo Grup",
+      "shortCode": "DBG-YM-3",
+      "shelfLifeDays": 180,
+      "standardCostTL": null
+    }
+  ],
+  "boms": [
+    {
+      "productSku": "280000101",
+      "kind": "yarimamul",
+      "name": "Demo Reçete 280000101",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "301700052",
+          "qty": "7",
+          "uom": "KG"
+        },
+        {
+          "sku": "301700057",
+          "qty": "3",
+          "uom": "KG"
+        }
+      ]
+    },
+    {
+      "productSku": "280000102",
+      "kind": "yarimamul",
+      "name": "Demo Reçete 280000102",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "301700054",
+          "qty": "7",
+          "uom": "KG"
+        },
+        {
+          "sku": "303700061",
+          "qty": "3",
+          "uom": "KG"
+        }
+      ]
+    },
+    {
+      "productSku": "280000103",
+      "kind": "yarimamul",
+      "name": "Demo Reçete 280000103",
+      "lineCode": "HAT3",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "301700057",
+          "qty": "7",
+          "uom": "KG"
+        },
+        {
+          "sku": "304700065",
+          "qty": "3",
+          "uom": "KG"
+        }
+      ]
+    },
+    {
+      "productSku": "110700001",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700001",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700002",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700002",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700003",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700003",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700004",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700004",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700005",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700005",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700006",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700006",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700007",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700007",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700008",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700008",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700009",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700009",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700010",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700010",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700011",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700011",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700012",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700012",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700013",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700013",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "110700015",
+      "kind": "mamul",
+      "name": "Demo Reçete 110700015",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "120700016",
+      "kind": "mamul",
+      "name": "Demo Reçete 120700016",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "120700017",
+      "kind": "mamul",
+      "name": "Demo Reçete 120700017",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "120700018",
+      "kind": "mamul",
+      "name": "Demo Reçete 120700018",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "130700020",
+      "kind": "mamul",
+      "name": "Demo Reçete 130700020",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "130700021",
+      "kind": "mamul",
+      "name": "Demo Reçete 130700021",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "130700022",
+      "kind": "mamul",
+      "name": "Demo Reçete 130700022",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "140700023",
+      "kind": "mamul",
+      "name": "Demo Reçete 140700023",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "140700024",
+      "kind": "mamul",
+      "name": "Demo Reçete 140700024",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "140700025",
+      "kind": "mamul",
+      "name": "Demo Reçete 140700025",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "150700026",
+      "kind": "mamul",
+      "name": "Demo Reçete 150700026",
+      "lineCode": "HAT3",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000103",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700086",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700027",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700027",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700028",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700028",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700029",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700029",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700030",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700030",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700031",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700031",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700032",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700032",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700033",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700033",
+      "lineCode": "HAT2",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000102",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "402700085",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "160700034",
+      "kind": "mamul",
+      "name": "Demo Reçete 160700034",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "180700039",
+      "kind": "mamul",
+      "name": "Demo Reçete 180700039",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "180700040",
+      "kind": "mamul",
+      "name": "Demo Reçete 180700040",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "180700041",
+      "kind": "mamul",
+      "name": "Demo Reçete 180700041",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "180700042",
+      "kind": "mamul",
+      "name": "Demo Reçete 180700042",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "180700043",
+      "kind": "mamul",
+      "name": "Demo Reçete 180700043",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700044",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700044",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700045",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700045",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700046",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700046",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700047",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700047",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.75",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700048",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700048",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.0",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700049",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700049",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.25",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700050",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700050",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "3.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    },
+    {
+      "productSku": "190700051",
+      "kind": "mamul",
+      "name": "Demo Reçete 190700051",
+      "lineCode": "HAT1",
+      "outputQty": "10",
+      "cycleMinutes": 25,
+      "expectedYieldPct": "100",
+      "overheadPerBatch": "18",
+      "overheadPerUnit": "0.12",
+      "lines": [
+        {
+          "sku": "280000101",
+          "qty": "2.5",
+          "uom": "KG"
+        },
+        {
+          "sku": "401700081",
+          "qty": "10",
+          "uom": "ADET"
+        }
+      ]
+    }
+  ],
+  "closedRuns": [
+    {
+      "sku": "110700001",
+      "plannedQty": 100,
+      "producedQty": 98,
+      "withScrap": false,
+      "dayOffset": -28
+    },
+    {
+      "sku": "140700024",
+      "plannedQty": 60,
+      "producedQty": 57,
+      "withScrap": true,
+      "dayOffset": -21
+    },
+    {
+      "sku": "130700020",
+      "plannedQty": 50,
+      "producedQty": 47,
+      "withScrap": true,
+      "dayOffset": -14
+    },
+    {
+      "sku": "150700026",
+      "plannedQty": 200,
+      "producedQty": 196,
+      "withScrap": false,
+      "dayOffset": -7,
+      "latestDay": "2026-08-03"
+    }
+  ],
+  "finishedRuns": [
+    {
+      "sku": "110700005",
+      "plannedQty": 80,
+      "producedQty": 76,
+      "dayOffset": -3
+    },
+    {
+      "sku": "160700027",
+      "plannedQty": 40,
+      "producedQty": 39,
+      "dayOffset": 0
+    }
+  ]
+}

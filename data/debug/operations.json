@@ -1,0 +1,355 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "totalEquipmentValue": "250000",
+  "defaultEquipmentWeight": "1",
+  "machines": [
+    {
+      "code": "MK-001",
+      "name": "Demo Ekipman 01",
+      "category": "mixer",
+      "lineCode": "HAT1",
+      "powerKw": "8",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-002",
+      "name": "Demo Ekipman 02",
+      "category": "grinder",
+      "lineCode": "HAT2",
+      "powerKw": "2",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-003",
+      "name": "Demo Ekipman 03",
+      "category": "tank",
+      "lineCode": "HAT3",
+      "powerKw": "9",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-004",
+      "name": "Demo Ekipman 04",
+      "category": "filler",
+      "lineCode": "HAT1",
+      "powerKw": "3",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-005",
+      "name": "Demo Ekipman 05",
+      "category": "labeler",
+      "lineCode": "HAT2",
+      "powerKw": "10",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-006",
+      "name": "Demo Ekipman 06",
+      "category": "sealer",
+      "lineCode": "HAT3",
+      "powerKw": "4",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-007",
+      "name": "Demo Ekipman 07",
+      "category": "inspection",
+      "lineCode": "HAT1",
+      "powerKw": "11",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-008",
+      "name": "Demo Ekipman 08",
+      "category": "utility",
+      "lineCode": "HAT2",
+      "powerKw": "5",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-009",
+      "name": "Demo Ekipman 09",
+      "category": "handling",
+      "lineCode": "HAT3",
+      "powerKw": "12",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-010",
+      "name": "Demo Ekipman 10",
+      "category": "scale",
+      "lineCode": "HAT1",
+      "powerKw": "6",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-011",
+      "name": "Demo Ekipman 11",
+      "category": "lab",
+      "lineCode": "HAT2",
+      "powerKw": "13",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-012",
+      "name": "Demo Ekipman 12",
+      "category": "packaging",
+      "lineCode": "HAT3",
+      "powerKw": "7",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-013",
+      "name": "Demo Ekipman 13",
+      "category": "mixer",
+      "lineCode": "HAT1",
+      "powerKw": "1",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-014",
+      "name": "Demo Ekipman 14",
+      "category": "grinder",
+      "lineCode": "HAT2",
+      "powerKw": "8",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-015",
+      "name": "Demo Ekipman 15",
+      "category": "tank",
+      "lineCode": "HAT3",
+      "powerKw": "2",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-016",
+      "name": "Demo Ekipman 16",
+      "category": "filler",
+      "lineCode": "HAT1",
+      "powerKw": "9",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-017",
+      "name": "Demo Ekipman 17",
+      "category": "labeler",
+      "lineCode": "HAT2",
+      "powerKw": "3",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-018",
+      "name": "Demo Ekipman 18",
+      "category": "sealer",
+      "lineCode": "HAT3",
+      "powerKw": "10",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-019",
+      "name": "Demo Ekipman 19",
+      "category": "inspection",
+      "lineCode": "HAT1",
+      "powerKw": "4",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-020",
+      "name": "Demo Ekipman 20",
+      "category": "utility",
+      "lineCode": "HAT2",
+      "powerKw": "11",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-021",
+      "name": "Demo Ekipman 21",
+      "category": "handling",
+      "lineCode": "HAT3",
+      "powerKw": "5",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-022",
+      "name": "Demo Ekipman 22",
+      "category": "scale",
+      "lineCode": "HAT1",
+      "powerKw": "12",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-023",
+      "name": "Demo Ekipman 23",
+      "category": "lab",
+      "lineCode": "HAT2",
+      "powerKw": "6",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-024",
+      "name": "Demo Ekipman 24",
+      "category": "packaging",
+      "lineCode": "HAT3",
+      "powerKw": "13",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-025",
+      "name": "Demo Ekipman 25",
+      "category": "mixer",
+      "lineCode": "HAT1",
+      "powerKw": "7",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-026",
+      "name": "Demo Ekipman 26",
+      "category": "grinder",
+      "lineCode": "HAT2",
+      "powerKw": "1",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-027",
+      "name": "Demo Ekipman 27",
+      "category": "tank",
+      "lineCode": "HAT3",
+      "powerKw": "8",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-028",
+      "name": "Demo Ekipman 28",
+      "category": "filler",
+      "lineCode": null,
+      "powerKw": "2",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-029",
+      "name": "Demo Ekipman 29",
+      "category": "labeler",
+      "lineCode": null,
+      "powerKw": "9",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-030",
+      "name": "Demo Ekipman 30",
+      "category": "sealer",
+      "lineCode": null,
+      "powerKw": "3",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-031",
+      "name": "Demo Ekipman 31",
+      "category": "inspection",
+      "lineCode": null,
+      "powerKw": "10",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-032",
+      "name": "Demo Ekipman 32",
+      "category": "utility",
+      "lineCode": null,
+      "powerKw": "4",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-033",
+      "name": "Demo Ekipman 33",
+      "category": "handling",
+      "lineCode": null,
+      "powerKw": "11",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-034",
+      "name": "Demo Ekipman 34",
+      "category": "scale",
+      "lineCode": null,
+      "powerKw": "5",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-035",
+      "name": "Demo Ekipman 35",
+      "category": "lab",
+      "lineCode": null,
+      "powerKw": "12",
+      "note": "Sentetik bakım senaryosu"
+    },
+    {
+      "code": "MK-036",
+      "name": "Demo Ekipman 36",
+      "category": "packaging",
+      "lineCode": null,
+      "powerKw": "6",
+      "note": "Sentetik bakım senaryosu"
+    }
+  ],
+  "warehouses": [
+    {
+      "code": "DEMO-FAB",
+      "name": "Demo Fabrika",
+      "address": "Demo Tesis 01",
+      "isProduction": true
+    },
+    {
+      "code": "DEMO-DEP",
+      "name": "Demo Depo",
+      "address": "Demo Tesis 02",
+      "isProduction": false
+    }
+  ],
+  "lines": [
+    {
+      "code": "HAT1",
+      "name": "Demo Sıvı Hattı",
+      "locationCode": "DEMO-FAB/URETIM/HAT1",
+      "capacityPerHour": "96",
+      "shiftMinutes": 420
+    },
+    {
+      "code": "HAT2",
+      "name": "Demo Karışım Hattı",
+      "locationCode": "DEMO-FAB/URETIM/HAT2",
+      "capacityPerHour": "132",
+      "shiftMinutes": 420
+    },
+    {
+      "code": "HAT3",
+      "name": "Demo Paketleme Hattı",
+      "locationCode": "DEMO-FAB/URETIM/HAT3",
+      "capacityPerHour": "510",
+      "shiftMinutes": 420
+    }
+  ],
+  "bankAccounts": [
+    {
+      "code": "DEMO-A-TRY",
+      "bankName": "Demo Banka A",
+      "branch": "Demo Şube A",
+      "currency": "TRY",
+      "accountCode": "102.01"
+    },
+    {
+      "code": "DEMO-B-TRY",
+      "bankName": "Demo Banka B",
+      "branch": "Demo Şube B",
+      "currency": "TRY",
+      "accountCode": "102.02"
+    },
+    {
+      "code": "DEMO-A-EUR",
+      "bankName": "Demo Banka A",
+      "branch": "Demo Şube A",
+      "currency": "EUR",
+      "accountCode": "102.03"
+    }
+  ]
+}

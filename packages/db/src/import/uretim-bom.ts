@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 
 /**
- * Plantero Üretim Ana Excel'i (data/import/Plantero_Uretim_Ana_Excel.xlsx) — reçete (BOM) okuyucu.
+ * Üretim çalışma kitabı — reçete (BOM) okuyucu.
  *
  * Çalışma kitabı dağınıktır: ürün başına ayrı sayfalar, bazı sayfalarda alt alta / yan yana
  * birden çok "Bill of Material" bloğu, gizli deneme sayfaları, formül hataları (#N/A, #VALUE!).
@@ -18,7 +18,7 @@ import ExcelJS from 'exceljs';
  * Oran yorumu: bir bloktaki oranların toplamı 1,5'i aşıyorsa oranlar 0-100 ölçeğindedir (÷100);
  * aksi halde 0-1 ölçeğindedir. Ambalaj/adet satırlarında oran "1 adet" anlamındadır.
  *
- * Eşleme ve BOM oluşturma bu dosyada DEĞİL: `uretim-bom-plan.ts` (saf plan) ve
+ * Bu modül çalışma kitabını ayrıştırır.
  * `seed/uretim-bom.ts` (DB yazımı).
  */
 

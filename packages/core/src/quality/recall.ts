@@ -29,7 +29,7 @@ export function buildDraftMessage(reason: string, impact: RecallImpact): string 
   return [
     `Sayın Yetkili,`,
     ``,
-    `Plantero (Bigetaş Biyoteknoloji A.Ş.) olarak, aşağıda belirtilen ürün lotu/lotlarıyla ilgili bir geri çağırma sürecini başlatmış bulunuyoruz.`,
+    `Kalite güvence ekibi olarak, aşağıda belirtilen ürün lotu/lotlarıyla ilgili bir geri çağırma sürecini başlatmış bulunuyoruz.`,
     `Gerekçe: ${reason}`,
     `Etkilenen lot sayısı: ${impact.counts.lots} · Sevk edilen miktar: ${formatQtyTr(impact.qtyDelivered)}`,
     ``,

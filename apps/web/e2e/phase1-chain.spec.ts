@@ -13,10 +13,10 @@ import { loginAs } from './fixtures/auth';
  *
  * Ürün seçimi: HAT1'de seed'in kendi "devam eden" iş emri (Badem Sütü Konsantresi) zaten bulunuyor — aynı
  * hat+ürün ile çakışmamak için bu akış HAT3'ün tek varsayılan ürünü olan "Oat Coffee Creamer"
- * (150040001) üzerinden yürütülür.
+ * (150700026) üzerinden yürütülür.
  *
  * Reçete çok seviyelidir (seed/uretim-bom.ts, gerçek Üretim Excel'i): Oat Coffee Creamer = 10 × yarı mamul
- * "Oat Creamer Toz Karışımı 10g" (250040000) + 10 × ambalaj "evepack"; yarı mamulün kendi reçetesi hammaddeleri
+ * "Demo Yarı Mamul 3" (280000103) + 10 × ambalaj "evepack"; yarı mamulün kendi reçetesi hammaddeleri
  * (OAT POWDER, Inulin, ...) tüketir. İş emri doğrudan yarı mamul LOTUNU tükettiğinden operatör adımları
  * (FEFO dışı onay, karantina engeli) ve geriye izleme yarı mamul lotu üzerinden sınanır; yarı mamul lotları bu
  * akışta ayrı mal kabullerle (Adım 1c/1d) alınır, Yulaf mal kabulü (Adım 1/1b) mal kabul + muhasebe fişi
@@ -184,14 +184,14 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await page.goto('/depo/mal-kabul/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni Mal Kabul' })).toBeVisible();
 
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '301060000', /Yulaf/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '301700057', '301700057');
 
     await page.getByLabel(/^Miktar/).fill('100');
     await page.getByLabel('Birim maliyet').fill('300');
     await page.getByLabel('Tedarikçi lot no').fill(supplierLotNo);
     await fillDateField(page, 'SKT', trDate(200));
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/HAM/R01/A', 'TIRE/HAM/R01/A');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/HAM/R01/A', 'DEMO-FAB/HAM/R01/A');
 
     // "Karar" varsayılan olarak zaten "Serbest" (Yulaf requiresIncomingQc=false) — dokunulmuyor.
     await expect(page.getByText('Serbest', { exact: true }).first()).toBeVisible();
@@ -201,7 +201,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     // Ekranda: lot rozeti + lokasyon (bkz. visibleText — ReceiptLinesTable bir DataTable, satır
     // DOM'da masaüstü+mobil olmak üzere iki kez durur)
     await expect(visibleText(page, supplierLotNo)).toBeVisible();
-    await expect(visibleText(page, 'TIRE/HAM/R01/A')).toBeVisible();
+    await expect(visibleText(page, 'DEMO-FAB/HAM/R01/A')).toBeVisible();
 
     ctx.yulafLotNo = supplierLotNo;
     ctx.yulafReceiptId = page.url().split('/').pop()!;
@@ -211,8 +211,8 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     const quarantineLotNo = `QA-Q-${RUN}`;
 
     await page.goto('/depo/mal-kabul/yeni');
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '301060000', /Yulaf/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '301700057', '301700057');
     await page.getByLabel(/^Miktar/).fill('5');
     await page.getByLabel('Birim maliyet').fill('300');
     await page.getByLabel('Tedarikçi lot no').fill(quarantineLotNo);
@@ -220,7 +220,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     // Karar: "Serbest" → "Karantina" (gerçek Radix Select — buradaki <label> düzgün bağlı, bkz. rapor)
     await page.getByLabel('Karar').click();
     await page.getByRole('option', { name: 'Karantina', exact: true }).click();
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/KARANTINA', 'TIRE/KARANTINA');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/KARANTINA', 'DEMO-FAB/KARANTINA');
 
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
@@ -230,20 +230,20 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     expect(lotStatus).toBe('quarantine');
   });
 
-  test('Adım 1c — yarı mamul bileşen partisi: "Oat Creamer Toz Karışımı 10g" 250 ADET, serbest, SKT +200 gün → Kabul et (iş emrinin tüketeceği lot)', async () => {
+  test('Adım 1c — yarı mamul bileşen partisi: "Demo Yarı Mamul 3" 250 ADET, serbest, SKT +200 gün → Kabul et (iş emrinin tüketeceği lot)', async () => {
     const supplierLotNo = `QA-YM-${RUN}`;
 
     await page.goto('/depo/mal-kabul/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni Mal Kabul' })).toBeVisible();
 
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '250040000', /Oat Creamer Toz Karışımı 10g/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '280000103', '280000103');
 
     await page.getByLabel(/^Miktar/).fill('250');
     await page.getByLabel('Birim maliyet').fill('4');
     await page.getByLabel('Tedarikçi lot no').fill(supplierLotNo);
     await fillDateField(page, 'SKT', trDate(200));
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/MAMUL/R01', 'TIRE/MAMUL/R01');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/MAMUL/R01', 'DEMO-FAB/MAMUL/R01');
 
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
@@ -259,15 +259,15 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     const quarantineLotNo = `QA-YMQ-${RUN}`;
 
     await page.goto('/depo/mal-kabul/yeni');
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '250040000', /Oat Creamer Toz Karışımı 10g/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '280000103', '280000103');
     await page.getByLabel(/^Miktar/).fill('5');
     await page.getByLabel('Birim maliyet').fill('4');
     await page.getByLabel('Tedarikçi lot no').fill(quarantineLotNo);
 
     await page.getByLabel('Karar').click();
     await page.getByRole('option', { name: 'Karantina', exact: true }).click();
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/KARANTINA', 'TIRE/KARANTINA');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/KARANTINA', 'DEMO-FAB/KARANTINA');
 
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
@@ -314,7 +314,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
 
     // /depo/stok: ürün aratılınca yeni lot kırılımda görünür
     await page.goto('/depo/stok');
-    await page.getByPlaceholder('Ürün, SKU ara…').fill('301060000');
+    await page.getByPlaceholder('Ürün, SKU ara…').fill('301700057');
     await page.getByText('Yulaf', { exact: true }).first().click();
     // /depo/stok satır kırılımı da bir DataTable (stock-table.tsx) — bkz. visibleText.
     await expect(visibleText(page, ctx.yulafLotNo!)).toBeVisible();
@@ -325,14 +325,14 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await page.goto('/uretim/is-emirleri/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni İş Emri' })).toBeVisible();
 
-    await comboboxSelect(page, 'Ürün seçin (aktif reçetesi olanlar)', '150040001', '150040001');
+    await comboboxSelect(page, 'Ürün seçin (aktif reçetesi olanlar)', '150700026', '150700026');
     await page.getByLabel('Planlanan miktar').fill('20');
     // Hat, reçetenin varsayılan hattı (HAT3) otomatik dolar.
     await expect(page.getByLabel('Hat')).toHaveText(/HAT3/);
 
     // Malzeme önizlemesi: reçetenin bileşenleri — yarı mamul baz + ambalaj — eksik değil (yarı mamul stoğu
     // seed'deki 500 ADET + adım 1c'de kabul edilen 250 ADET; 20 × 10 = 200 ADET gerekir, evepack seed'de bol)
-    await expect(page.getByRole('cell', { name: 'Oat Creamer Toz Karışımı 10g' })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('cell', { name: 'Demo Yarı Mamul 3' })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('cell', { name: 'evepack' })).toBeVisible();
     const shortageWarning = page.getByText('Bazı malzemelerde eldeki serbest stok yetersiz');
     await expect(shortageWarning).toHaveCount(0);
@@ -448,16 +448,16 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
 
   test('Adım 3 — /satis/siparisler/yeni: toptan müşteri, Oat Coffee Creamer × 10, fiyat kaynağı rozeti → Onayla', async () => {
     ctx.customerId = psqlOne(`select id from partners where code = 'C-000005'`)!;
-    expect(ctx.customerId, 'Seed: C-000005 (Doğal Yaşam Market Zinciri) bulunmalı').toBeTruthy();
+    expect(ctx.customerId, 'Seed: C-000005 (Demo Toptan 02) bulunmalı').toBeTruthy();
     ctx.partnerBalanceBefore = psqlOne(`select balance from partners where id = '${ctx.customerId}'`)!;
     const priceRow = psqlRows(`
       select pli.price, pl.includes_vat, p.vat_rate
       from price_list_items pli
       join price_lists pl on pl.id = pli.price_list_id
       join products p on p.id = pli.product_id
-      where pl.code = 'TOPTAN' and p.sku = '150040001'
+      where pl.code = 'TOPTAN' and p.sku = '150700026'
     `)[0];
-    expect(priceRow, 'Seed: TOPTAN fiyat listesinde 150040001 için fiyat olmalı').toBeTruthy();
+    expect(priceRow, 'Seed: TOPTAN fiyat listesinde 150700026 için fiyat olmalı').toBeTruthy();
     const [grossPrice, includesVat, vatRate] = priceRow!;
     // Fiyat listesi KDV dahil ise `resolvePrice` KDV hariç net fiyata çevirir (bkz. packages/core/src/sales/pricing.ts).
     const expectedNet = includesVat === 't' ? Number(grossPrice) / (1 + Number(vatRate) / 100) : Number(grossPrice);
@@ -466,10 +466,10 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await page.goto('/satis/siparisler/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni Sipariş' })).toBeVisible();
 
-    await comboboxSelect(page, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
+    await comboboxSelect(page, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
     await expect(page.getByLabel('Kanal')).toHaveText(/Toptan/);
 
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '150040001', '150040001');
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '150700026', '150700026');
     const qtyField = page.getByLabel(/^Miktar/);
     await qtyField.fill('10');
     await qtyField.blur();
@@ -517,7 +517,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     const earlierAvailable = psqlOne(`
       select l.lot_no
       from stock_lots l join stock_quants sq on sq.lot_id = l.id
-      where l.product_id = (select id from products where sku = '150040001')
+      where l.product_id = (select id from products where sku = '150700026')
         and l.status = 'released' and l.id <> '${pickedLotId}' and l.expiry_date < '${pickedExpiry}'
       group by l.id, l.lot_no having sum(sq.qty - sq.reserved_qty) > 0
     `);
@@ -605,7 +605,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await expect(backward.getByText(ctx.rawLotNo!)).toBeVisible();
     const receiptDocNo = psqlOne(`select doc_no from receipts where id = '${ctx.receiptId}'`)!;
     await expect(backward.getByText(receiptDocNo)).toBeVisible();
-    await expect(backward.getByText(/Anadolu Kuruyemiş/)).toBeVisible();
+    await expect(backward.getByText(/Demo Tedarikçi 05/)).toBeVisible();
 
     // Bu mamul lot henüz sevk edilmedi (FEFO daha erken SKT'li mevcut lotu seçti — bkz. adım 3) —
     // ileri izleme bu durumda en azından eldeki stok (quant) düğümünü göstermelidir.
@@ -617,7 +617,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await page.getByRole('tab', { name: 'İzlenebilirlik' }).click();
     const forwardShipped = page.getByText('İleriye izleme (gidiş)').locator('..').locator('..');
     await expect(forwardShipped.getByText(ctx.deliveryDocNo!)).toBeVisible();
-    await expect(forwardShipped.getByText(/Doğal Yaşam Market/)).toBeVisible();
+    await expect(forwardShipped.getByText(/Demo Toptan 02/)).toBeVisible();
   });
 });
 
@@ -638,13 +638,13 @@ test.describe('Negatifler', () => {
   test('stokta olmayan miktarla sevk engeli: FEFO rezervasyonu INSUFFICIENT_STOCK ile reddedilir', async ({ page }) => {
     // Sipariş → sevk → fatura → tahsilat zincirinin tamamı tek testte; dev sunucuda soğuk derlemeyle 60 sn'yi aşabiliyor.
     test.slow();
-    const onHand = Number(psqlOne(`select coalesce(sum(qty),0) from stock_quants sq join products p on p.id=sq.product_id where p.sku='110010003'`));
+    const onHand = Number(psqlOne(`select coalesce(sum(qty),0) from stock_quants sq join products p on p.id=sq.product_id where p.sku='110700003'`));
     const hugeQty = String(Math.ceil(onHand) + 999_000);
 
     await loginAs(page, 'admin');
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '110010003', /3x Badem Sütü Konsantresi/);
+    await comboboxSelect(page, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '110700003', '110700003');
     await page.getByLabel(/^Miktar/).fill(hugeQty);
     await page.keyboard.press('Tab');
     // Fiyat çözümü (resolvePrice) asenkron: rozet gelmeden kaydedilirse satır 0 ₺ kalır ve sunucu
@@ -671,7 +671,7 @@ test.describe('Negatifler', () => {
   });
 
   test('SKT geçmiş lot rezerve edilmez: FEFO süresi geçmiş lotu göz ardı eder', async ({ page }) => {
-    const productId = psqlOne(`select id from products where sku='110010002'`)!;
+    const productId = psqlOne(`select id from products where sku='110700002'`)!;
     const availBefore = Number(
       psqlOne(`
         select coalesce(sum(sq.qty - sq.reserved_qty),0)
@@ -683,13 +683,13 @@ test.describe('Negatifler', () => {
     await loginAs(page, 'admin');
     const expiredLotNo = `QA-EXP-${RUN}`;
     await page.goto('/depo/mal-kabul/yeni');
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '110010002', /2x Badem Sütü Konsantresi/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '110700002', '110700002');
     await page.getByLabel(/^Miktar/).fill('50');
     await page.getByLabel('Birim maliyet').fill('100');
     await page.getByLabel('Tedarikçi lot no').fill(expiredLotNo);
     await fillDateField(page, 'SKT', trDate(-1));
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/MAMUL/R01', 'TIRE/MAMUL/R01');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/MAMUL/R01', 'DEMO-FAB/MAMUL/R01');
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
 
@@ -701,8 +701,8 @@ test.describe('Negatifler', () => {
     // yalnızca FEFO'nun süresi geçmiş lotu hariç tuttuğu doğrulanırsa karşılanamaz.
     const orderQty = Math.floor(availBefore) + 15;
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '110010002', /2x Badem Sütü Konsantresi/);
+    await comboboxSelect(page, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '110700002', '110700002');
     await page.getByLabel(/^Miktar/).fill(String(orderQty));
     await page.keyboard.press('Tab');
     // Fiyat çözümü (resolvePrice) asenkron: rozet gelmeden kaydedilirse satır 0 ₺ kalır ve sunucu
@@ -726,8 +726,8 @@ test.describe('Negatifler', () => {
   });
 
   test('karantinadaki lot sevk edilemez: FEFO karantina lotunu göz ardı eder', async ({ page }) => {
-    // Fındık Sütü Konsantresi (110020001) — bu akışın ana zincirinde hiç kullanılmayan, izole bir mamul.
-    const productId = psqlOne(`select id from products where sku='110020001'`)!;
+    // Fındık Sütü Konsantresi (110700005) — bu akışın ana zincirinde hiç kullanılmayan, izole bir mamul.
+    const productId = psqlOne(`select id from products where sku='110700005'`)!;
     const availBefore = Number(
       psqlOne(`
         select coalesce(sum(sq.qty - sq.reserved_qty),0)
@@ -739,14 +739,14 @@ test.describe('Negatifler', () => {
     await loginAs(page, 'admin');
     const quarantineFgLotNo = `QA-QFG-${RUN}`;
     await page.goto('/depo/mal-kabul/yeni');
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '110020001', /Fındık Sütü Konsantresi/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '110700005', '110700005');
     await page.getByLabel(/^Miktar/).fill('50');
     await page.getByLabel('Birim maliyet').fill('100');
     await page.getByLabel('Tedarikçi lot no').fill(quarantineFgLotNo);
     await page.getByLabel('Karar').click();
     await page.getByRole('option', { name: 'Karantina', exact: true }).click();
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/KARANTINA', 'TIRE/KARANTINA');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/KARANTINA', 'DEMO-FAB/KARANTINA');
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
 
@@ -758,8 +758,8 @@ test.describe('Negatifler', () => {
     // yalnızca 'released' — packages/core/src/stock/ledger.ts).
     const orderQty = Math.floor(availBefore) + 15;
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '110020001', /Fındık Sütü Konsantresi/);
+    await comboboxSelect(page, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '110700005', '110700005');
     await page.getByLabel(/^Miktar/).fill(String(orderQty));
     await page.keyboard.press('Tab');
     // Fiyat çözümü (resolvePrice) asenkron: rozet gelmeden kaydedilirse satır 0 ₺ kalır ve sunucu
@@ -799,8 +799,8 @@ test.describe('Negatifler', () => {
 
     // İzole bir fatura: kendi ufak siparişimiz (2x Fındık, 2 adet) → onayla → sevk et → faturalandır.
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '110020002', /2x Fındık Sütü Konsantresi/);
+    await comboboxSelect(page, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '110700006', '110700006');
     await page.getByLabel(/^Miktar/).fill('2');
     await page.keyboard.press('Tab');
     // Fiyat çözümü (resolvePrice) asenkron: rozet gelmeden kaydedilirse satır 0 ₺ kalır ve fatura
@@ -845,7 +845,7 @@ test.describe('Negatifler', () => {
     //    packages/core/src/finance/payments.ts::recordPayment "kalan tutarı ... küçük" ile reddeder.
     await page.goto('/finans/tahsilat/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni Tahsilat / Ödeme' })).toBeVisible();
-    await comboboxSelect(page, 'Cari seçin…', 'Doğal Yaşam', /Doğal Yaşam Market/);
+    await comboboxSelect(page, 'Cari seçin…', 'Demo Toptan 02', /Demo Toptan 02/);
     await expect(page.getByText(invoiceDocNo!)).toBeVisible({ timeout: 10_000 });
     await page.getByLabel('Tutar').fill(toTr(overAmount));
 
@@ -874,7 +874,7 @@ test.describe('Negatifler', () => {
     //    görünmez (getOpenInvoicesForPartner residual>0 && status in (posted,partially_paid) filtreler),
     //    yani normal akıştan ikinci kez tahsis edilmesi yapısal olarak imkânsız.
     await page.goto('/finans/tahsilat/yeni');
-    await comboboxSelect(page, 'Cari seçin…', 'Doğal Yaşam', /Doğal Yaşam Market/);
+    await comboboxSelect(page, 'Cari seçin…', 'Demo Toptan 02', /Demo Toptan 02/);
     await expect(page.getByText('Açık faturalar yükleniyor…')).toBeHidden({ timeout: 10_000 });
     await expect(page.getByText(invoiceDocNo!)).toHaveCount(0);
   });
@@ -894,7 +894,7 @@ test.describe('Mobil/Tablet geçişler', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
 
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '301060000', /Yulaf/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '301700057', '301700057');
     await expect(page.getByLabel(/^Miktar/)).toBeVisible();
     await ctxB.close();
   });

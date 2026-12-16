@@ -53,7 +53,7 @@ export function CreateWorkOrderForm({
     resolver: zodResolver(schema),
     defaultValues: {
       productId: '', bomId: '', plannedQty: '', lineId: '',
-      warehouseId: warehouses.find((w) => w.code === 'TIRE')?.id ?? warehouses[0]?.id ?? '',
+      warehouseId: warehouses.find((w) => w.code === 'DEMO-FAB')?.id ?? warehouses[0]?.id ?? '',
       plannedStart: '', note: '',
     },
   });

@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { DbOrTx } from '../client.js';
 import { partners, invoices } from '../schema/index.js';
 import { SYSTEM_ACTOR, D, createExpensePurchaseInvoice, closeVatPeriod, writeAudit } from '@plantero/core';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 /**
  * `docs/modules/muhasebe.md` seed §"3 gider faturası: kira, elektrik, muhasebe" + "KDV dönemi 2026-08
@@ -32,41 +32,25 @@ async function auditInvoiceCreate(tx: DbOrTx, invoice: { id: string; docNo: stri
 export async function seedAccountingDocs(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   log('accounting-docs', 'gider faturaları (kira, elektrik, muhasebe)...');
 
-  // Kira/enerji/muhasebe hizmeti sağlayan gerçek Excel tedarikçileri arasından adı örtüşen bulunursa
-  // onunla, bulunmazsa (Excel'de o hizmet kategorisi için ayrı bir cari yoksa) genel bir tedarikçiye
-  // düşülür — uydurma cari yaratılmaz, mevcut masterdata'dan seçilir.
-  const suppliers = await tx.select().from(partners).where(eq(partners.kind, 'supplier')).limit(50);
-  if (!suppliers.length) throw new Error('seed:accounting-docs — hiç tedarikçi yok; önce masterdata seed çalışmalı');
-  const landlord = suppliers.find((s) => /gayrimenkul|emlak|osb|kira/i.test(s.name)) ?? suppliers[0]!;
-  const energyCo = suppliers.find((s) => /elektrik|enerji|sedaş|edaş/i.test(s.name)) ?? suppliers[Math.min(1, suppliers.length - 1)]!;
-  const accountant = suppliers.find((s) => /mali müşavir|muhasebe|smmm/i.test(s.name)) ?? suppliers[Math.min(2, suppliers.length - 1)]!;
-
+  type ExpenseFixture = {
+    partnerCode: string; invoiceDate: string; dueDate: string; description: string;
+    accountCode: string; amount: string; vatRate: string;
+  };
+  const { expenseInvoices } = await readDebugFixture<{ expenseInvoices: ExpenseFixture[] }>('finance');
   let expenseCount = 0;
   const existingExpense = await tx.select({ id: invoices.id }).from(invoices).where(eq(invoices.origin, 'manual')).limit(1);
   if (!existingExpense.length) {
-    const { invoice: rentInv } = await createExpensePurchaseInvoice(tx, {
-      partnerId: landlord.id, invoiceDate: '2026-08-05', dueDate: '2026-08-05',
-      lines: [{ description: 'Ağustos 2026 fabrika kirası (Tire OSB)', accountCode: '770.01', amount: D('150000'), vatRate: D('20') }],
-      note: 'Seed — kaynaksız gider faturası (kira)',
-    }, SYSTEM_ACTOR);
-    await auditInvoiceCreate(tx, rentInv, 'Gider faturası (kira) kaydedildi');
-    expenseCount++;
-
-    const { invoice: energyInv } = await createExpensePurchaseInvoice(tx, {
-      partnerId: energyCo.id, invoiceDate: '2026-08-10', dueDate: '2026-08-25',
-      lines: [{ description: 'Ağustos 2026 elektrik + su + doğalgaz', accountCode: '770.06', amount: D('15400'), vatRate: D('20') }],
-      note: 'Seed — kaynaksız gider faturası (elektrik/enerji)',
-    }, SYSTEM_ACTOR);
-    await auditInvoiceCreate(tx, energyInv, 'Gider faturası (elektrik) kaydedildi');
-    expenseCount++;
-
-    const { invoice: accountingInv } = await createExpensePurchaseInvoice(tx, {
-      partnerId: accountant.id, invoiceDate: '2026-08-15', dueDate: '2026-09-15',
-      lines: [{ description: 'Ağustos 2026 mali müşavirlik ücreti', accountCode: '770.07', amount: D('10000'), vatRate: D('20') }],
-      note: 'Seed — kaynaksız gider faturası (muhasebe/mali müşavir)',
-    }, SYSTEM_ACTOR);
-    await auditInvoiceCreate(tx, accountingInv, 'Gider faturası (muhasebe) kaydedildi');
-    expenseCount++;
+    for (const expense of expenseInvoices) {
+      const [supplier] = await tx.select({ id: partners.id }).from(partners).where(eq(partners.code, expense.partnerCode)).limit(1);
+      if (!supplier) throw new Error(`Debug expense supplier is missing: ${expense.partnerCode}`);
+      const { invoice } = await createExpensePurchaseInvoice(tx, {
+        partnerId: supplier.id, invoiceDate: expense.invoiceDate, dueDate: expense.dueDate,
+        lines: [{ description: expense.description, accountCode: expense.accountCode, amount: D(expense.amount), vatRate: D(expense.vatRate) }],
+        note: 'Sentetik gider faturası',
+      }, SYSTEM_ACTOR);
+      await auditInvoiceCreate(tx, invoice, `Debug gider faturası kaydedildi: ${expense.description}`);
+      expenseCount++;
+    }
   }
   summary.add('invoices (gider — manuel)', expenseCount);
 

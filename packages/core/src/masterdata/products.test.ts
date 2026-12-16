@@ -9,16 +9,16 @@ import { withRollback, seedBase, suffix } from '../__tests__/helpers.js';
 
 describe('masterdata/products — SKU ve barkod', () => {
   it('isValidEan13: doğru/yanlış checksum', () => {
-    expect(isValidEan13('8683529789049')).toBe(true); // gerçek Plantero barkodu (seed)
-    expect(isValidEan13('8683529789040')).toBe(false); // son hane bozuk
+    expect(isValidEan13('2000000789049')).toBe(true); // gerçek Plantero barkodu (seed)
+    expect(isValidEan13('2000000789040')).toBe(false); // son hane bozuk
     expect(isValidEan13('12345')).toBe(false); // uzunluk hatalı
     expect(isValidEan13(null)).toBe(false);
   });
 
   it('parseSku / validateSku: 9 haneli T·AA·BB·CC·PP', () => {
-    expect(parseSku('110010001')).toEqual({ t: '1', aa: '10', bb: '01', cc: '00', pp: '01' });
+    expect(parseSku('110700001')).toEqual({ t: '1', aa: '10', bb: '01', cc: '00', pp: '01' });
     expect(parseSku('abc')).toBeNull();
-    expect(validateSku('110010001').valid).toBe(true);
+    expect(validateSku('110700001').valid).toBe(true);
     expect(validateSku('510010001').valid).toBe(false); // T=5 tanınmıyor
     expect(validateSku('123').valid).toBe(false);
   });

@@ -69,7 +69,7 @@ async function receiveAndCheck(
   tx: DbOrTx,
   opts: { sku: string; supplierCode: string; qty: number; unitCost: number; supplierLotNo: string; day: number; templateId: string; decision: Decision; autoQc?: boolean },
 ): Promise<{ checkId: string; lotId: string }> {
-  const tire = await wh(tx, 'TIRE');
+  const tire = await wh(tx, 'DEMO-FAB');
   const kg = await uom(tx, 'KG');
   const supplier = await partnerByCode(tx, opts.supplierCode);
   let product = await productBySku(tx, opts.sku);
@@ -124,10 +124,10 @@ async function receiveAndCheck(
   ], SYSTEM_ACTOR);
 
   if (pass) {
-    const target = await locByCode(tx, 'TIRE/HAM/R01/A');
+    const target = await locByCode(tx, 'DEMO-FAB/HAM/R01/A');
     await decide(tx, checkId, { decision: 'released', releaseToLocationId: target.id, note: 'Kontrol kalemleri şablon sınırları içinde' }, SYSTEM_ACTOR);
   } else {
-    const red = await locByCode(tx, 'TIRE/RED');
+    const red = await locByCode(tx, 'DEMO-FAB/RED');
     await decide(tx, checkId, { decision: 'rejected', rejectToLocationId: red.id, returnToSupplier: true, note: 'Nem oranı ve ambalaj bütünlüğü spesifikasyon dışı' }, SYSTEM_ACTOR);
   }
   return { checkId, lotId };
@@ -164,16 +164,16 @@ export async function seedQuality(tx: DbOrTx, summary: SeedSummary): Promise<voi
   /*    R4 (Vanilya) zaten 1 bekleyen bırakmıştı → toplam 8, 2 bekliyor */
   /* -------------------------------------------------------------- */
   const runs: Array<Parameters<typeof receiveAndCheck>[1]> = [
-    { sku: '301010000', supplierCode: 'S-000001', qty: 15, unitCost: 210, supplierLotNo: 'PSN-QC-01', day: 33, templateId: genelHam.id, decision: 'pass' },
-    { sku: '302010000', supplierCode: 'S-000002', qty: 20, unitCost: 690, supplierLotNo: 'TTM-QC-01', day: 34, templateId: genelHam.id, decision: 'pass' },
-    { sku: '302020000', supplierCode: 'S-000002', qty: 10, unitCost: 650, supplierLotNo: 'TTM-QC-02', day: 34, templateId: genelHam.id, decision: 'pass' },
-    { sku: '304010000', supplierCode: 'S-000003', qty: 12, unitCost: 910, supplierLotNo: 'ARK-QC-01', day: 35, templateId: genelHam.id, decision: 'pass' },
-    { sku: '308010000', supplierCode: 'S-000006', qty: 18, unitCost: 255, supplierLotNo: 'KDN-QC-01', day: 36, templateId: genelHam.id, decision: 'pass' },
+    { sku: '301700052', supplierCode: 'S-000001', qty: 15, unitCost: 210, supplierLotNo: 'PSN-QC-01', day: 33, templateId: genelHam.id, decision: 'pass' },
+    { sku: '302700058', supplierCode: 'S-000002', qty: 20, unitCost: 690, supplierLotNo: 'TTM-QC-01', day: 34, templateId: genelHam.id, decision: 'pass' },
+    { sku: '302700059', supplierCode: 'S-000002', qty: 10, unitCost: 650, supplierLotNo: 'TTM-QC-02', day: 34, templateId: genelHam.id, decision: 'pass' },
+    { sku: '304700063', supplierCode: 'S-000003', qty: 12, unitCost: 910, supplierLotNo: 'ARK-QC-01', day: 35, templateId: genelHam.id, decision: 'pass' },
+    { sku: '308700077', supplierCode: 'S-000006', qty: 18, unitCost: 255, supplierLotNo: 'KDN-QC-01', day: 36, templateId: genelHam.id, decision: 'pass' },
     // `autoQc: true` — P2 düzeltmesi: bu iki kuruyemiş kalemi `requiresIncomingQc=true` alır ve
     // `receiveGoods()`in OTOMATİK qc_checks açılış yolunu (stock/receipts.ts) kullanır, `createIncomingCheck`
     // ÇAĞRILMAZ — önceden bu yol seed'de HİÇ egzersiz görmüyordu (bkz. yukarıdaki başlık yorumu).
-    { sku: '301030000', supplierCode: 'S-000005', qty: 25, unitCost: 315, supplierLotNo: 'AKY-QC-01', day: 37, templateId: kuruyemis.id, decision: 'pending', autoQc: true },
-    { sku: '301040000', supplierCode: 'S-000005', qty: 14, unitCost: 275, supplierLotNo: 'AKY-QC-02', day: 37, templateId: kuruyemis.id, decision: 'fail', autoQc: true },
+    { sku: '301700054', supplierCode: 'S-000005', qty: 25, unitCost: 315, supplierLotNo: 'AKY-QC-01', day: 37, templateId: kuruyemis.id, decision: 'pending', autoQc: true },
+    { sku: '301700055', supplierCode: 'S-000005', qty: 14, unitCost: 275, supplierLotNo: 'AKY-QC-02', day: 37, templateId: kuruyemis.id, decision: 'fail', autoQc: true },
   ];
   let passed = 0, pending = 0, failed = 0;
   for (const run of runs) {

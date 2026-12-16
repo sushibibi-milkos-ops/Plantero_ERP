@@ -19,7 +19,7 @@ export default async function AnaVeriImportPage() {
     <div className="max-w-4xl">
       <PageHeader
         title="Excel'den İçe Aktarım"
-        description="Ana Veri Excel'ini (Plantero_AnaVeri_KonusanKod.xlsx) yükleyin — önce önizleme (diff), sonra uygulama. Ürün adı ve barkod her zaman korunur; mevcut kayıtların üzerine yazılmaz."
+        description="Ana Veri Excel'ini yükleyin — önce önizleme (diff), sonra uygulama. Ürün adı ve barkod her zaman korunur; mevcut kayıtların üzerine yazılmaz."
         actions={
           <Button variant="outline" asChild>
             <a href="/ana-veri/import/template">

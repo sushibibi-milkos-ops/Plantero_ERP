@@ -27,7 +27,7 @@ function verify(routeKey: string, ids: string[], note: string) {
 }
 
 verify('/kalite/kontroller/[id]', ['kalite-kontroller-id-04', 'kalite-kontroller-id-05'],
-  'Tur 4 yeniden ölçüm: pnpm shot /kalite/kontroller/9a772fd6 — "Numune miktarı" alanı artık md:grid-cols-3 ızgarasında max-w-[200px] (1118px → 200px) ve "KG" son eki taşıyor; "Eldeki miktar" 40 KG · TIRE/KARANTINA (QC-000008\'de 14 KG · TIRE/RED). probe-kalite-r4: taşan kap 0, kırpılan yaprak 0.');
+  'Tur 4 yeniden ölçüm: pnpm shot /kalite/kontroller/9a772fd6 — "Numune miktarı" alanı artık md:grid-cols-3 ızgarasında max-w-[200px] (1118px → 200px) ve "KG" son eki taşıyor; "Eldeki miktar" 40 KG · DEMO-FAB/KARANTINA (QC-000008\'de 14 KG · DEMO-FAB/RED). probe-kalite-r4: taşan kap 0, kırpılan yaprak 0.');
 verify('/kalite/tedarikci-skoru', ['kalite-tedarikci-05'],
   'Tur 4 yeniden ölçüm: 390x844 çekimde başlık eylem grubu sayfa oluğunun içinde (sol 17px / sağ 16,5px), Ay+Yıl seçicileri tek satır, birincil düğme tam genişlik. pnpm measure 390x844: scrollWidth 390 = clientWidth 390, overflowX false.');
 verify('/kalite/geri-cagirma/[id]', ['kalite-geri-cagirma-id-08'],
@@ -44,7 +44,7 @@ const upd: Record<string, { scores: number[]; verdict: string; delta: string; op
   '/kalite/kontroller/[id]': {
     scores: [5, 5, 4, 5, 5, 5, 5, 5, 5, 5, 5, 4],
     verdict: 'Plantero',
-    delta: '54 → 58 (referans Linear 57). k6 3→5: tur 3\'ün iki P1\'i kapandı — ekranın tüm miktarları birim taşıyor ("40 KG · TIRE/KARANTINA", "14 KG · TIRE/RED", numune alanında "KG" son eki). k2 4→5: sayısal alan artık ızgara kolonunda (1118px → 200px). k11 4→5: FormQty kullanımı diğer 6 modülle aynı. k3 4 sabit: karar verilmiş durum yoğun (4 sonuç satırı + belge zinciri + genel/karar ızgarası) ama sonuç girişi durumunda 1118px kart genişliğinde tek 200px denetim var, ~918px boş. k12 4 sabit: her sonuç kalemi rounded-xl kartın içinde ayrı rounded-lg çerçeveli kutuda (kutu içinde kutu, check-detail.tsx:172).',
+    delta: '54 → 58 (referans Linear 57). k6 3→5: tur 3\'ün iki P1\'i kapandı — ekranın tüm miktarları birim taşıyor ("40 KG · DEMO-FAB/KARANTINA", "14 KG · DEMO-FAB/RED", numune alanında "KG" son eki). k2 4→5: sayısal alan artık ızgara kolonunda (1118px → 200px). k11 4→5: FormQty kullanımı diğer 6 modülle aynı. k3 4 sabit: karar verilmiş durum yoğun (4 sonuç satırı + belge zinciri + genel/karar ızgarası) ama sonuç girişi durumunda 1118px kart genişliğinde tek 200px denetim var, ~918px boş. k12 4 sabit: her sonuç kalemi rounded-xl kartın içinde ayrı rounded-lg çerçeveli kutuda (kutu içinde kutu, check-detail.tsx:172).',
   },
   '/kalite/sablonlar': {
     scores: [5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 5],

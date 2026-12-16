@@ -312,7 +312,7 @@ export function LocationTree({ warehouseId, tree, canManage }: { warehouseId: st
         {/* Tur 4 P2: "Miktar (karma birim)" 112px'lik sütuna sarıp iki satırlık başlığın h-9 kapsayıcıya
             dikey nefes bırakmadan sığmasını zorluyordu — o turda uyarı `title`'a taşındı (sütun 32'ye
             genişletildi). Tur 5 P1 bulgusu: `title` mobilde (dokunma) ve klavyeyle erişilemez, ekran
-            okuyucuda güvenilir okunmaz — TIRE/AMB gibi karma birimli satırlarda "24.270,00" hangi
+            okuyucuda güvenilir okunmaz — DEMO-FAB/AMB gibi karma birimli satırlarda "24.270,00" hangi
             birimde belirsiz kalıyordu. Gerçek `Tooltip` + görünür `Info` ikonuyla değiştirildi (odak ve
             dokunmayla açılabilir); metin de artık başlıkta "(karma)" ekiyle görünür duruyor. */}
         <span className={cn(COL.qty, 'inline-flex items-center justify-end gap-1')}>

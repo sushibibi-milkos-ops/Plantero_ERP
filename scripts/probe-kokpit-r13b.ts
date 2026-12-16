@@ -12,7 +12,7 @@ async function main() {
   const kpi = page.locator('main a').filter({ hasText: 'Bugünkü net ciro' }).first();
   await kpi.focus();
   await page.screenshot({ path: resolve(OUT, 'kokpit-r13-focus-kpi.png'), clip: { x: 320, y: 200, width: 1100, height: 180 } });
-  const row = page.locator('main a').filter({ hasText: 'QNB' }).first();
+  const row = page.locator('main a').filter({ hasText: 'Demo Banka B' }).first();
   await row.focus();
   await page.screenshot({ path: resolve(OUT, 'kokpit-r13-focus-row.png'), clip: { x: 1060, y: 340, width: 380, height: 300 } });
   await browser.close();

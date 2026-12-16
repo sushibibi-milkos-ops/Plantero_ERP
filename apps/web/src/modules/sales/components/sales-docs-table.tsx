@@ -84,7 +84,7 @@ export function SalesDocsTable({ rows, docType }: { rows: SalesDocRow[]; docType
         // sıkıştırılabilir boşluk yok — ölçüldü, meta.width düşürülünce th min-content'e geri şişiyor),
         // yani 1152px kapsayıcıda 8 sütun arasında GERÇEKTEN paylaşılabilir tek yer burasıydı. 235px'te
         // (içerik 211px) 30 satırın 27'sinde ad tam sığar; yalnızca en uzun 3 ad ("Vegan Gıda Üretim
-        // San. Tic. Ltd. Şti." 222px, "Doğal Yaşam Market Zinciri Ltd. Şti." 218px×2) kırpılır — `title`
+        // San. Tic. Ltd. Şti." 222px, "Demo Toptan 02" 218px×2) kırpılır — `title`
         // ile tam ad hover/dokunuşta görünür kalır.
         //
         // ÖNEMLİ (bu turda keşfedildi): `w-full truncate` (yüzdesel genişlik) auto table-layout'un
@@ -118,7 +118,7 @@ export function SalesDocsTable({ rows, docType }: { rows: SalesDocRow[]; docType
         // O turda düzeltme `meta.width`'i tamamen kaldırıp span'e SABİT `max-w-[72px]` verdi — bu taşmayı
         // durdurdu ama 72px, sütunun kendi render genişliğinden (siparişlerde 165px, tekliflerde 420px)
         // çok daha dar bir kırpma tavanı dayattı: 30 satırın 17'sinde ("Hepsiburada" 78px bile) ve
-        // tekliflerin 4 satırının 3'ünde ("Kendi Sitemiz (plantero.co)" 165px) değer üç noktaya düşüyordu.
+        // tekliflerin 4 satırının 3'ünde ("Kendi Sitemiz (plantero.example)" 165px) değer üç noktaya düşüyordu.
         //
         // Tur 12 P1 satis-siparisler-05 / satis-teklifler-03 (kök neden düzeltmesi): tek başına `meta.width`
         // (üst sınır kurmaz — yukarıdaki Tur 11 notu) ve tek başına sabit `max-w` (`width` yokken auto
@@ -128,7 +128,7 @@ export function SalesDocsTable({ rows, docType }: { rows: SalesDocRow[]; docType
         // (channels-table.tsx / price-lists-table.tsx ile aynı, kanıtlanmış teknik): TD'ye GERÇEK bir üst
         // sınır için `meta.width` VE içerik span'ine BİREBİR aynı piksel değeriyle sabit `max-w-[…]`
         // birlikte verilir. En uzun gerçek kanal adı "Doğrudan Hammadde Satışı" ≈196px, ikinci en uzun
-        // "Kendi Sitemiz (plantero.co)" 165px — 190px (içerik 166px) ikincisini tam gösterir, yalnızca
+        // "Kendi Sitemiz (plantero.example)" 165px — 190px (içerik 166px) ikincisini tam gösterir, yalnızca
         // nadir aşırı uzun HAMMADDE adını (siparişlerde 30 satırın 1'i, tekliflerde hiç yok) keser.
         // 1152px kapsayıcıda bu 20px'lik artış yukarıdaki `partnerName` notunda açıklanan 235px'e
         // düşürülerek dengelendi (siparişlerde) — teklifler tablosunda zaten bolca boşluk vardı, dengeye

@@ -15,8 +15,8 @@ type Scenario = 'base' | 'optimistic' | 'pessimistic';
  * Düzenlenebilir para hücresi — odak dışında salt-okunur kardeşiyle (`Cell`) AYNI biçimde
  * (`formatMoney`, ayraçlı + ₺ simgeli) gösterilir; yalnızca odaklanınca ham/ayraçsız düzenleme
  * değerine geçer (format-on-blur). Kriter 6 kök neden düzeltmesi — Tur 2: önceden odak dışında bile
- * ham `String(Math.round(...))` basılıyordu (ör. '775000'), aynı sütundaki salt-okunur hücre
- * '₺775.000' basıyordu.
+ * ham `String(Math.round(...))` basılıyordu (ör. '84000'), aynı sütundaki salt-okunur hücre
+ * '₺örnek değer' basıyordu.
  *
  * Renk: primary/yeşil KALDIRILDI (kriter 4 — ekranda yeşil tek anlama iniyor: grafikteki net nakit
  * çubukları). Düzenlenebilirlik artık yalnızca kesikli alt çizgi + odakta halka ile anlatılıyor.

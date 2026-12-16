@@ -1,5 +1,5 @@
 -- I30 — Banka hesabı / hareket / ödeme para birimi tutarlılığı
--- Bir banka hesabı tek bir para biriminde tutulur (ör. VKF-TIRE-EUR yalnızca EUR, VKF-TIRE-TL yalnızca TRY) —
+-- Bir banka hesabı tek bir para biriminde tutulur (ör. DEMO-A-EUR yalnızca EUR, DEMO-A-TRY yalnızca TRY) —
 -- gerçek bankacılıkta bir TL hesabına EUR yatırılamaz/EUR hesaptan TL çekilemez. Ancak:
 --   `packages/core/src/finance/payments.ts::recordPayment` `bankAccountId` seçildiğinde `input.currency` ile
 --   o hesabın `bankAccounts.currency`'sini HİÇBİR ŞEKİLDE karşılaştırmıyor (yalnızca `accountCode`'u okuyor) —

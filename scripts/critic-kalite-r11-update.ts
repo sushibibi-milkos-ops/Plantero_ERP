@@ -59,7 +59,7 @@ const notes: Record<string, string[]> = {
     'kriter 8: 5 (değişmedi) — birincil eylem ("Geri Çağırmayı Başlat") görünür, focus-visible ring 3px, hover (hover:hover) altında.',
   ],
   '/kalite/izlenebilirlik?lot=<lot no|uuid>': [
-    'kriter 5: 4 (değişmedi) — probe-kalite-r11/lot-m: div.overflow-x-clip scrollWidth 393 / clientWidth 390; "Proteinsan Gıda Hammaddeleri Ltd. Şti." right=393 > vw=390, clippedTexts 0 (ellipsis yok). kalite-trace-lot-09 AÇIK (P2).',
+    'kriter 5: 4 (değişmedi) — probe-kalite-r11/lot-m: div.overflow-x-clip scrollWidth 393 / clientWidth 390; "Demo Tedarikçi 01" right=393 > vw=390, clippedTexts 0 (ellipsis yok). kalite-trace-lot-09 AÇIK (P2).',
     'kriter 9: 4 (değişmedi) — "Miktar dengesi" şeridi 792/358 = 434px kayıyor; 5 metrikten 3\'ü (Sevkiyat, Fire, Eldeki) ilk boyada viewport dışında.',
     'kriter 7: 5 (değişmedi) — derin bağlantı çözülürken iskelet basılıyor, boş durum atlanıyor.',
     'kriter 3: 5 (değişmedi) — 9 düğüm, gövde 13px, mobilde alt gezinme çubuğu metin örtmüyor (bottomNav.overlappedText null).',
@@ -88,7 +88,7 @@ for (const o of lot.open) {
     o.remeasuredRound = 11;
     o.measure =
       'Tur 11 (probe-kalite-r11/lot-m.json, 390x844, lot PL-260903-H1-01): div.overflow-x-clip scrollWidth 393 / clientWidth 390 (3px); ' +
-      'outsideViewport: "Proteinsan Gıda Hammaddeleri Ltd. Şti." left=153 right=393 vw=390; clippedTexts 0 → ellipsis yok. Tur 10 ile aynı.';
+      'outsideViewport: "Demo Tedarikçi 01" left=153 right=393 vw=390; clippedTexts 0 → ellipsis yok. Tur 10 ile aynı.';
     o.severity = 'P2';
   }
 }

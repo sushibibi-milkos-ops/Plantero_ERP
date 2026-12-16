@@ -44,7 +44,7 @@ async function main() {
       const cs = getComputedStyle(el); const b = el.getBoundingClientRect();
       return { text: (el.textContent||'').replace(/\s+/g,' ').trim().slice(0,40), matchesFV: el.matches(':focus-visible'), outline: `${cs.outlineStyle} ${cs.outlineWidth}`, boxShadow: cs.boxShadow.slice(0,80), rect:{x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)} };
     });
-    if (rowInfo && /QNB/.test(rowInfo.text)) break;
+    if (rowInfo && /Demo Banka B/.test(rowInfo.text)) break;
   }
   console.log(JSON.stringify(rowInfo, null, 2));
   if (rowInfo?.rect) await page.screenshot({ path: resolve(OUT, 'kokpit-r13-focus-row.png'), clip: { x: Math.max(0, rowInfo.rect.x-12), y: Math.max(0, rowInfo.rect.y-12), width: rowInfo.rect.w+24, height: rowInfo.rect.h+24 } });

@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
 import type { DbOrTx } from '../client.js';
 import { roles, permissions, rolePermissions, users, userRoles, sequences, settings } from '../schema/index.js';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 /**
  * İzin kodları — packages/core/src/auth/rbac.ts `PERMISSIONS` ile BİREBİR AYNI KODLAR.
@@ -118,20 +118,7 @@ const ROLE_PRESETS: Record<string, string[]> = {
 for (const r of Object.keys(ROLE_PRESETS)) ROLE_PRESETS[r] = Array.from(new Set(ROLE_PRESETS[r]));
 
 /** docs/TEST-ACCOUNTS.md ile birebir aynı */
-const TEST_USERS: Array<{ email: string; fullName: string; password: string; roles: string[]; pin?: string }> = [
-  { email: 'admin@plantero.local', fullName: 'Sistem Yöneticisi', password: 'Plantero!2026', roles: ['admin'] },
-  { email: 'gm@plantero.local', fullName: 'Genel Müdür', password: 'Plantero!2026', roles: ['genel_mudur'] },
-  { email: 'muhasebe@plantero.local', fullName: 'Muhasebe Sorumlusu', password: 'Plantero!2026', roles: ['muhasebe', 'finans'] },
-  { email: 'depo@plantero.local', fullName: 'Depo Sorumlusu', password: 'Plantero!2026', roles: ['depo'] },
-  { email: 'operator@plantero.local', fullName: 'Üretim Operatörü', password: 'Plantero!2026', roles: ['uretim_operatoru'], pin: '1234' },
-  { email: 'uretim@plantero.local', fullName: 'Üretim Şefi', password: 'Plantero!2026', roles: ['uretim_sefi'] },
-  { email: 'satis@plantero.local', fullName: 'Satış Sorumlusu', password: 'Plantero!2026', roles: ['satis'] },
-  { email: 'satinalma@plantero.local', fullName: 'Satın Alma Sorumlusu', password: 'Plantero!2026', roles: ['satin_alma'] },
-  { email: 'kalite@plantero.local', fullName: 'Kalite Sorumlusu', password: 'Plantero!2026', roles: ['kalite'] },
-  { email: 'bakim@plantero.local', fullName: 'Bakım Sorumlusu', password: 'Plantero!2026', roles: ['bakim'] },
-  { email: 'arge@plantero.local', fullName: 'Ar-Ge Sorumlusu', password: 'Plantero!2026', roles: ['arge'] },
-  { email: 'ihracat@plantero.local', fullName: 'İhracat Sorumlusu', password: 'Plantero!2026', roles: ['ihracat'] },
-];
+const TEST_USERS = (await readDebugFixture<{ testUsers: Array<{ email: string; fullName: string; password: string; roles: string[]; pin?: string }> }>('company')).testUsers;
 
 /** packages/core/src/sequences.ts `DOC_PREFIXES` ile aynı kod listesi */
 const SEQUENCE_CODES = ['QT', 'SO', 'DN', 'INV', 'PINV', 'PAY', 'GR', 'PO', 'WO', 'TR', 'CNT', 'SCR', 'SM', 'JE', 'QC', 'RC', 'OPP', 'EXP', 'MO', 'RD'];
@@ -208,22 +195,8 @@ export async function seedCore(db: DbOrTx, summary: SeedSummary): Promise<void> 
   const settingsRows: Array<{ key: string; value: unknown; description: string }> = [
     {
       key: 'company',
-      description: 'Şirket kimliği (kapasite raporu + denetim raporu)',
-      value: {
-        legalName: 'Bigetaş Biyoteknoloji Anonim Şirketi (Tire Şubesi)',
-        brand: 'Plantero',
-        taxNumber: '1700727314',
-        taxOffice: 'Tire Vergi Dairesi',
-        mersis: '0170072731400002',
-        tradeRegistryNo: '4201',
-        chamberRegistryNo: '7581',
-        productionAddress: 'Duatepe Mah. Küçük Sanayi Sitesi Sk. G-B Blok No: 14/19 Tire / İzmir',
-        headOfficeAddress: 'Adalet Mh. Manas Blv. No:39/2511 Bayraklı / İzmir',
-        website: 'https://plantero.co',
-        currency: 'TRY',
-        nace: ['10.39.02', '20.59.06', '20.59.14'],
-        productionStartDate: '2026-07-20',
-      },
+      description: 'Sentetik şirket profili',
+      value: (await readDebugFixture<{ company: Record<string, unknown> }>('company')).company,
     },
     {
       key: 'vat_rates',

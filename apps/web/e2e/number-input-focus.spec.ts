@@ -30,8 +30,8 @@ test('/depo/mal-kabul/yeni — Birim maliyet: odak + "1.020,00" yazma → 1.020,
   await loginAs(page, 'admin');
   await page.goto('/depo/mal-kabul/yeni');
   await expect(page.getByRole('heading', { name: 'Yeni Mal Kabul' })).toBeVisible();
-  await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
-  await comboboxSelect(page, 'Ürün ara ve ekle…', '301060000', /Yulaf/);
+  await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
+  await comboboxSelect(page, 'Ürün ara ve ekle…', '301700057', '301700057');
 
   const cost = page.getByLabel('Birim maliyet').first();
   const qty = page.getByLabel(/^Miktar/).first();

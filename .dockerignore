@@ -11,3 +11,6 @@ playwright-report
 .env.*
 !.env.example
 *.log
+
+.private-copy
+data/import

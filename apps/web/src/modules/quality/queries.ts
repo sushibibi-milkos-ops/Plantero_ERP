@@ -108,7 +108,7 @@ export async function getCheckDetail(id: string): Promise<QcCheckDetail | null> 
   return { check: row, product, lot, supplier, receipt, template, results, inspector, chain };
 }
 
-/** Karar formunda hedef lokasyon seçenekleri: lotun deposu (yoksa TIRE) içindeki fiziksel yerleşimler + RED. */
+/** Karar formunda hedef lokasyon seçenekleri: lotun deposu (yoksa DEMO-FAB) içindeki fiziksel yerleşimler + RED. */
 export async function listDecisionLocations(warehouseId: string | null) {
   const whCond = warehouseId ? eq(locations.warehouseId, warehouseId) : undefined;
   const rows = await db

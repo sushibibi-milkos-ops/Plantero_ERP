@@ -36,8 +36,8 @@ export function TransferForm({ warehouses, locations }: { warehouses: Array<{ id
   const router = useRouter();
   const [stockAtSource, setStockAtSource] = useState<LocationStockRow[]>([]);
 
-  // Varsayılan kaynak/hedef depo: üretim tesisi (TIRE) — transferlerin büyük çoğunluğu orada başlar.
-  const defaultWarehouseId = warehouses.find((w) => w.code === 'TIRE')?.id ?? warehouses[0]?.id ?? '';
+  // Varsayılan kaynak/hedef depo: üretim tesisi (DEMO-FAB) — transferlerin büyük çoğunluğu orada başlar.
+  const defaultWarehouseId = warehouses.find((w) => w.code === 'DEMO-FAB')?.id ?? warehouses[0]?.id ?? '';
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { fromWarehouseId: defaultWarehouseId, toWarehouseId: defaultWarehouseId, fromLocationId: '', toLocationId: '', scheduledDate: '', reason: '', note: '', lines: [] },

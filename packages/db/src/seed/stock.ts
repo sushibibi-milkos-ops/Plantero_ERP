@@ -13,7 +13,7 @@ import {
   getSuppliersLocation, getQuarantineLocation, getRejectedLocation,
   nextDocNo, nextLotNo,
 } from '@plantero/core';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 /**
  * `postStockMove`/`postJournalEntry` kendi audit satırlarını (`stock_moves`/`journal_entries`) zaten
@@ -115,52 +115,14 @@ async function findOpenPoLine(tx: DbOrTx, supplierId: string, productId: string)
 /* ==================================================================== */
 
 /** Excel'den gelen 29 hammadde SKU'su — makul birim maliyet (TL/kg), doc §19 çıpa fiyatlarına göre. */
-const RAW_MATERIALS: Array<{ sku: string; cost: number; qty: number }> = [
-  { sku: '304030000', cost: 180, qty: 80 }, // Alkalize Kakao
-  { sku: '301030000', cost: 320, qty: 60 }, // Badem
-  { sku: '306030000', cost: 150, qty: 100 }, // Brokoli + Ispanak
-  { sku: '306050000', cost: 600, qty: 50 }, // Bromelain
-  { sku: '307010000', cost: 260, qty: 60 }, // Cream
-  { sku: '307020000', cost: 15, qty: 700 }, // Deniz Tuzu
-  { sku: '301040000', cost: 280, qty: 65 }, // Fındık
-  { sku: '303010000', cost: 450, qty: 55 }, // Guar Gum
-  { sku: '306020000', cost: 200, qty: 75 }, // Hibiskus
-  { sku: '308040000', cost: 90, qty: 160 }, // Hurma (Kuru, Çekirdeksiz)
-  { sku: '302030000', cost: 120, qty: 125 }, // Hurma Şurubu
-  { sku: '306010000', cost: 150, qty: 100 }, // Inulin
-  { sku: '301010000', cost: 210, qty: 90 }, // Isolated Pea Protein
-  { sku: '308010000', cost: 250, qty: 70 }, // Kahve Çekirdeği (Yeşil)
-  { sku: '301050000', cost: 380, qty: 55 }, // Kaju
-  { sku: '308020000', cost: 800, qty: 50 }, // Matcha Tozu (Toptan)
-  { sku: '301020000', cost: 45, qty: 330 }, // Nohut Tozu
-  { sku: '306040000', cost: 900, qty: 50 }, // Spriluna
-  { sku: '306060000', cost: 500, qty: 50 }, // Strawberry
-  { sku: '302010000', cost: 700, qty: 50 }, // Suklaroz
-  { sku: '304010000', cost: 900, qty: 50 }, // Vanilya Aroması
-  { sku: '308030000', cost: 600, qty: 50 }, // Vanilya Tozu (Toptan)
-  { sku: '303020000', cost: 450, qty: 55 }, // Xhantam Gum
-  { sku: '301060000', cost: 40, qty: 375 }, // Yulaf
-  { sku: '305010000', cost: 1200, qty: 50 }, // b2+b12+e
-  { sku: '304020000', cost: 900, qty: 50 }, // masker
-  { sku: '302020000', cost: 650, qty: 50 }, // stevya
-  { sku: '304050000', cost: 900, qty: 50 }, // Çilek Aroma Verici
-  { sku: '304040000', cost: 900, qty: 50 }, // çikolata aroması
-];
+const RAW_MATERIALS = (await readDebugFixture<{ rawMaterials: Array<{ sku: string; cost: number; qty: number }> }>('stock')).rawMaterials;
 
 /** 7 ambalaj SKU'su — doc §19 "ambalaj 8-25 TL" aralığında. */
-const PACKAGING: Array<{ sku: string; cost: number; qty: number }> = [
-  { sku: '402010000', cost: 18, qty: 1500 }, // Doypack 1kg
-  { sku: '401030000', cost: 8, qty: 5000 }, // Etiket
-  { sku: '401020000', cost: 10, qty: 3000 }, // Kapak
-  { sku: '401010000', cost: 22, qty: 2000 }, // Kavanoz 500ml
-  { sku: '401040000', cost: 25, qty: 800 }, // Koli 6'lı
-  { sku: '402030000', cost: 15, qty: 2500 }, // Kraft Kahve Torbası 250g
-  { sku: '402020000', cost: 9, qty: 8000 }, // Saşe 10g
-];
+const PACKAGING = (await readDebugFixture<{ packaging: Array<{ sku: string; cost: number; qty: number }> }>('stock')).packaging;
 
 /** Ürün tipine göre dolaşımlı rafa koyma lokasyonları — açılış stoklarına lot/lokasyon çeşitliliği katar. */
-const RAW_SHELVES = ['TIRE/HAM/R01/A', 'TIRE/HAM/R01/B', 'TIRE/HAM/R01/C', 'TIRE/HAM/R02/A', 'TIRE/HAM/R02/B', 'TIRE/HAM/R02/C', 'TIRE/HAM/R03/A', 'TIRE/HAM/R03/B', 'TIRE/HAM/R03/C'];
-const MAMUL_SHELVES = ['TIRE/MAMUL/R01', 'TIRE/MAMUL/R02', 'TIRE/MAMUL/R03', 'TIRE/MAMUL/R04'];
+const RAW_SHELVES = ['DEMO-FAB/HAM/R01/A', 'DEMO-FAB/HAM/R01/B', 'DEMO-FAB/HAM/R01/C', 'DEMO-FAB/HAM/R02/A', 'DEMO-FAB/HAM/R02/B', 'DEMO-FAB/HAM/R02/C', 'DEMO-FAB/HAM/R03/A', 'DEMO-FAB/HAM/R03/B', 'DEMO-FAB/HAM/R03/C'];
+const MAMUL_SHELVES = ['DEMO-FAB/MAMUL/R01', 'DEMO-FAB/MAMUL/R02', 'DEMO-FAB/MAMUL/R03', 'DEMO-FAB/MAMUL/R04'];
 
 type Placement = { sku: string; productId: string; lotId: string; lotNo: string; locationId: string; locationCode: string; qty: string; uomId: string; unitCost: string };
 
@@ -168,19 +130,19 @@ async function seedRawAndPackagingOpening(tx: DbOrTx, summary: SeedSummary): Pro
   const kg = await uom(tx, 'KG');
   const adet = await uom(tx, 'ADET');
   const suppliersLoc = await getSuppliersLocation(tx);
-  const quarantineLoc = await getQuarantineLocation(tx, (await wh(tx, 'TIRE')).id);
-  const rejectedLoc = await getRejectedLocation(tx, (await wh(tx, 'TIRE')).id);
+  const quarantineLoc = await getQuarantineLocation(tx, (await wh(tx, 'DEMO-FAB')).id);
+  const rejectedLoc = await getRejectedLocation(tx, (await wh(tx, 'DEMO-FAB')).id);
   const rawShelves = await Promise.all(RAW_SHELVES.map((c) => loc(tx, c)));
-  const ambLoc = await loc(tx, 'TIRE/AMB');
+  const ambLoc = await loc(tx, 'DEMO-FAB/AMB');
 
   const placements: Placement[] = [];
   let shelfIdx = 0;
   let lotCount = 0;
 
   // Karantina/red özel durumları — doc §19: "Karantinada 2 lot, 1 red lot"
-  const QUARANTINE_SKUS = new Set(['301030000', '301040000']); // Badem, Fındık — en uzun vadeli lotları karantinada bekliyor
-  const REJECT_SKU = '301050000'; // Kaju — karantinaya alınıp reddedilmiş 1 lot
-  const EXPIRED_SKU = '307020000'; // Deniz Tuzu — SKT'si geçmiş 1 lot (skt panosu demo)
+  const QUARANTINE_SKUS = new Set(['301700054', '301700055']); // Badem, Fındık — en uzun vadeli lotları karantinada bekliyor
+  const REJECT_SKU = '301700056'; // Kaju — karantinaya alınıp reddedilmiş 1 lot
+  const EXPIRED_SKU = '307700076'; // Deniz Tuzu — SKT'si geçmiş 1 lot (skt panosu demo)
 
   let rawIdx = 0;
   for (const def of RAW_MATERIALS) {
@@ -281,58 +243,7 @@ async function seedRawAndPackagingOpening(tx: DbOrTx, summary: SeedSummary): Pro
 type FinishedDef = { sku: string; cost: number; qty: number; line: 'HAT1' | 'HAT2' | 'HAT3'; lots: 1 | 2; shelfLife: number | null };
 
 /** 50 mamul SKU'su — kalem başına makul birim maliyet (₺/adet), pack_qty'ye göre ölçeklendirilmiş; hat ataması docs/PRODUCTION-LINES.md aile eşlemesine göre. */
-const FINISHED: FinishedDef[] = [
-  { sku: '140040101', cost: 105, qty: 60, line: 'HAT1', lots: 1, shelfLife: 365 }, // %100 Oat Chocolate Spredable
-  { sku: '140040001', cost: 95, qty: 70, line: 'HAT1', lots: 1, shelfLife: 365 }, // %100 Oat Spredable
-  { sku: '110010002', cost: 280, qty: 40, line: 'HAT1', lots: 1, shelfLife: 365 }, // 2x Badem Sütü Konsantresi
-  { sku: '110020002', cost: 250, qty: 40, line: 'HAT1', lots: 1, shelfLife: 365 }, // 2x Fındık Sütü Konsantresi
-  { sku: '110030002', cost: 320, qty: 35, line: 'HAT1', lots: 1, shelfLife: 365 }, // 2x Kaju Sütü Konsantresi
-  { sku: '110010003', cost: 420, qty: 30, line: 'HAT1', lots: 1, shelfLife: 365 }, // 3x Badem Sütü Konsantresi
-  { sku: '110020003', cost: 375, qty: 30, line: 'HAT1', lots: 1, shelfLife: 365 }, // 3x Fındık Sütü Konsantresi
-  { sku: '110030003', cost: 480, qty: 25, line: 'HAT1', lots: 1, shelfLife: 365 }, // 3x Kaju Sütü Konsantresi
-  { sku: '110010006', cost: 840, qty: 15, line: 'HAT1', lots: 1, shelfLife: 365 }, // 6x Badem Sütü Konsantresi
-  { sku: '110020006', cost: 750, qty: 15, line: 'HAT1', lots: 1, shelfLife: 365 }, // 6x Fındık Sütü Konsantresi
-  { sku: '110030006', cost: 960, qty: 12, line: 'HAT1', lots: 1, shelfLife: 365 }, // 6x Kaju Sütü Konsantresi
-  { sku: '110010001', cost: 140, qty: 120, line: 'HAT1', lots: 2, shelfLife: 365 }, // Badem Sütü Konsantresi
-  { sku: '180010101', cost: 425, qty: 25, line: 'HAT1', lots: 1, shelfLife: 365 }, // BADEM FINDIK KAJU PAKET
-  { sku: '180020201', cost: 460, qty: 20, line: 'HAT1', lots: 1, shelfLife: 365 }, // BADEM FINDIK KAJU_ PLAIN STRAWBERRY CHOCOLATE
-  { sku: '180010301', cost: 480, qty: 20, line: 'HAT1', lots: 1, shelfLife: 365 }, // BADEM FINDIK YULAF KAJU PAKET
-  { sku: '180010201', cost: 320, qty: 25, line: 'HAT1', lots: 1, shelfLife: 365 }, // BADEM FINDIK YULAF PAKET
-  { sku: '120010001', cost: 155, qty: 90, line: 'HAT1', lots: 2, shelfLife: 365 }, // BARISTA BASE - BADEM BAZI
-  { sku: '120020001', cost: 140, qty: 85, line: 'HAT1', lots: 1, shelfLife: 365 }, // BARISTA BASE - FINDIK BAZI
-  { sku: '120030001', cost: 175, qty: 70, line: 'HAT1', lots: 1, shelfLife: 365 }, // BARISTA BASE - KAJU BAZI
-  { sku: '120040001', cost: 65, qty: 100, line: 'HAT1', lots: 1, shelfLife: 365 }, // BARISTA BASE - YULAF BAZI
-  { sku: '190010003', cost: 90, qty: 60, line: 'HAT1', lots: 1, shelfLife: 300 }, // Badem İçeceği 1L UHT (3'lü)
-  { sku: '190010001', cost: 30, qty: 180, line: 'HAT1', lots: 2, shelfLife: 300 }, // Badem İçeceği 1L UHT (tekli)
-  { sku: '190010012', cost: 360, qty: 20, line: 'HAT1', lots: 1, shelfLife: 300 }, // Badem İçeceği 1L UHT (12'li)
-  { sku: '190010099', cost: 30, qty: 480, line: 'HAT1', lots: 1, shelfLife: 300 }, // Badem İçeceği 1L UHT (palet)
-  { sku: '170003001', cost: 320, qty: 15, line: 'HAT2', lots: 1, shelfLife: null }, // Blender Mikser
-  { sku: '130010101', cost: 195, qty: 70, line: 'HAT2', lots: 1, shelfLife: 365 }, // Double Chocolate Protein Mixi
-  { sku: '110020001', cost: 125, qty: 140, line: 'HAT1', lots: 2, shelfLife: 365 }, // Fındık Sütü Konsantresi
-  { sku: '160080001', cost: 95, qty: 90, line: 'HAT1', lots: 1, shelfLife: 365 }, // Hurma Ezmesi
-  { sku: '110030001', cost: 160, qty: 110, line: 'HAT1', lots: 2, shelfLife: 365 }, // Kaju Sütü Konsantresi
-  { sku: '110030101', cost: 165, qty: 45, line: 'HAT1', lots: 1, shelfLife: 365 }, // Kaju Sütü Konsantresi (ABD alternatif)
-  { sku: '140030101', cost: 175, qty: 55, line: 'HAT1', lots: 1, shelfLife: 365 }, // Kakaolu Kaju Ezmesi
-  { sku: '160060001', cost: 340, qty: 40, line: 'HAT2', lots: 1, shelfLife: 365 }, // Matcha
-  { sku: '150040001', cost: 60, qty: 150, line: 'HAT3', lots: 2, shelfLife: 365 }, // Oat Coffee Creamer (10 saşe)
-  { sku: '180020101', cost: 410, qty: 20, line: 'HAT1', lots: 1, shelfLife: 365 }, // PLAIN STRAWBERRRY CHOCOLATE
-  { sku: '130010001', cost: 185, qty: 75, line: 'HAT2', lots: 1, shelfLife: 365 }, // Plain Protein Mixi
-  { sku: '160020001', cost: 240, qty: 55, line: 'HAT2', lots: 1, shelfLife: 365 }, // Plantero COSTA RICA KAHVE
-  { sku: '160030001', cost: 260, qty: 45, line: 'HAT2', lots: 1, shelfLife: 365 }, // Plantero Etihopia Guji Hambela Bontiana kahve
-  { sku: '160010001', cost: 230, qty: 55, line: 'HAT2', lots: 1, shelfLife: 365 }, // Plantero Guatemala Huehuetenango Kahve
-  { sku: '160040001', cost: 220, qty: 50, line: 'HAT2', lots: 1, shelfLife: 365 }, // Plantero Nikaragua Kahve
-  { sku: '170020001', cost: 85, qty: 25, line: 'HAT2', lots: 1, shelfLife: null }, // Shaker
-  { sku: '130010201', cost: 195, qty: 65, line: 'HAT2', lots: 1, shelfLife: 365 }, // Strawberry Protein Mixi
-  { sku: '170004001', cost: 165, qty: 20, line: 'HAT2', lots: 1, shelfLife: null }, // Termos
-  { sku: '160050001', cost: 140, qty: 80, line: 'HAT2', lots: 1, shelfLife: 365 }, // Türk Kahvesi
-  { sku: '160070001', cost: 180, qty: 45, line: 'HAT2', lots: 1, shelfLife: 365 }, // Vanilya Tozu
-  { sku: '110040001', cost: 55, qty: 200, line: 'HAT1', lots: 2, shelfLife: 365 }, // Yulaf Sütü Konsantresi (reçetesi yok: görünür Excel sayfasında yok)
-  { sku: '170010001', cost: 240, qty: 18, line: 'HAT2', lots: 1, shelfLife: null }, // Yoga Matı
-  { sku: '190040003', cost: 66, qty: 60, line: 'HAT1', lots: 1, shelfLife: 300 }, // Yulaf İçeceği 1L UHT (3'lü)
-  { sku: '190040001', cost: 22, qty: 190, line: 'HAT1', lots: 2, shelfLife: 300 }, // Yulaf İçeceği 1L UHT (tekli)
-  { sku: '190040012', cost: 264, qty: 20, line: 'HAT1', lots: 1, shelfLife: 300 }, // Yulaf İçeceği 1L UHT (12'li)
-  { sku: '190040099', cost: 22, qty: 480, line: 'HAT1', lots: 1, shelfLife: 300 }, // Yulaf İçeceği 1L UHT (palet)
-];
+const FINISHED = (await readDebugFixture<{ finished: FinishedDef[] }>('stock')).finished;
 
 const PROD_DAYS = ['2026-08-01', '2026-08-08', '2026-08-15', '2026-08-22', '2026-08-27'];
 
@@ -381,7 +292,7 @@ async function seedFinishedOpening(tx: DbOrTx, summary: SeedSummary): Promise<Pl
 async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   const kg = await uom(tx, 'KG');
   const adet = await uom(tx, 'ADET');
-  const tire = await wh(tx, 'TIRE');
+  const tire = await wh(tx, 'DEMO-FAB');
 
   const line = async (sku: string, uomId: string, qty: number, unitCost: number, extra: Partial<ReceiptLineInput> = {}, supplierId?: string): Promise<ReceiptLineInput> => {
     const p = await productBySku(tx, sku);
@@ -393,18 +304,18 @@ async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 
   // R1 — Proteinsan: Isolated Pea Protein
   const supProteinsan = await partnerByCode(tx, 'S-000001');
-  const protein = await productBySku(tx, '301010000');
-  const r1lines = [await line('301010000', kg.id, 120, 210, { supplierLotNo: 'PSN-2609-01', expiryDate: addDaysStr(OPEN_FROM, 480) }, supProteinsan.id)];
+  const protein = await productBySku(tx, '301700052');
+  const r1lines = [await line('301700052', kg.id, 120, 210, { supplierLotNo: 'PSN-2609-01', expiryDate: addDaysStr(OPEN_FROM, 480) }, supProteinsan.id)];
   const r1 = await createAndReceive(tx, { warehouseId: tire.id, partnerId: supProteinsan.id, purchaseOrderId: await poIdFor(supProteinsan.id, protein.id), supplierDeliveryNo: 'İRS-8842', supplierDeliveryDate: addDaysStr(OPEN_FROM, 24), lines: r1lines }, SYSTEM_ACTOR);
   await auditCreate(tx, 'receipts', r1.receipt.id, `Mal kabul ${r1.receipt.docNo} kaydedildi (1 satır)`);
   await auditReceiptLots(tx, r1.receipt.docNo, r1.createdLotIds);
 
   // R2 — Anadolu Kuruyemiş: Badem + Fındık
   const supAnadolu = await partnerByCode(tx, 'S-000005');
-  const badem = await productBySku(tx, '301030000');
+  const badem = await productBySku(tx, '301700054');
   const r2lines = [
-    await line('301030000', kg.id, 200, 315, { supplierLotNo: 'AKY-0826-B', expiryDate: addDaysStr(OPEN_FROM, 300) }, supAnadolu.id),
-    await line('301040000', kg.id, 150, 275, { supplierLotNo: 'AKY-0826-F', expiryDate: addDaysStr(OPEN_FROM, 300) }, supAnadolu.id),
+    await line('301700054', kg.id, 200, 315, { supplierLotNo: 'AKY-0826-B', expiryDate: addDaysStr(OPEN_FROM, 300) }, supAnadolu.id),
+    await line('301700055', kg.id, 150, 275, { supplierLotNo: 'AKY-0826-F', expiryDate: addDaysStr(OPEN_FROM, 300) }, supAnadolu.id),
   ];
   const r2 = await createAndReceive(tx, { warehouseId: tire.id, partnerId: supAnadolu.id, purchaseOrderId: await poIdFor(supAnadolu.id, badem.id), supplierDeliveryNo: 'İRS-3301', supplierDeliveryDate: addDaysStr(OPEN_FROM, 26), lines: r2lines }, SYSTEM_ACTOR);
   await auditCreate(tx, 'receipts', r2.receipt.id, `Mal kabul ${r2.receipt.docNo} kaydedildi (2 satır)`);
@@ -412,10 +323,10 @@ async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 
   // R3 — Tatlısu: Suklaroz (tam kabul) + stevya (kısmi red)
   const supTatlisu = await partnerByCode(tx, 'S-000002');
-  const suklaroz = await productBySku(tx, '302010000');
+  const suklaroz = await productBySku(tx, '302700058');
   const r3lines = [
-    await line('302010000', kg.id, 80, 690, { supplierLotNo: 'TTM-1140' }, supTatlisu.id),
-    await line('302020000', kg.id, 60, 650, { supplierLotNo: 'TTM-1141', rejectedQty: D(8), rejectReason: 'Nem oranı spesifikasyon sınırında — kısmi red' }, supTatlisu.id),
+    await line('302700058', kg.id, 80, 690, { supplierLotNo: 'TTM-1140' }, supTatlisu.id),
+    await line('302700059', kg.id, 60, 650, { supplierLotNo: 'TTM-1141', rejectedQty: D(8), rejectReason: 'Nem oranı spesifikasyon sınırında — kısmi red' }, supTatlisu.id),
   ];
   const r3 = await createAndReceive(tx, { warehouseId: tire.id, partnerId: supTatlisu.id, purchaseOrderId: await poIdFor(supTatlisu.id, suklaroz.id), supplierDeliveryNo: 'İRS-5567', supplierDeliveryDate: addDaysStr(OPEN_FROM, 27), lines: r3lines }, SYSTEM_ACTOR);
   await auditCreate(tx, 'receipts', r3.receipt.id, `Mal kabul ${r3.receipt.docNo} kaydedildi (kısmi red içerir)`);
@@ -423,8 +334,8 @@ async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 
   // R4 — Aromatik Kimya: Vanilya Aroması, karantinada QC bekliyor
   const supAromatik = await partnerByCode(tx, 'S-000003');
-  const vanilya = await productBySku(tx, '304010000');
-  const r4lines = [await line('304010000', kg.id, 40, 910, { supplierLotNo: 'ARK-2290', disposition: 'quarantine', expiryDate: addDaysStr(OPEN_FROM, 700) }, supAromatik.id)];
+  const vanilya = await productBySku(tx, '304700063');
+  const r4lines = [await line('304700063', kg.id, 40, 910, { supplierLotNo: 'ARK-2290', disposition: 'quarantine', expiryDate: addDaysStr(OPEN_FROM, 700) }, supAromatik.id)];
   const r4 = await createAndReceive(tx, { warehouseId: tire.id, partnerId: supAromatik.id, purchaseOrderId: await poIdFor(supAromatik.id, vanilya.id), supplierDeliveryNo: 'İRS-9012', supplierDeliveryDate: addDaysStr(OPEN_FROM, 29), lines: r4lines }, SYSTEM_ACTOR);
   await auditCreate(tx, 'receipts', r4.receipt.id, `Mal kabul ${r4.receipt.docNo} kaydedildi (karantina)`);
   await auditReceiptLots(tx, r4.receipt.docNo, r4.createdLotIds);
@@ -443,12 +354,12 @@ async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 
   // R5 — Ege Ambalaj: kavanoz/kapak/etiket/koli
   const supEge = await partnerByCode(tx, 'S-000004');
-  const kavanoz = await productBySku(tx, '401010000');
+  const kavanoz = await productBySku(tx, '401700081');
   const r5lines = [
-    await line('401010000', adet.id, 1000, 22, { supplierLotNo: 'EGA-4471' }, supEge.id),
-    await line('401020000', adet.id, 1000, 10, { supplierLotNo: 'EGA-4472' }, supEge.id),
-    await line('401030000', adet.id, 2000, 8, { supplierLotNo: 'EGA-4473' }, supEge.id),
-    await line('401040000', adet.id, 300, 25, { supplierLotNo: 'EGA-4474' }, supEge.id),
+    await line('401700081', adet.id, 1000, 22, { supplierLotNo: 'EGA-4471' }, supEge.id),
+    await line('401700082', adet.id, 1000, 10, { supplierLotNo: 'EGA-4472' }, supEge.id),
+    await line('401700083', adet.id, 2000, 8, { supplierLotNo: 'EGA-4473' }, supEge.id),
+    await line('401700084', adet.id, 300, 25, { supplierLotNo: 'EGA-4474' }, supEge.id),
   ];
   const r5 = await createAndReceive(tx, { warehouseId: tire.id, partnerId: supEge.id, purchaseOrderId: await poIdFor(supEge.id, kavanoz.id), supplierDeliveryNo: 'İRS-1180', supplierDeliveryDate: addDaysStr(OPEN_FROM, 30), lines: r5lines }, SYSTEM_ACTOR);
   await auditCreate(tx, 'receipts', r5.receipt.id, `Mal kabul ${r5.receipt.docNo} kaydedildi (4 satır)`);
@@ -456,10 +367,10 @@ async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 
   // R6 — Kahve Dünyası: yeşil kahve + matcha
   const supKahve = await partnerByCode(tx, 'S-000006');
-  const yesilKahve = await productBySku(tx, '308010000');
+  const yesilKahve = await productBySku(tx, '308700077');
   const r6lines = [
-    await line('308010000', kg.id, 100, 255, { supplierLotNo: 'KDN-7710', expiryDate: addDaysStr(OPEN_FROM, 540) }, supKahve.id),
-    await line('308020000', kg.id, 25, 810, { supplierLotNo: 'KDN-7711', expiryDate: addDaysStr(OPEN_FROM, 540) }, supKahve.id),
+    await line('308700077', kg.id, 100, 255, { supplierLotNo: 'KDN-7710', expiryDate: addDaysStr(OPEN_FROM, 540) }, supKahve.id),
+    await line('308700078', kg.id, 25, 810, { supplierLotNo: 'KDN-7711', expiryDate: addDaysStr(OPEN_FROM, 540) }, supKahve.id),
   ];
   const r6 = await createAndReceive(tx, { warehouseId: tire.id, partnerId: supKahve.id, purchaseOrderId: await poIdFor(supKahve.id, yesilKahve.id), supplierDeliveryNo: 'İRS-6603', supplierDeliveryDate: addDaysStr(OPEN_FROM, 31), lines: r6lines }, SYSTEM_ACTOR);
   await auditCreate(tx, 'receipts', r6.receipt.id, `Mal kabul ${r6.receipt.docNo} kaydedildi (2 satır)`);
@@ -469,16 +380,16 @@ async function seedReceipts(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 }
 
 /* ==================================================================== */
-/* 4) Transferler (3 adet, biri Tire→Buca transit)                      */
+/* 4) Transferler (3 adet, biri Demo Fabrika → Demo Depo transit)                      */
 /* ==================================================================== */
 
 async function seedTransfers(tx: DbOrTx, summary: SeedSummary, rawPlacements: Placement[], finishedPlacements: Placement[]): Promise<void> {
-  const tire = await wh(tx, 'TIRE');
-  const buca = await wh(tx, 'BUCA');
+  const tire = await wh(tx, 'DEMO-FAB');
+  const buca = await wh(tx, 'DEMO-DEP');
   const kg = await uom(tx, 'KG');
 
-  // T1 — aynı depo (TIRE) içi raf transferi: Yulaf'ın B lotu R0x → R0y
-  const yulafB = rawPlacements.find((p) => p.sku === '301060000' && p.lotNo.endsWith('-B'));
+  // T1 — aynı depo (DEMO-FAB) içi raf transferi: Yulaf'ın B lotu R0x → R0y
+  const yulafB = rawPlacements.find((p) => p.sku === '301700057' && p.lotNo.endsWith('-B'));
   if (yulafB) {
     const destShelf = RAW_SHELVES.find((c) => c !== yulafB.locationCode) ?? RAW_SHELVES[0]!;
     const dest = await loc(tx, destShelf);
@@ -492,23 +403,23 @@ async function seedTransfers(tx: DbOrTx, summary: SeedSummary, rawPlacements: Pl
     await auditPost(tx, 'transfers', transfer.id, `Transfer ${transfer.docNo}: tamamlandı (${done1.transfer.status})`);
   }
 
-  // T2 — Tire → Buca (transit'te bırakılır, "Teslim al" henüz yapılmamış)
-  const bademKonsantre = finishedPlacements.find((p) => p.sku === '110010001');
+  // T2 — Demo Fabrika → Demo Depo (transit'te bırakılır, "Teslim al" henüz yapılmamış)
+  const bademKonsantre = finishedPlacements.find((p) => p.sku === '110700001');
   if (bademKonsantre) {
-    const bucaMamulR01 = await loc(tx, 'BUCA/MAMUL/R01');
+    const bucaMamulR01 = await loc(tx, 'DEMO-DEP/MAMUL/R01');
     const adet = await uom(tx, 'ADET');
     const moveQty = Math.min(30, Number(bademKonsantre.qty));
     const { transfer } = await createTransfer(tx, {
-      fromWarehouseId: tire.id, toWarehouseId: buca.id, scheduledDate: addDaysStr(OPEN_FROM, 34), reason: 'Buca depo ilk sevkiyatı',
+      fromWarehouseId: tire.id, toWarehouseId: buca.id, scheduledDate: addDaysStr(OPEN_FROM, 34), reason: 'Demo depo ilk sevkiyatı',
       lines: [{ productId: bademKonsantre.productId, lotId: bademKonsantre.lotId, qty: D(moveQty), uomId: adet.id, fromLocationId: bademKonsantre.locationId, toLocationId: bucaMamulR01.id }],
     }, SYSTEM_ACTOR);
-    await auditCreate(tx, 'transfers', transfer.id, `Transfer ${transfer.docNo} oluşturuldu (Tire → Buca)`);
-    const done2 = await completeTransfer(tx, transfer.id, SYSTEM_ACTOR); // → in_transit (TIRE/SEVK); receiveTransfer bilerek çağrılmıyor
+    await auditCreate(tx, 'transfers', transfer.id, `Transfer ${transfer.docNo} oluşturuldu (Demo Fabrika → Demo Depo)`);
+    const done2 = await completeTransfer(tx, transfer.id, SYSTEM_ACTOR); // → in_transit (DEMO-FAB/SEVK); receiveTransfer bilerek çağrılmıyor
     await auditPost(tx, 'transfers', transfer.id, `Transfer ${transfer.docNo}: yola çıktı (${done2.transfer.status})`);
   }
 
-  // T3 — aynı depo (TIRE) içi transfer: Badem'in A lotu R0x → R0y (tamamlanmış)
-  const bademA = rawPlacements.find((p) => p.sku === '301030000' && p.lotNo.endsWith('-A'));
+  // T3 — aynı depo (DEMO-FAB) içi transfer: Badem'in A lotu R0x → R0y (tamamlanmış)
+  const bademA = rawPlacements.find((p) => p.sku === '301700054' && p.lotNo.endsWith('-A'));
   if (bademA) {
     const destShelf = RAW_SHELVES.find((c) => c !== bademA.locationCode) ?? RAW_SHELVES[1]!;
     const dest = await loc(tx, destShelf);
@@ -530,14 +441,14 @@ async function seedTransfers(tx: DbOrTx, summary: SeedSummary, rawPlacements: Pl
 /* ==================================================================== */
 
 async function seedCount(tx: DbOrTx, summary: SeedSummary): Promise<void> {
-  const tire = await wh(tx, 'TIRE');
-  const scope = await loc(tx, 'TIRE/HAM/R01/A');
+  const tire = await wh(tx, 'DEMO-FAB');
+  const scope = await loc(tx, 'DEMO-FAB/HAM/R01/A');
 
   const count = await createCount(tx, { warehouseId: tire.id, scopeLocationId: scope.id, countDate: addDaysStr(OPEN_FROM, 36), note: 'Aylık kısmi sayım — R01/A rafı' }, SYSTEM_ACTOR);
   await auditCreate(tx, 'stock_counts', count.id, `Sayım ${count.docNo} oluşturuldu`);
   const { lines } = await snapshotCount(tx, count.id, SYSTEM_ACTOR);
   if (!lines.length) {
-    log('stock', 'UYARI: TIRE/HAM/R01/A rafında sayım için satır bulunamadı — sayım atlanıyor');
+    log('stock', 'UYARI: DEMO-FAB/HAM/R01/A rafında sayım için satır bulunamadı — sayım atlanıyor');
     return;
   }
 

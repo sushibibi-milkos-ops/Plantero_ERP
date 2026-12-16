@@ -13,7 +13,7 @@ export default async function StockPage() {
   await requirePermission('stock.view');
   const [rows, kpis] = await Promise.all([listStockRows(), getStockKpis()]);
   const criticalCount = rows.filter((r) => r.isCritical).length;
-  // Depo bilgisi tabloda tek değerse (204/204 kayıt TIRE'de) sütun kaldırılır (bkz. StockTable) —
+  // Depo bilgisi tabloda tek değerse (204/204 kayıt DEMO-FAB'de) sütun kaldırılır (bkz. StockTable) —
   // bilgi kaybolmasın diye başlığa taşınır.
   const distinctWarehouses = Array.from(new Set(rows.map((r) => r.warehouseCode)));
   const warehouseSuffix = distinctWarehouses.length === 1 ? ` · ${distinctWarehouses[0]}` : '';

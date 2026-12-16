@@ -60,10 +60,12 @@ const TODAY = businessDate(new Date());
 const capFuture = (iso: string): string => (iso > TODAY ? addDays(TODAY, -1) : iso);
 
 /** Bir faturayı doğrudan (banka hareketi olmadan — "geçmişte manuel girilmiş") tam ya da kısmi tahsil/öder */
-async function directPay(tx: DbOrTx, docNo: string, opts: { partialAmount?: string; bankAccountId?: string; method?: 'bank_transfer' | 'cash' } = {}) {
+async function directPay(tx: DbOrTx, docNo: string, opts: { partialFraction?: string; bankAccountId?: string; method?: 'bank_transfer' | 'cash' } = {}) {
   const invoice = await invoiceByDocNo(tx, docNo);
   const direction = invoice.kind === 'sales' ? 'inbound' : 'outbound';
-  const amount = opts.partialAmount ? D(opts.partialAmount) : D(invoice.residual);
+  const outstanding = D(invoice.residual);
+  if (outstanding.lte(0)) return null; // a channel settlement may have covered this invoice
+  const amount = opts.partialFraction ? outstanding.mul(opts.partialFraction).toDecimalPlaces(4) : outstanding;
   const { payment } = await recordPayment(tx, {
     direction, method: opts.method ?? 'bank_transfer', partnerId: invoice.partnerId, bankAccountId: opts.bankAccountId ?? null,
     paymentDate: capFuture(addDays(invoice.dueDate, -2)), currency: invoice.currency, amount,
@@ -77,8 +79,8 @@ async function directPay(tx: DbOrTx, docNo: string, opts: { partialAmount?: stri
 export async function seedFinancePayments(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   log('finance-payments', 'geçmişe dönük tahsilat/ödeme + banka mutabakatı dolgusu...');
 
-  const vkfTl = await bankAccountByCode(tx, 'VKF-TIRE-TL');
-  const qnbTl = await bankAccountByCode(tx, 'QNB-ODEMIS-TL');
+  const vkfTl = await bankAccountByCode(tx, 'DEMO-A-TRY');
+  const qnbTl = await bankAccountByCode(tx, 'DEMO-B-TRY');
 
   let paymentCount = 0;
 
@@ -86,12 +88,10 @@ export async function seedFinancePayments(tx: DbOrTx, summary: SeedSummary): Pro
   /* 1) Satış faturaları — doğrudan (banka akışı dışı) tahsilat      */
   /* -------------------------------------------------------------- */
   for (const docNo of ['INV-2026-000001', 'INV-2026-000002', 'INV-2026-000003', 'INV-2026-000004', 'INV-2026-000005', 'INV-2026-000006', 'INV-2026-000008']) {
-    await directPay(tx, docNo, { bankAccountId: vkfTl.id });
-    paymentCount++;
+    if (await directPay(tx, docNo, { bankAccountId: vkfTl.id })) paymentCount++;
   }
   // Kısmi tahsilat (partially_paid dalı — I10 residual/status tutarlılığı gerçek veriyle egzersiz edilir)
-  await directPay(tx, 'INV-2026-000007', { partialAmount: '1000.0000', bankAccountId: vkfTl.id });
-  paymentCount++;
+  if (await directPay(tx, 'INV-2026-000007', { partialFraction: '0.4', bankAccountId: vkfTl.id })) paymentCount++;
 
   // Dövizli fatura: tahsilat KENDİ tarihinde farklı bir TCMB kuruyla yapılır ⇒ gerçek kur farkı fişi
   // doğar (I13 b/c — fx_difference + fx_journal_entry_id, o zamana kadar hiçbir kod yolu bunu üretmiyordu).
@@ -102,7 +102,7 @@ export async function seedFinancePayments(tx: DbOrTx, summary: SeedSummary): Pro
     .values({ currency: 'EUR', rateDate: eurPaymentDate, buying: '38.500000', selling: '38.700000', source: 'TCMB' })
     .onConflictDoUpdate({ target: [exchangeRates.currency, exchangeRates.rateDate], set: { buying: '38.500000', selling: '38.700000' } });
   const { payment: eurPayment } = await recordPayment(tx, {
-    direction: 'inbound', method: 'bank_transfer', partnerId: eurInvoice.partnerId, bankAccountId: (await bankAccountByCode(tx, 'VKF-TIRE-EUR')).id,
+    direction: 'inbound', method: 'bank_transfer', partnerId: eurInvoice.partnerId, bankAccountId: (await bankAccountByCode(tx, 'DEMO-A-EUR')).id,
     paymentDate: eurPaymentDate, currency: 'EUR', amount: D(eurInvoice.residual), allocations: [{ invoiceId: eurInvoice.id, amount: D(eurInvoice.residual) }],
     origin: 'manual', note: 'Seed geriye dönük dolgu — dövizli tahsilat, kur farkı fişi doğurur',
   }, SYSTEM_ACTOR);
@@ -113,11 +113,9 @@ export async function seedFinancePayments(tx: DbOrTx, summary: SeedSummary): Pro
   /* 2) Alış faturaları — doğrudan ödeme                             */
   /* -------------------------------------------------------------- */
   for (const docNo of ['PINV-2026-000001', 'PINV-2026-000002', 'PINV-2026-000003']) {
-    await directPay(tx, docNo, { bankAccountId: vkfTl.id });
-    paymentCount++;
+    if (await directPay(tx, docNo, { bankAccountId: vkfTl.id })) paymentCount++;
   }
-  await directPay(tx, 'PINV-2026-000004', { partialAmount: '21840.0000', bankAccountId: vkfTl.id });
-  paymentCount++;
+  if (await directPay(tx, 'PINV-2026-000004', { partialFraction: '0.5', bankAccountId: vkfTl.id })) paymentCount++;
 
   summary.add('payments (doğrudan)', paymentCount);
 
@@ -151,7 +149,7 @@ export async function seedFinancePayments(tx: DbOrTx, summary: SeedSummary): Pro
       { externalRef: 'SEED-BT-005', txDate: capFuture(addDays(inv13.dueDate, 45)), amount: D('2700.0000'), description: 'Havale', txType: 'havale' },
       // Gerçekten eşleşmeyen hareketler (banka masrafı / tanınmayan pazaryeri hakedişi) — mutabakat
       // dışında kalır; bu modülün kapsamı gider/kredi taksiti eşleştirmeyi kapsamıyor (bkz. issues).
-      { externalRef: 'SEED-BT-006', txDate: capFuture(addDays(inv13.dueDate, 10)), amount: D('-450.7500'), description: 'SEDAŞ Elektrik Faturası', txType: 'fee' },
+      { externalRef: 'SEED-BT-006', txDate: capFuture(addDays(inv13.dueDate, 10)), amount: D('-450.7500'), description: 'Demo Elektrik Faturası', txType: 'fee' },
       { externalRef: 'SEED-BT-007', txDate: capFuture(addDays(inv13.dueDate, 12)), amount: D('5000.0000'), description: 'Trendyol Hakediş — tanımsız dönem', txType: 'marketplace_payout' },
     ],
   }, SYSTEM_ACTOR);
@@ -191,7 +189,7 @@ export async function seedFinancePayments(tx: DbOrTx, summary: SeedSummary): Pro
   /* -------------------------------------------------------------- */
   const vkfLedger = await getAccountBalance(tx, { accountCode: vkfTl.accountCode, ledger: 'VUK' });
   await tx.update(bankAccounts).set({ statementBalance: vkfLedger.toFixed(4), statementBalanceAt: new Date(), lastSyncedAt: new Date() }).where(eq(bankAccounts.id, vkfTl.id));
-  // QNB hesabında kasıtlı bir ekstre/defter farkı bırakılır (henüz senkronize edilmemiş banka masrafı
+  // Demo Banka B hesabında kasıtlı bir ekstre/defter farkı bırakılır (henüz senkronize edilmemiş banka masrafı
   // senaryosu) — `/finans/banka` kartındaki "Fark" göstergesinin veri üzerinde de doğrulanabilmesi için.
   await tx.update(bankAccounts).set({ statementBalance: '1250.0000', statementBalanceAt: new Date() }).where(eq(bankAccounts.id, qnbTl.id));
 

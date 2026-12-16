@@ -36,7 +36,7 @@ const SEED_STEPS: Array<{ name: string; run: (tx: DbOrTx, summary: SeedSummary) 
   { name: 'core', run: seedCore },
   { name: 'uoms', run: seedUoms },
   { name: 'masterdata', run: seedMasterdata },
-  // `uretim-bom`: gerçek Üretim Excel'inden çok seviyeli reçeteler (mamul → yarı mamul baz + ambalaj → hammadde);
+  // `uretim-bom`: sentetik dosyadan çok seviyeli reçeteler (mamul → yarı mamul baz + ambalaj → hammadde);
   // masterdata'dan SONRA (ürünler/hatlar/tedarikçiler hazır), production'dan ÖNCE (iş emirleri aktif BOM'u kullanır).
   { name: 'uretim-bom', run: seedUretimBom },
   { name: 'accounting', run: seedAccounting },

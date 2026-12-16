@@ -14,7 +14,7 @@ import {
   reserveFefo, confirmPick, shipDelivery,
   createChannelSettlement, markChannelSettlementPaid,
 } from '@plantero/core';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 /**
  * Satış & CRM modülü seed'i — docs/modules/satis.md §Seed.
@@ -25,7 +25,7 @@ import { log, type SeedSummary } from './_helpers.js';
  * notu); tüm değerli hareketler (fatura tarihleri dahil) 2026-08-01 .. bugün aralığındadır.
  *
  * ÖNEMLİ varsayım: "Doğrudan Hammadde Satışı" kanalı için satılabilir bir hammadde SKU'su Excel/ana
- * veri seed'inde yok (tüm hammaddeler `is_sellable=false`) — bu seed, Spirulina (306040000) SKU'sunu
+ * veri seed'inde yok (tüm hammaddeler `is_sellable=false`) — bu seed, Spirulina (306700072) SKU'sunu
  * `is_sellable=true` + `list_price=950` olarak işaretler (yalnızca veri, şema/masterdata dosyası
  * değiştirilmedi) ve Hammadde kanalı siparişinde kullanır. Raporda not düşülmüştür.
  *
@@ -100,13 +100,13 @@ async function ensureSitePartner(tx: DbOrTx): Promise<void> {
     .values({
       code: 'C-000009', name: 'Site Perakende Müşterisi', kind: 'customer', country: 'TR', currency: 'TRY',
       paymentTermKind: 'cash', paymentTermDays: 0, defaultChannelId: site.id, priceListId: perakende[0]?.id ?? null,
-      note: 'Seed: plantero.co üzerinden gelen bireysel siparişlerin toplandığı temsili cari (gerçek Excel/Ana Veri kaynağında ayrı bir SITE carisi yok).',
+      note: 'Seed: plantero.example üzerinden gelen bireysel siparişlerin toplandığı temsili cari (gerçek Excel/Ana Veri kaynağında ayrı bir SITE carisi yok).',
     })
     .onConflictDoUpdate({ target: partners.code, set: { name: 'Site Perakende Müşterisi', defaultChannelId: site.id } });
 }
 
 async function ensureHammaddeSku(tx: DbOrTx): Promise<void> {
-  await tx.update(products).set({ isSellable: true, listPrice: '950.0000' }).where(eq(products.sku, '306040000'));
+  await tx.update(products).set({ isSellable: true, listPrice: '950.0000' }).where(eq(products.sku, '306700072'));
 }
 
 /* ==================================================================== */
@@ -142,24 +142,10 @@ type OppDef = {
   nextActivityDate?: string | null; source?: string;
 };
 
-const OPEN_OPPS: OppDef[] = [
-  { title: 'Anadolu Zincir Market — pilot raf denemesi', stageCode: 'lead', channelCode: 'TOPTAN', amount: 45000, nextActivityDate: '2026-09-05', source: 'fuar' },
-  { title: 'Ege İhracat Birliği — numune talebi', stageCode: 'lead', channelCode: 'IHRACAT', amount: 120000, nextActivityDate: '2026-08-28', source: 'referral' },
-  { title: 'Fit Life — yeni SKU genişletme', stageCode: 'lead', partnerCode: 'C-000006', channelCode: 'TOPTAN', amount: 32000, nextActivityDate: '2026-09-10', source: 'inbound' },
-  { title: 'CarrefourSA görüşmesi', stageCode: 'qualified', channelCode: 'TOPTAN', amount: 180000, nextActivityDate: '2026-08-30', source: 'outbound' },
-  { title: 'Doğal Yaşam — ek depo/bölge anlaşması', stageCode: 'qualified', partnerCode: 'C-000005', channelCode: 'TOPTAN', amount: 65000, nextActivityDate: '2026-09-08', source: 'referral' },
-  { title: 'Hollanda distribütör görüşmesi (BioFresh BV)', stageCode: 'proposal', channelCode: 'IHRACAT', amount: 210000, nextActivityDate: '2026-09-12', source: 'fuar' },
-  { title: 'Migros — Barista serisi genişletme', stageCode: 'proposal', partnerCode: 'C-000003', channelCode: 'MIGROS', amount: 95000, nextActivityDate: '2026-08-25', source: 'outbound' },
-  { title: 'Vegan Gıda — ek hammadde tedarik anlaşması', stageCode: 'negotiation', partnerCode: 'C-000008', channelCode: 'HAMMADDE', amount: 58000, nextActivityDate: '2026-09-04', source: 'inbound' },
-  { title: 'Şok Marketler ön görüşme (kaybedildi)', stageCode: 'lost', channelCode: 'TOPTAN', amount: 40000, nextActivityDate: null, source: 'outbound' },
-];
+const OPEN_OPPS = (await readDebugFixture<{ openOpps: OppDef[] }>('sales')).openOpps;
 
 /** Kazanılan → teklife → siparişe dönüştürülecek 3 fırsat */
-const WON_OPPS: Array<OppDef & { orderChannelCode: string; orderCustomerCode: string; orderDate: string; lines: Array<{ sku: string; qty: number }>; bucket: Bucket }> = [
-  { title: 'Yeşil Sofra — yeni ürün grubu anlaşması', stageCode: 'lead', partnerCode: 'C-000004', channelCode: 'TOPTAN', amount: 28000, orderChannelCode: 'TOPTAN', orderCustomerCode: 'C-000004', orderDate: '2026-08-14', lines: [{ sku: '110040001', qty: 12 }, { sku: '160050001', qty: 6 }], bucket: 'invoiced' },
-  { title: 'plantero.co kurumsal hediye paketi siparişi', stageCode: 'qualified', channelCode: 'SITE', amount: 15000, orderChannelCode: 'SITE', orderCustomerCode: 'C-000009', orderDate: '2026-08-19', lines: [{ sku: '150040001', qty: 10 }, { sku: '110040001', qty: 6 }], bucket: 'shipped' },
-  { title: 'Migros — Ege bölgesi ek raf anlaşması', stageCode: 'qualified', partnerCode: 'C-000003', channelCode: 'MIGROS', amount: 42000, orderChannelCode: 'MIGROS', orderCustomerCode: 'C-000003', orderDate: '2026-08-27', lines: [{ sku: '110010001', qty: 15 }, { sku: '130010001', qty: 8 }], bucket: 'confirmed' },
-];
+const WON_OPPS = (await readDebugFixture<{ wonOpps: Array<OppDef & { orderChannelCode: string; orderCustomerCode: string; orderDate: string; lines: Array<{ sku: string; qty: number }>; bucket: Bucket }> }>('sales')).wonOpps;
 
 async function seedOpportunities(tx: DbOrTx, summary: SeedSummary, stageIdByCode: Map<string, string>): Promise<void> {
   let count = 0;
@@ -215,10 +201,10 @@ async function seedOpportunities(tx: DbOrTx, summary: SeedSummary, stageIdByCode
 async function seedStandaloneQuotation(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   const customer = await customerByCode(tx, 'C-000006');
   const channel = await channelByCode(tx, 'TOPTAN');
-  const warehouse = await warehouseByCode(tx, 'TIRE');
+  const warehouse = await warehouseByCode(tx, 'DEMO-FAB');
   const lines: SalesLineInput[] = [
-    { productId: (await productBySku(tx, '120010001')).id, qty: D(20) },
-    { productId: (await productBySku(tx, '150040001')).id, qty: D(15) },
+    { productId: (await productBySku(tx, '120700016')).id, qty: D(20) },
+    { productId: (await productBySku(tx, '150700026')).id, qty: D(15) },
   ];
   const { order: quotation } = await createSalesDoc(tx, {
     docType: 'quotation', partnerId: customer.id, channelId: channel.id, warehouseId: warehouse.id,
@@ -240,42 +226,7 @@ type OrderSpec = {
   lines: Array<{ sku: string; qty: number }>;
 };
 
-const MANUAL_ORDERS: OrderSpec[] = [
-  // TRENDYOL (manuel: 4 — 3 sipariş sync ile ayrıca eklenir)
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-09-01', bucket: 'draft', lines: [{ sku: '110010001', qty: 5 }] },
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-08-28', bucket: 'confirmed', lines: [{ sku: '110020001', qty: 6 }, { sku: '130010001', qty: 4 }] },
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-08-20', bucket: 'shipped', lines: [{ sku: '150040001', qty: 8 }] },
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-08-03', bucket: 'invoiced', lines: [{ sku: '110030001', qty: 10 }] },
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-08-25', bucket: 'invoiced', lines: [{ sku: '160020001', qty: 5 }] },
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-08-30', bucket: 'invoiced', lines: [{ sku: '110040001', qty: 12 }] },
-  { channelCode: 'TRENDYOL', customerCode: 'C-000001', orderDate: '2026-09-01', bucket: 'invoiced', lines: [{ sku: '120010001', qty: 6 }, { sku: '160050001', qty: 4 }] },
-
-  // HEPSIBURADA (manuel: 5 — 3 sipariş sync ile ayrıca eklenir)
-  { channelCode: 'HEPSIBURADA', customerCode: 'C-000002', orderDate: '2026-08-31', bucket: 'draft', lines: [{ sku: '130010001', qty: 5 }] },
-  { channelCode: 'HEPSIBURADA', customerCode: 'C-000002', orderDate: '2026-08-26', bucket: 'confirmed', lines: [{ sku: '150040001', qty: 6 }] },
-  { channelCode: 'HEPSIBURADA', customerCode: 'C-000002', orderDate: '2026-08-18', bucket: 'shipped', lines: [{ sku: '160050001', qty: 7 }] },
-  { channelCode: 'HEPSIBURADA', customerCode: 'C-000002', orderDate: '2026-08-06', bucket: 'invoiced', lines: [{ sku: '110010001', qty: 8 }] },
-  { channelCode: 'HEPSIBURADA', customerCode: 'C-000002', orderDate: '2026-08-29', bucket: 'invoiced', lines: [{ sku: '120010001', qty: 5 }] },
-
-  // SITE (2 manuel; 1'i fırsat kaynaklı yukarıda)
-  { channelCode: 'SITE', customerCode: 'C-000009', orderDate: '2026-08-27', bucket: 'confirmed', lines: [{ sku: '110020001', qty: 4 }] },
-  { channelCode: 'SITE', customerCode: 'C-000009', orderDate: '2026-08-10', bucket: 'invoiced', lines: [{ sku: '130010001', qty: 4 }] },
-
-  // TOPTAN (4 manuel; 1'i fırsat kaynaklı yukarıda)
-  { channelCode: 'TOPTAN', customerCode: 'C-000005', orderDate: '2026-09-01', bucket: 'draft', lines: [{ sku: '110030001', qty: 10 }] },
-  { channelCode: 'TOPTAN', customerCode: 'C-000006', orderDate: '2026-08-22', bucket: 'shipped', lines: [{ sku: '160020001', qty: 8 }] },
-  { channelCode: 'TOPTAN', customerCode: 'C-000004', orderDate: '2026-08-12', bucket: 'invoiced', lines: [{ sku: '110010001', qty: 15 }] },
-  { channelCode: 'TOPTAN', customerCode: 'C-000005', orderDate: '2026-08-24', bucket: 'invoiced', lines: [{ sku: '120010001', qty: 9 }] },
-
-  // MIGROS (1 manuel; 1'i fırsat kaynaklı yukarıda)
-  { channelCode: 'MIGROS', customerCode: 'C-000003', orderDate: '2026-08-05', bucket: 'invoiced', lines: [{ sku: '150040001', qty: 20 }] },
-
-  // IHRACAT (EUR)
-  { channelCode: 'IHRACAT', customerCode: 'C-000007', orderDate: '2026-08-15', bucket: 'invoiced', lines: [{ sku: '160020001', qty: 30 }] },
-
-  // HAMMADDE
-  { channelCode: 'HAMMADDE', customerCode: 'C-000008', orderDate: '2026-08-29', bucket: 'shipped', lines: [{ sku: '306040000', qty: 15 }] },
-];
+const MANUAL_ORDERS = (await readDebugFixture<{ manualOrders: OrderSpec[] }>('sales')).manualOrders;
 
 /** Onaylanmış siparişi rezerve eder, toplar ve sevk eder (FEFO); gerekirse faturalar. */
 async function fulfillOrder(tx: DbOrTx, orderId: string, bucket: Bucket): Promise<void> {
@@ -304,13 +255,13 @@ async function seedManualOrders(tx: DbOrTx, summary: SeedSummary): Promise<void>
   // Müşteri özel fiyat: Yeşil Sofra (C-000004), Badem Sütü Konsantresi (mamul) için toptan fiyatın altında — resolvePrice
   // önceliğini (müşteri özel > liste) ekranda göstermek için.
   const yesilSofra = await customerByCode(tx, 'C-000004');
-  const bademKonsantre = await productBySku(tx, '110010001');
+  const bademKonsantre = await productBySku(tx, '110700001');
   await tx
     .insert(customerPrices)
     .values({ partnerId: yesilSofra.id, productId: bademKonsantre.id, minQty: '0', price: '210.0000', currency: 'TRY' })
     .onConflictDoNothing();
 
-  const warehouse = await warehouseByCode(tx, 'TIRE');
+  const warehouse = await warehouseByCode(tx, 'DEMO-FAB');
   let count = 0;
   for (const spec of MANUAL_ORDERS) {
     const channel = await channelByCode(tx, spec.channelCode);
@@ -335,14 +286,7 @@ async function seedManualOrders(tx: DbOrTx, summary: SeedSummary): Promise<void>
 
 type SyncOrderSpec = { channelCode: 'TRENDYOL' | 'HEPSIBURADA'; externalId: string; orderedAt: string; barcodeSku: string; qty: number; unitPrice: number; bucket: 'invoiced' | 'shipped' };
 
-const SYNC_ORDERS: SyncOrderSpec[] = [
-  { channelCode: 'TRENDYOL', externalId: 'TY-SEED-001', orderedAt: '2026-08-15T11:20:00.000Z', barcodeSku: '110040001', qty: 6, unitPrice: 450, bucket: 'invoiced' },
-  { channelCode: 'TRENDYOL', externalId: 'TY-SEED-002', orderedAt: '2026-08-18T14:05:00.000Z', barcodeSku: '150040001', qty: 4, unitPrice: 190, bucket: 'invoiced' },
-  { channelCode: 'TRENDYOL', externalId: 'TY-SEED-003', orderedAt: '2026-08-22T09:40:00.000Z', barcodeSku: '160050001', qty: 3, unitPrice: 350, bucket: 'invoiced' },
-  { channelCode: 'HEPSIBURADA', externalId: 'HB-SEED-001', orderedAt: '2026-08-14T10:15:00.000Z', barcodeSku: '130010001', qty: 5, unitPrice: 650, bucket: 'invoiced' },
-  { channelCode: 'HEPSIBURADA', externalId: 'HB-SEED-002', orderedAt: '2026-08-19T16:30:00.000Z', barcodeSku: '160020001', qty: 4, unitPrice: 350, bucket: 'invoiced' },
-  { channelCode: 'HEPSIBURADA', externalId: 'HB-SEED-003', orderedAt: '2026-08-24T13:00:00.000Z', barcodeSku: '120010001', qty: 6, unitPrice: 420, bucket: 'invoiced' },
-];
+const SYNC_ORDERS = (await readDebugFixture<{ syncOrders: SyncOrderSpec[] }>('sales')).syncOrders;
 
 async function seedChannelSync(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   const byChannel = new Map<string, SyncOrderSpec[]>();
@@ -411,8 +355,8 @@ async function seedChannelSync(tx: DbOrTx, summary: SeedSummary): Promise<void> 
 async function seedSettlements(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   const trendyol = await channelByCode(tx, 'TRENDYOL');
   const hepsiburada = await channelByCode(tx, 'HEPSIBURADA');
-  const [vkfTl] = await tx.select().from(bankAccounts).where(eq(bankAccounts.code, 'VKF-TIRE-TL')).limit(1);
-  if (!vkfTl) throw new Error('seed:sales — banka hesabı bulunamadı: VKF-TIRE-TL (accounting adımı sales\'ten önce çalışmalı)');
+  const [vkfTl] = await tx.select().from(bankAccounts).where(eq(bankAccounts.code, 'DEMO-A-TRY')).limit(1);
+  if (!vkfTl) throw new Error('seed:sales — banka hesabı bulunamadı: DEMO-A-TRY (accounting adımı sales\'ten önce çalışmalı)');
 
   // Trendyol: yalnızca pazaryeri senkronundan gelen 3 sipariş (TY-SEED-001..003, 2026-08-15..08-22) —
   // `markChannelSettlementPaid` net tutarı carinin AÇIK FATURALARINA tam allocate eder (I9); daha geniş

@@ -5,13 +5,7 @@ import { businessDate } from '../dates.js';
 import { getAccountBalance } from '../accounting/journal.js';
 
 /**
- * 36 aylık nakit akışı projeksiyon motoru — `data/import/Bigetas_Nakit_Akisi_Ciro_Hedefi.xlsx`
- * "Nakit Akışı" sayfasındaki formüllerin BİREBİR (satır satır) TypeScript karşılığı. Hesaplama
- * (`computeCashflowProjection`) saf bir fonksiyondur — DB'ye dokunmaz, `cashflow.test.ts` Excel'in
- * kendi hücre sonuçlarıyla (Eyl 2026 net nakit 33.278,0297713682 / hedef ciro 1.560.717,48110121)
- * doğrudan kıyaslanır. DB'ye bağlı fonksiyonlar (`loadCashflowComputeInput`, `projectCashflow`,
- * `applyOverride`, `getBreakEven`, `getMonthToDate`, `getSensitivity`) bu saf motoru sarar.
- *
+ * Dosyadan veya veritabanından gelen varsayımlarla nakit akışı hesaplanır.
  * Excel satır eşlemesi (kaynak: packages/db/src/import/nakitakisi.ts + Varsayımlar/Kredi Takvimi):
  *  - satır 7-10 (kanal ciroları)  → `revenueByChannel` = kanal_aylık_ciro × senaryo çarpanı × (1+aylık büyüme)^ay
  *  - satır 11 (TOPLAM CİRO)       → `revenueTotal`
@@ -158,10 +152,10 @@ function loanOnlyRevenueFormula(loanInterestMag: Decimal, loanPrincipalMag: Deci
  * Bu ~0,00003 puanlık fark `breakEvenFormula`'nın paydasında (~0,373) bölünerek ~30 kat büyütülüyor ve
  * Eyl 2026 hedef cirosunda 0,95 TL, "sadece taksit cirosu" satırında ~1,86 TL sapmaya yol açıyordu
  * (kanıt: bkz. proje raporu / commit mesajı — Python/Decimal ile Excel formül zinciri hücre hücre
- * doğrulandı, DB'deki `weighted_margin_pct=49.6970` değeriyle üretilen sonuç raporlanan hatalı
+ * doğrulandı, DB'deki `weighted_margin_pct=örnek değer` değeriyle üretilen sonuç raporlanan hatalı
  * 1.560.716,5295 TL ile ±0,0001 TL içinde eşleşiyor). `channel_assumptions.monthlyRevenue`/
  * `contributionMarginPct` ise `numeric(18,4)` olsa da Excel'deki girdi değerleri zaten tam sayı/kesirsiz
- * (775000,0000 TL, %40,0000 vb.) — bu yüzden kayıpsız TAŞINABİLİR. Çözüm: ağırlıklı marjı DB'nin
+ * (84000,0000 TL, %40,0000 vb.) — bu yüzden kayıpsız TAŞINABİLİR. Çözüm: ağırlıklı marjı DB'nin
  * yuvarlanmış `weighted_margin_pct` alanından OKUMAK yerine, Excel'in kendi formülü gibi HER ZAMAN
  * kanal tablosundan TÜRETMEK — `assumptions.weightedMarginPct` alanı artık hesaplamada KULLANILMAZ
  * (yalnızca DB'de saklı bilgi amaçlı bir alan olarak kalır; `/finans` "Varsayımlar" drawer'ından da
@@ -561,7 +555,7 @@ export async function getSensitivity(tx: DbOrTx, period: string, scenario: Scena
       //             = brütKâr − sabit − faiz − vergi − anapara − netKDV  (brüt kâr ZATEN değişken
       // gideri çıkarılmış haldedir — `ciro.minus(...)` kullanmak değişken gideri iki kez düşürür/hiç
       // düşürmezdi; bkz. Tur 1 kendi bulgusu: 0pp/×1 hücresi gerçek ayın net nakit akışından
-      // (33.278) 26 kat büyük (863.278) çıkıyordu çünkü tüm ciro yanlışlıkla tahsilat+brüt kâr GİBİ
+      // (örnek değer) 26 kat büyük (örnek değer) çıkıyordu çünkü tüm ciro yanlışlıkla tahsilat+brüt kâr GİBİ
       // aynı anda kullanılıyordu).
       const grossProfit = revenue.mul(margin);
       const ebitda = grossProfit.minus(fixedMag);

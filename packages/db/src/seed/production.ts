@@ -8,7 +8,7 @@ import {
   consumeLot, pickFefo, resolveWarehouseRoot,
   createAndReceive, type ReceiptLineInput,
 } from '@plantero/core';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 /**
  * `createAndReceive` (`createReceipt` + `receiveGoods` + her satır için `createLot`) kendi audit
@@ -40,8 +40,8 @@ async function productBySku(tx: DbOrTx, sku: string) {
   return row;
 }
 async function tireWarehouse(tx: DbOrTx) {
-  const [row] = await tx.select().from(warehouses).where(eq(warehouses.code, 'TIRE')).limit(1);
-  if (!row) throw new Error('seed:production — TIRE deposu bulunamadı');
+  const [row] = await tx.select().from(warehouses).where(eq(warehouses.code, 'DEMO-FAB')).limit(1);
+  if (!row) throw new Error('seed:production — DEMO-FAB deposu bulunamadı');
   return row;
 }
 async function firstSupplier(tx: DbOrTx) {
@@ -64,7 +64,7 @@ const earlierDay = (a: string, b: string): string => (a < b ? a : b);
 /**
  * İş emirlerinin tükettiği hammadde/ambalaj — çok seviyeli aktif reçetelerden (mamul → yarı mamul → hammadde)
  * türetilen toplam ihtiyacın üstüne %35 pay + 1 birim ile. Liste artık sabit değil: `seed/uretim-bom.ts`
- * gerçek Üretim Excel'inden reçeteleri kurduğu için ihtiyaç aktif BOM'lar açılarak hesaplanır.
+ * sentetik dosyadan reçeteleri kurduğu için ihtiyaç aktif BOM'lar açılarak hesaplanır.
  * Bu ürünlerin `depo` seed'inde açılış (origin='opening') lotları olabilir ama I5 kuralı ("her tüketim
  * lotunun origin_receipt_id VEYA origin_work_order_id'si dolu") açılış lotlarını (kaynak belgesiz açılış
  * bakiyesi) kapsamaz. Üretim tüketiminin belge zincirini koparmaması için burada gerçek bir mal kabulle
@@ -73,9 +73,9 @@ const earlierDay = (a: string, b: string): string => (a < b ? a : b);
  * başka stoğu yoktur; ihtiyaçları yalnızca bu takviyeyle karşılanır.
  */
 const LEGACY_UNIT_COST: Record<string, number> = {
-  '301030000': 320, '301040000': 280, '301060000': 40, '302030000': 120, '307020000': 15, '301010000': 210, '301020000': 45,
-  '302010000': 700, '303010000': 450, '303020000': 450, '306010000': 150, '305010000': 1200, '307010000': 260, '304020000': 900,
-  '304050000': 900, '308010000': 250, '401010000': 22, '401020000': 10, '401030000': 8, '402010000': 18, '402020000': 9, '402030000': 15,
+  '301700054': 320, '301700055': 280, '301700057': 40, '302700060': 120, '307700076': 15, '301700052': 210, '301700053': 45,
+  '302700058': 700, '303700061': 450, '303700062': 450, '306700069': 150, '305700068': 1200, '307700075': 260, '304700064': 900,
+  '304700067': 900, '308700077': 250, '401700081': 22, '401700082': 10, '401700083': 8, '402700085': 18, '402700086': 9, '402700087': 15,
 };
 
 /** Bir ürünün aktif reçetesi (en yüksek versiyon) */
@@ -112,11 +112,11 @@ async function locationByCode(tx: DbOrTx, code: string) {
 
 async function seedConsumptionSupplement(tx: DbOrTx, warehouseId: string, requirements: Map<string, ReturnType<typeof D>>, summary: SeedSummary): Promise<void> {
   const supplier = await firstSupplier(tx);
-  // Hedef lokasyon açıkça verilir: `TIRE/HAM` kökü toplanabilir (isPickable) değildir — varsayılan
+  // Hedef lokasyon açıkça verilir: `DEMO-FAB/HAM` kökü toplanabilir (isPickable) değildir — varsayılan
   // koyma çözümü (resolveDefaultPutawayLocation) HAM'ın doğrudan alt rafları (R01/R02/R03) da
   // toplanabilir olmadığından kökte kalır ve FEFO'ya (yalnızca isPickable lokasyonlar) hiç girmez.
-  const hamShelf = await locationByCode(tx, 'TIRE/HAM/R01/A');
-  const ambShelf = await locationByCode(tx, 'TIRE/AMB');
+  const hamShelf = await locationByCode(tx, 'DEMO-FAB/HAM/R01/A');
+  const ambShelf = await locationByCode(tx, 'DEMO-FAB/AMB');
   const lines: ReceiptLineInput[] = [];
   const entries = [...requirements.entries()];
   const rows = await Promise.all(entries.map(async ([productId, need]) => {
@@ -177,24 +177,19 @@ async function runSemiFinishedPrerequisites(tx: DbOrTx, mamulSku: string, mamulQ
 type ClosedDef = { sku: string; plannedQty: number; producedQty: number; day: string; withScrap: boolean };
 
 /** 4 kapalı iş emri — farklı hatlar/ürünler (BOM'un varsayılan hattına göre HAT1/HAT2/HAT3'e dağılır) */
-const CLOSED_RUNS: ClosedDef[] = [
-  { sku: '110010001', plannedQty: 100, producedQty: 98, day: addDaysStr(TODAY, -28), withScrap: false }, // Badem Sütü Konsantresi — HAT1 (mamul; yarı mamul Badem Bazı 250ml tüketir)
-  { sku: '140040001', plannedQty: 60, producedQty: 57, day: addDaysStr(TODAY, -21), withScrap: true }, // %100 Oat Spredable — HAT1
-  { sku: '130010001', plannedQty: 50, producedQty: 47, day: addDaysStr(TODAY, -14), withScrap: true }, // Plain Protein Mixi — HAT2
-  // Oat Coffee Creamer — HAT3. Gün, saatten bağımsız olarak AÇILIŞ lotlarından (SKT 2027-08-15) ÖNCE sona eren
-  // bir SKT üretsin diye en geç 2026-08-03 günüyle sınırlanır (lot SKT'si = üretim günü + 365): FEFO sevkiyatları
-  // (sales seed: Migros / Trendyol / Hepsiburada siparişleri) bu üretim lotundan çıkar, lot KISMEN sevk
-  // edilmiş ve eldeki stoğu kalmış olur (izlenebilirlik: iş emri → yarı mamul lotu → hammadde ← → sevkiyat → müşteri).
-  // Bugüne göre göreli gün (-7) saat ilerledikçe SKT'yi açılış lotlarının ardına itiyor, hiçbir üretim lotu hiç
-  // sevk edilmiyordu.
-  { sku: '150040001', plannedQty: 200, producedQty: 196, day: earlierDay(addDaysStr(TODAY, -7), '2026-08-03'), withScrap: false },
-];
+type RunFixture = Omit<ClosedDef, 'day' | 'withScrap'> & { dayOffset: number; latestDay?: string };
+const productionFixture = await readDebugFixture<{
+  closedRuns: Array<RunFixture & { withScrap: boolean }>;
+  finishedRuns: RunFixture[];
+}>('recipes');
 
-/** 2 bitmiş ama kapatılmamış iş emri */
-const FINISHED_RUNS: Array<{ sku: string; plannedQty: number; producedQty: number; day: string }> = [
-  { sku: '110020001', plannedQty: 80, producedQty: 76, day: addDaysStr(TODAY, -3) }, // Fındık Sütü Konsantresi — HAT1
-  { sku: '160010001', plannedQty: 40, producedQty: 39, day: TODAY }, // Plantero Guatemala Kahve — HAT2
-];
+function runDay(run: RunFixture): string {
+  const day = addDaysStr(TODAY, run.dayOffset);
+  return run.latestDay ? earlierDay(day, run.latestDay) : day;
+}
+
+const CLOSED_RUNS = productionFixture.closedRuns.map((run) => ({ ...run, day: runDay(run) }));
+const FINISHED_RUNS = productionFixture.finishedRuns.map((run) => ({ ...run, day: runDay(run) }));
 
 async function runClosedWorkOrder(tx: DbOrTx, def: ClosedDef, warehouseId: string, summary: SeedSummary): Promise<void> {
   const product = await productBySku(tx, def.sku);
@@ -231,8 +226,8 @@ async function runFinishedWorkOrder(tx: DbOrTx, def: { sku: string; plannedQty: 
 
 /** 1 devam eden iş emri: kısmi tüketim + duruş (mola) olayı, in_progress durumunda kalır */
 async function runInProgressWorkOrder(tx: DbOrTx, warehouseId: string, summary: SeedSummary): Promise<void> {
-  const product = await productBySku(tx, '130010201'); // Strawberry Protein Mixi — HAT2
-  await runSemiFinishedPrerequisites(tx, '130010201', 70, TODAY, warehouseId, summary);
+  const product = await productBySku(tx, '130700022'); // Strawberry Protein Mixi — HAT2
+  await runSemiFinishedPrerequisites(tx, '130700022', 70, TODAY, warehouseId, summary);
   // `at(TODAY, '07:30')` UTC 07:30 üretir — İstanbul'da 10:30. Seed günün herhangi bir saatinde
   // çalıştırılabildiğinden (ör. 10:30 İstanbul'dan önce), bu sabit saat gerçek "şimdi"den ileride
   // kalabiliyordu: operatör terminalinde SÜRE karosu çalışan bir kronometre yerine donmuş 00:00:00
@@ -264,7 +259,7 @@ async function runInProgressWorkOrder(tx: DbOrTx, warehouseId: string, summary: 
 
 /** 1 planlanmış iş emri: yarın için, henüz serbest bırakılmadı */
 async function runPlannedWorkOrder(tx: DbOrTx, warehouseId: string, summary: SeedSummary): Promise<void> {
-  const product = await productBySku(tx, '110030001'); // Kaju Sütü Konsantresi — HAT1
+  const product = await productBySku(tx, '110700009'); // Kaju Sütü Konsantresi — HAT1
   const plannedStart = at(addDaysStr(TODAY, 1), '08:00');
   const { workOrder } = await createWorkOrder(tx, { productId: product.id, plannedQty: D(90), warehouseId, plannedStart, origin: 'manual', note: 'Seed: yarın planlandı' }, SYSTEM_ACTOR);
   summary.add('work_orders (planlanmış)', 1);
@@ -285,7 +280,7 @@ export async function seedProduction(tx: DbOrTx, summary: SeedSummary): Promise<
   // kadar açılır. Yarı mamul partileri mamul ihtiyacından %10 fazla planlandığı için takviye payı bunu da kapsar.
   const requirements = new Map<string, ReturnType<typeof D>>();
   for (const def of [...CLOSED_RUNS, ...FINISHED_RUNS]) await collectLeafRequirements(tx, (await productBySku(tx, def.sku)).id, D(def.plannedQty).mul(1.1), requirements);
-  await collectLeafRequirements(tx, (await productBySku(tx, '130010201')).id, D(70).mul(1.1), requirements); // devam eden: Strawberry Protein Mixi
+  await collectLeafRequirements(tx, (await productBySku(tx, '130700022')).id, D(70).mul(1.1), requirements); // devam eden: Strawberry Protein Mixi
   await seedConsumptionSupplement(tx, tire.id, requirements, summary);
 
   for (const def of CLOSED_RUNS) await runClosedWorkOrder(tx, def, tire.id, summary);

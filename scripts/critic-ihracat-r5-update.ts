@@ -82,7 +82,7 @@ R['/ihracat/sevkiyatlar/yeni'] = {
   scores: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
   total: 60,
   scoreNotes:
-    'Tur 4→5: 55 → 60. Kriter 6: 3→5 — sipariş seçicinin AÇIK hâli yeniden ölçüldü: seçenek satırı artık iki parça, "SO-2026-000033 — BioGrün Handels GmbH" (13px, foreground) + "€216,00" (12px, muted) — ham DB sayısı (216.0000 EUR) gitti, seçim rozetiyle aynı biçim. ' +
+    'Tur 4→5: 55 → 60. Kriter 6: 3→5 — sipariş seçicinin AÇIK hâli yeniden ölçüldü: seçenek satırı artık iki parça, "SO-2026-000033 — Demo İhracat Müşterisi" (13px, foreground) + "€216,00" (12px, muted) — ham DB sayısı (216.0000 EUR) gitti, seçim rozetiyle aynı biçim. ' +
     'Kriter 7: 4→5 — boş gönderimde tetikleyici aria-invalid="true" ve kenarlık destructive (oklch(0.577 0.245 27.3)) oluyor, hata metni "İhracat siparişi seçilmedi" placeholder\'dan ("Sipariş seçin") farklı. ' +
     'Kriter 8: 4→5 — hata anında odak alana taşınıyor (document.activeElement = #shipment-sales-order-trigger). ' +
     'Kriter 11: 4→5 — 6 metin alanının tamamında placeholder var ("Ör. İzmir FOB", "Ör. Hamburg Limanı", "Ör. Maersk", "Sevkiyatla ilgili not (opsiyonel)"). Ölçüm: 1440x900 alanlar 36px/378px çift kolon, 390x844 tek kolon + 44px alanlar, taşma yok.',

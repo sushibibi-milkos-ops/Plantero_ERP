@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { DbOrTx } from '../client.js';
 import { accounts, journals, taxes, fiscalPeriods, bankAccounts, type accountTypeEnum } from '../schema/index.js';
-import { log, type SeedSummary } from './_helpers.js';
+import { readDebugFixture, log, type SeedSummary } from './_helpers.js';
 
 type AccountType = (typeof accountTypeEnum.enumValues)[number];
 type AccountDef = { code: string; name: string; type: AccountType; parentCode?: string; ifrsCode?: string; ifrsName?: string; currency?: string; isPostable?: boolean };
@@ -13,9 +13,9 @@ type AccountDef = { code: string; name: string; type: AccountType; parentCode?: 
 const ACCOUNTS: AccountDef[] = [
   { code: '100', name: 'Kasa', type: 'asset' },
   { code: '102', name: 'Bankalar', type: 'asset' },
-  { code: '102.01', name: 'Vakıfbank Tire Şb. TL', type: 'asset', parentCode: '102', currency: 'TRY' },
-  { code: '102.02', name: 'QNB Ödemiş Şb. TL', type: 'asset', parentCode: '102', currency: 'TRY' },
-  { code: '102.03', name: 'Vakıfbank Tire Şb. EUR', type: 'asset', parentCode: '102', currency: 'EUR' },
+  { code: '102.01', name: 'Banka A TL', type: 'asset', parentCode: '102', currency: 'TRY' },
+  { code: '102.02', name: 'Banka B TL', type: 'asset', parentCode: '102', currency: 'TRY' },
+  { code: '102.03', name: 'Banka A EUR', type: 'asset', parentCode: '102', currency: 'EUR' },
   { code: '120', name: 'Alıcılar', type: 'asset', ifrsCode: '120', ifrsName: 'Ticari Alacaklar' },
   { code: '150', name: 'İlk Madde ve Malzeme', type: 'asset', ifrsCode: '150', ifrsName: 'Stoklar — Hammadde' },
   // 151 ana hesabı kayıt almaz (docs/ARCHITECTURE.md §6): 151.01 açık iş emri değeri (I15), 151.02 yarı mamul stok (I1)
@@ -29,13 +29,6 @@ const ACCOUNTS: AccountDef[] = [
   { code: '253', name: 'Tesis, Makine ve Cihazlar', type: 'asset' },
   { code: '255', name: 'Demirbaşlar', type: 'asset' },
   { code: '300', name: 'Banka Kredileri', type: 'liability' },
-  { code: '300.01', name: 'Banka Kredisi — Vakıfbank Tam Çıpa 1,5M', type: 'liability', parentCode: '300' },
-  { code: '300.02', name: 'Banka Kredisi — Vakıfbank Kadın İstihdamı 1,5M', type: 'liability', parentCode: '300' },
-  { code: '300.03', name: 'Banka Kredisi — QNB 1,5M', type: 'liability', parentCode: '300' },
-  { code: '300.04', name: 'Banka Kredisi — Vakıfbank Tam Esnaf 500k', type: 'liability', parentCode: '300' },
-  { code: '300.05', name: 'Banka Kredisi — Vakıfbank Tam Esnaf 400k', type: 'liability', parentCode: '300' },
-  { code: '300.06', name: 'Banka Kredisi — Vakıfbank Trendyol 385k', type: 'liability', parentCode: '300' },
-  { code: '300.07', name: 'Banka Kredisi — Vakıfbank SKY KOBİ 100k', type: 'liability', parentCode: '300' },
   { code: '320', name: 'Satıcılar', type: 'liability', ifrsCode: '320', ifrsName: 'Ticari Borçlar' },
   { code: '320.999', name: 'Faturası Gelmemiş Alımlar', type: 'liability', parentCode: '320' },
   { code: '360', name: 'Ödenecek Vergi ve Fonlar', type: 'liability' },
@@ -153,11 +146,7 @@ export async function seedAccounting(db: DbOrTx, summary: SeedSummary): Promise<
   summary.add('fiscal_periods', periodCount);
 
   log('accounting', 'banka hesapları...');
-  const BANK_ACCOUNTS: Array<{ code: string; bankName: string; branch: string; currency: string; accountCode: string }> = [
-    { code: 'VKF-TIRE-TL', bankName: 'Vakıfbank', branch: 'Tire Şubesi', currency: 'TRY', accountCode: '102.01' },
-    { code: 'QNB-ODEMIS-TL', bankName: 'QNB', branch: 'Ödemiş Şubesi', currency: 'TRY', accountCode: '102.02' },
-    { code: 'VKF-TIRE-EUR', bankName: 'Vakıfbank', branch: 'Tire Şubesi', currency: 'EUR', accountCode: '102.03' },
-  ];
+  const BANK_ACCOUNTS: Array<{ code: string; bankName: string; branch: string; currency: string; accountCode: string }> = (await readDebugFixture<{ bankAccounts: Array<{ code: string; bankName: string; branch: string; currency: string; accountCode: string }> }>('operations')).bankAccounts;
   for (const b of BANK_ACCOUNTS) {
     await db
       .insert(bankAccounts)

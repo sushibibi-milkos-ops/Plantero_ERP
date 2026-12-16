@@ -8,8 +8,8 @@ import { statusOptions } from '@/lib/status';
 import { formatDate } from '@/lib/format';
 import type { TransferRow } from '../queries';
 
-/** Güzergahı LOKASYON seviyesinde gösterir (ör. "TIRE/HAM/R01/A → TIRE/HAM/R02/B") — depo kodları
- *  (ör. "TIRE → TIRE") depo içi transferlerde her zaman aynı ve hiçbir bilgi taşımıyordu (Tur 4 P1
+/** Güzergahı LOKASYON seviyesinde gösterir (ör. "DEMO-FAB/HAM/R01/A → DEMO-FAB/HAM/R02/B") — depo kodları
+ *  (ör. "DEMO-FAB → DEMO-FAB") depo içi transferlerde her zaman aynı ve hiçbir bilgi taşımıyordu (Tur 4 P1
  *  bulgusu). Depolar farklıysa (Tire → Buca) daha kısa/okunabilir olan depo kodu çifti gösterilir —
  *  hangi ambardan hangi ambara gittiği lokasyon detayından daha önemli bir sinyaldir. */
 function routeLabel(r: TransferRow): string {
@@ -30,7 +30,7 @@ export function TransfersTable({ transfers }: { transfers: TransferRow[] }) {
       { id: 'docNo', accessorFn: (r) => r.docNo, header: 'Belge no', meta: { width: 150, mobile: 'title', className: 'font-mono' } },
       {
         // meta.width tanımsızdı — TanStack'te genişliksiz tek sütun tüm artan alanı yutuyordu
-        // (1440px'te ~650px'lik ölü kolon, içerik 15 karakter). Ayrıca ambar kodu ("TIRE → TIRE")
+        // (1440px'te ~650px'lik ölü kolon, içerik 15 karakter). Ayrıca ambar kodu ("DEMO-FAB → DEMO-FAB")
         // depo içi transferlerde hiç bilgi taşımıyordu; artık lokasyon seviyesinde gösterilir
         // (Tur 4 P1 bulgusu). Mobilde artık ayrı bir "meta" satırı (Tutar'ın yanında) — başlık altı
         // ikinci satır olan "subtitle" yerine, çünkü belge no zaten mono/kısa, güzergah daha uzun.

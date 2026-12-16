@@ -10,7 +10,7 @@ Depodaki dosyalar:
 
 ## Adımlar
 
-1. **Proje aç.** railway.com → New Project → *Deploy from GitHub repo* → `sushibibi-milkos-ops/Plantero_ERP`. Branch olarak `claude/plantero-digital-twin-dvh9ui` seçin (veya ana dala birleştirdiyseniz onu).
+1. **Proje aç.** railway.com → New Project → *Deploy from GitHub repo* → `kendi Plantero ERP deponuz`. Branch olarak `main` seçin (veya ana dala birleştirdiyseniz onu).
 2. **Postgres ekle.** Proje panelinde *+ Create → Database → PostgreSQL*.
 3. **Redis ekle.** *+ Create → Database → Redis*.
 4. **Web servisi.** GitHub'dan gelen servisi seçin → *Settings*:

@@ -71,27 +71,27 @@ async function reorderRuleFor(tx: DbOrTx, productId: string, warehouseId: string
  * Bir kısmı kasıtlı olarak eldeki stoğun ÜZERİNDE min ile "kritik altında" başlar (doc §1: kritik stok
  * panosunun ilk çalıştırmada boş olmaması) — `CRITICAL_FROM_DAY_ONE` seti. */
 const REORDER_TARGETS: Array<{ sku: string; typicalQty: number; leadTimeDays?: number; safetyDays?: number }> = [
-  { sku: '304030000', typicalQty: 80 }, { sku: '301030000', typicalQty: 60 }, { sku: '306030000', typicalQty: 100 },
-  { sku: '306050000', typicalQty: 50 }, { sku: '307010000', typicalQty: 60 }, { sku: '307020000', typicalQty: 700 },
-  { sku: '301040000', typicalQty: 65 }, { sku: '303010000', typicalQty: 55 }, { sku: '306020000', typicalQty: 75 },
-  { sku: '308040000', typicalQty: 160 }, { sku: '302030000', typicalQty: 125 }, { sku: '306010000', typicalQty: 100 },
-  { sku: '301010000', typicalQty: 90 }, { sku: '308010000', typicalQty: 70 }, { sku: '301050000', typicalQty: 55 },
-  { sku: '308020000', typicalQty: 50 }, { sku: '301020000', typicalQty: 330 }, { sku: '306040000', typicalQty: 50 },
-  { sku: '306060000', typicalQty: 50 }, { sku: '302010000', typicalQty: 50 }, { sku: '304010000', typicalQty: 50 },
-  { sku: '308030000', typicalQty: 50 }, { sku: '303020000', typicalQty: 55 }, { sku: '301060000', typicalQty: 375 },
-  { sku: '305010000', typicalQty: 50 }, { sku: '304020000', typicalQty: 50 }, { sku: '302020000', typicalQty: 50 },
-  { sku: '304050000', typicalQty: 50 }, { sku: '304040000', typicalQty: 50 },
-  { sku: '402010000', typicalQty: 1500 }, { sku: '401030000', typicalQty: 5000 }, { sku: '401020000', typicalQty: 3000 },
-  { sku: '401010000', typicalQty: 2000 }, { sku: '401040000', typicalQty: 800 }, { sku: '402030000', typicalQty: 2500 },
-  { sku: '402020000', typicalQty: 8000 },
+  { sku: '304700065', typicalQty: 80 }, { sku: '301700054', typicalQty: 60 }, { sku: '306700071', typicalQty: 100 },
+  { sku: '306700073', typicalQty: 50 }, { sku: '307700075', typicalQty: 60 }, { sku: '307700076', typicalQty: 700 },
+  { sku: '301700055', typicalQty: 65 }, { sku: '303700061', typicalQty: 55 }, { sku: '306700070', typicalQty: 75 },
+  { sku: '308700080', typicalQty: 160 }, { sku: '302700060', typicalQty: 125 }, { sku: '306700069', typicalQty: 100 },
+  { sku: '301700052', typicalQty: 90 }, { sku: '308700077', typicalQty: 70 }, { sku: '301700056', typicalQty: 55 },
+  { sku: '308700078', typicalQty: 50 }, { sku: '301700053', typicalQty: 330 }, { sku: '306700072', typicalQty: 50 },
+  { sku: '306700074', typicalQty: 50 }, { sku: '302700058', typicalQty: 50 }, { sku: '304700063', typicalQty: 50 },
+  { sku: '308700079', typicalQty: 50 }, { sku: '303700062', typicalQty: 55 }, { sku: '301700057', typicalQty: 375 },
+  { sku: '305700068', typicalQty: 50 }, { sku: '304700064', typicalQty: 50 }, { sku: '302700059', typicalQty: 50 },
+  { sku: '304700067', typicalQty: 50 }, { sku: '304700066', typicalQty: 50 },
+  { sku: '402700085', typicalQty: 1500 }, { sku: '401700083', typicalQty: 5000 }, { sku: '401700082', typicalQty: 3000 },
+  { sku: '401700081', typicalQty: 2000 }, { sku: '401700084', typicalQty: 800 }, { sku: '402700087', typicalQty: 2500 },
+  { sku: '402700086', typicalQty: 8000 },
 ];
 /** Kritik stok panosunun ilk çalıştırmada boş kalmaması için eldeki stoğun altında min ile başlayan kalemler. */
-const CRITICAL_FROM_DAY_ONE = new Set(['304010000', '306050000', '301050000', '308020000']); // Vanilya Aroması, Bromelain, Kaju, Matcha
+const CRITICAL_FROM_DAY_ONE = new Set(['304700063', '306700073', '301700056', '308700078']); // Vanilya Aroması, Bromelain, Kaju, Matcha
 /** Otomatik sipariş beyaz listesi (kural bazlı) — düşük tutarlı, sık tüketilen ambalaj kalemleri. */
 const AUTO_ORDER_WHITELIST: Record<string, number> = {
-  '401030000': 20000, // Etiket — ₺20.000'e kadar otomatik
-  '401020000': 15000, // Kapak
-  '402020000': 12000, // Saşe
+  '401700083': 20000, // Etiket — ₺20.000'e kadar otomatik
+  '401700082': 15000, // Kapak
+  '402700086': 12000, // Saşe
 };
 
 async function seedReorderRules(tx: DbOrTx, tireId: string, summary: SeedSummary): Promise<void> {
@@ -153,12 +153,12 @@ type PoSeed = { supplierCode: string; deliveryNo: string; lines: PoLineSeed[]; e
  * ki panoda gerçek bir zamanında/geç karışımı görünsün (docs/modules/tedarik.md §4: "tedarikçi kartları
  * kalite skoru, zamanında teslimat %, beyaz liste"). */
 const RECEIPT_POS: PoSeed[] = [
-  { supplierCode: 'S-000001', deliveryNo: 'İRS-8842', expectedDateOffsetDays: -4, lines: [{ sku: '301010000', qty: 120, unitCost: 210 }] },
-  { supplierCode: 'S-000005', deliveryNo: 'İRS-3301', expectedDateOffsetDays: 2, lines: [{ sku: '301030000', qty: 200, unitCost: 315 }, { sku: '301040000', qty: 150, unitCost: 275 }] },
-  { supplierCode: 'S-000002', deliveryNo: 'İRS-5567', expectedDateOffsetDays: -2, lines: [{ sku: '302010000', qty: 80, unitCost: 690 }, { sku: '302020000', qty: 60, unitCost: 650 }] },
-  { supplierCode: 'S-000003', deliveryNo: 'İRS-9012', expectedDateOffsetDays: 5, lines: [{ sku: '304010000', qty: 40, unitCost: 910 }] },
-  { supplierCode: 'S-000004', deliveryNo: 'İRS-1180', expectedDateOffsetDays: 1, lines: [{ sku: '401010000', qty: 1000, unitCost: 22 }, { sku: '401020000', qty: 1000, unitCost: 10 }, { sku: '401030000', qty: 2000, unitCost: 8 }, { sku: '401040000', qty: 300, unitCost: 25 }] },
-  { supplierCode: 'S-000006', deliveryNo: 'İRS-6603', expectedDateOffsetDays: -6, lines: [{ sku: '308010000', qty: 100, unitCost: 255 }, { sku: '308020000', qty: 25, unitCost: 810 }] },
+  { supplierCode: 'S-000001', deliveryNo: 'İRS-8842', expectedDateOffsetDays: -4, lines: [{ sku: '301700052', qty: 120, unitCost: 210 }] },
+  { supplierCode: 'S-000005', deliveryNo: 'İRS-3301', expectedDateOffsetDays: 2, lines: [{ sku: '301700054', qty: 200, unitCost: 315 }, { sku: '301700055', qty: 150, unitCost: 275 }] },
+  { supplierCode: 'S-000002', deliveryNo: 'İRS-5567', expectedDateOffsetDays: -2, lines: [{ sku: '302700058', qty: 80, unitCost: 690 }, { sku: '302700059', qty: 60, unitCost: 650 }] },
+  { supplierCode: 'S-000003', deliveryNo: 'İRS-9012', expectedDateOffsetDays: 5, lines: [{ sku: '304700063', qty: 40, unitCost: 910 }] },
+  { supplierCode: 'S-000004', deliveryNo: 'İRS-1180', expectedDateOffsetDays: 1, lines: [{ sku: '401700081', qty: 1000, unitCost: 22 }, { sku: '401700082', qty: 1000, unitCost: 10 }, { sku: '401700083', qty: 2000, unitCost: 8 }, { sku: '401700084', qty: 300, unitCost: 25 }] },
+  { supplierCode: 'S-000006', deliveryNo: 'İRS-6603', expectedDateOffsetDays: -6, lines: [{ sku: '308700077', qty: 100, unitCost: 255 }, { sku: '308700078', qty: 25, unitCost: 810 }] },
 ];
 
 async function seedOpenPurchaseOrders(tx: DbOrTx, tireId: string, summary: SeedSummary): Promise<void> {
@@ -188,7 +188,7 @@ async function seedOpenPurchaseOrders(tx: DbOrTx, tireId: string, summary: SeedS
 async function seedDemoDrafts(tx: DbOrTx, tireId: string, summary: SeedSummary): Promise<void> {
   // AI taslağı — beyaz listede olmayan kural (Vanilya Aroması, S-000003) → onay bekliyor.
   const aromatik = await partnerByCode(tx, 'S-000003');
-  const vanilya = await productBySku(tx, '304010000');
+  const vanilya = await productBySku(tx, '304700063');
   const vanilyaRule = await reorderRuleFor(tx, vanilya.id, tireId);
   const { order: draftOrder } = await createPurchaseOrder(tx, {
     partnerId: aromatik.id, warehouseId: tireId, isAiGenerated: true, status: 'pending_approval',
@@ -211,7 +211,7 @@ async function seedDemoDrafts(tx: DbOrTx, tireId: string, summary: SeedSummary):
 
   // Otomatik onaylanıp gönderilmiş — beyaz listedeki ambalaj kalemi (Etiket, S-000004), tutar sınırı altında.
   const ege = await partnerByCode(tx, 'S-000004');
-  const etiket = await productBySku(tx, '401030000');
+  const etiket = await productBySku(tx, '401700083');
   const etiketRule = await reorderRuleFor(tx, etiket.id, tireId);
   const { order: autoOrder } = await createPurchaseOrder(tx, {
     partnerId: ege.id, warehouseId: tireId, isAiGenerated: true,
@@ -222,7 +222,7 @@ async function seedDemoDrafts(tx: DbOrTx, tireId: string, summary: SeedSummary):
   const autoApproved = await approvePurchaseOrder(tx, autoOrder.id, SYSTEM_ACTOR);
   // Bayrağı elle yazmak yerine gerçek beyaz liste kapısından geçir (I48 — checks/48_reorder_whitelist_gate.sql):
   // (a) tedarikçi genel satın alma beyaz listesinde mi, (b) kural otomatik siparişe açık mı + tutar sınırı içinde mi.
-  // Seed verisi (S-000004 whitelisted, 401030000 kuralı isAutoOrderWhitelisted + ₺20.000 sınır, sipariş ₺12.000+KDV)
+  // Seed verisi (S-000004 whitelisted, 401700083 kuralı isAutoOrderWhitelisted + ₺20.000 sınır, sipariş ₺12.000+KDV)
   // bu kapıyı zaten geçer; kapı gerçekten çalıştırılır ki demo veri motorun kendisiyle tutarsız düşmesin.
   const eligibility = evaluateAutoOrderEligibility({
     supplierWhitelisted: await isSupplierWhitelisted(tx, ege.id),
@@ -242,7 +242,7 @@ async function seedDemoDrafts(tx: DbOrTx, tireId: string, summary: SeedSummary):
 }
 
 export async function seedPurchasing(tx: DbOrTx, summary: SeedSummary): Promise<void> {
-  const tire = await wh(tx, 'TIRE');
+  const tire = await wh(tx, 'DEMO-FAB');
   await seedReorderRules(tx, tire.id, summary);
   await seedOpenPurchaseOrders(tx, tire.id, summary);
   await seedDemoDrafts(tx, tire.id, summary);

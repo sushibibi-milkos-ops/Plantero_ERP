@@ -75,7 +75,7 @@ export async function seedRnd(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   /* ================================================================== */
 
   const p1 = await createProject(tx, {
-    name: 'Fıstık Bazı', productId: null, targetSku: '110050001', ownerId: arge,
+    name: 'Fıstık Bazı', productId: null, targetSku: '110700015', ownerId: arge,
     goal: 'HAT1 bitkisel süt bazları ailesine yeni bir SKU: fıstık bazlı süt alternatifi. Badem/fındık/kaju/yulaf bazlarıyla aynı üretim hattında, benzer maliyet profilinde.',
     targetUnitCost: '28.0000', targetLaunchDate: '2026-12-01',
   }, SYSTEM_ACTOR);
@@ -94,10 +94,10 @@ export async function seedRnd(tx: DbOrTx, summary: SeedSummary): Promise<void> {
     projectId: p1.id, name: 'Fıstık Bazı', batchQty: '1', batchUomId: kg.id, expectedYieldPct: '96', overheadPerBatch: '0.35', overheadPerUnit: '0.05',
     changeNote: 'İlk taslak — badem bazı oranlarından uyarlandı, fıstık maliyeti manuel girildi (henüz alış geçmişi yok).',
     lines: [
-      { productId: (await productBySku(tx, '301030000')).id, qty: '0.15', uomId: kg.id, costSource: 'manual', manualUnitCost: '38.0000', scrapPct: '2', note: 'Fıstık için ayrı hammadde tanımlanana kadar geçici — badem hammaddesi üzerinden manuel maliyetlendirildi' },
-      { productId: (await productBySku(tx, '302030000')).id, qty: '0.02', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '307020000')).id, qty: '0.002', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '401010000')).id, qty: '1', uomId: (await uomByCode(tx, 'ADET')).id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '301700054')).id, qty: '0.15', uomId: kg.id, costSource: 'manual', manualUnitCost: '38.0000', scrapPct: '2', note: 'Fıstık için ayrı hammadde tanımlanana kadar geçici — badem hammaddesi üzerinden manuel maliyetlendirildi' },
+      { productId: (await productBySku(tx, '302700060')).id, qty: '0.02', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '307700076')).id, qty: '0.002', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '401700081')).id, qty: '1', uomId: (await uomByCode(tx, 'ADET')).id, costSource: 'average', scrapPct: '0' },
     ] satisfies TrialLineInput[],
   }, SYSTEM_ACTOR);
   await linkTrialVersion(tx, (await tx.select().from(rndCards).where(eq(rndCards.title, 'İlk deneme reçetesi taslağı')))[0]!.id, p1Recipe.rollup.version.id, SYSTEM_ACTOR);
@@ -106,7 +106,7 @@ export async function seedRnd(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   /* Proje 2 — Şekersiz Protein (mevcut ürün, onay sürecinde)            */
   /* ================================================================== */
 
-  const proteinProduct = await productBySku(tx, '130010001'); // Plain Protein Mixi
+  const proteinProduct = await productBySku(tx, '130700020'); // Plain Protein Mixi
   const p2 = await createProject(tx, {
     name: 'Şekersiz Protein', productId: proteinProduct.id, ownerId: arge,
     goal: 'Mevcut Plain Protein Mixi formülasyonundan sukralozu çıkarıp inülin oranını artırarak şekersiz/düşük glisemik varyant geliştirmek.',
@@ -116,17 +116,17 @@ export async function seedRnd(tx: DbOrTx, summary: SeedSummary): Promise<void> {
 
   const p2Recipe = await createTrialRecipe(tx, {
     projectId: p2.id, name: 'Şekersiz Protein', batchQty: '1', batchUomId: kg.id, expectedYieldPct: '97', overheadPerBatch: '50', overheadPerUnit: '0.5',
-    changeNote: 'Sukraloz (302010000) çıkarıldı, inülin oranı 0.02→0.04 kg artırıldı (tatlandırma dengesi için).',
+    changeNote: 'Sukraloz (302700058) çıkarıldı, inülin oranı 0.02→0.04 kg artırıldı (tatlandırma dengesi için).',
     lines: [
-      { productId: (await productBySku(tx, '301010000')).id, qty: '0.30', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '301020000')).id, qty: '0.10', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '303010000')).id, qty: '0.005', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '303020000')).id, qty: '0.003', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '306010000')).id, qty: '0.04', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '305010000')).id, qty: '0.002', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '307010000')).id, qty: '0.02', uomId: kg.id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '402010000')).id, qty: '1', uomId: (await uomByCode(tx, 'ADET')).id, costSource: 'average', scrapPct: '0' },
-      { productId: (await productBySku(tx, '401030000')).id, qty: '1', uomId: (await uomByCode(tx, 'ADET')).id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '301700052')).id, qty: '0.30', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '301700053')).id, qty: '0.10', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '303700061')).id, qty: '0.005', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '303700062')).id, qty: '0.003', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '306700069')).id, qty: '0.04', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '305700068')).id, qty: '0.002', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '307700075')).id, qty: '0.02', uomId: kg.id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '402700085')).id, qty: '1', uomId: (await uomByCode(tx, 'ADET')).id, costSource: 'average', scrapPct: '0' },
+      { productId: (await productBySku(tx, '401700083')).id, qty: '1', uomId: (await uomByCode(tx, 'ADET')).id, costSource: 'average', scrapPct: '0' },
     ] satisfies TrialLineInput[],
   }, SYSTEM_ACTOR);
   await submitForApproval(tx, p2Recipe.rollup.version.id, argeActor); // onay bekliyor — henüz devredilmedi (kabul: uçtan uca akışın "ortası" da seed'de görünür)
@@ -142,7 +142,7 @@ export async function seedRnd(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   /* Proje 3 — Oat Barista v2 (mevcut ürün, ONAYLANDI + BOM'a DEVROLDU)  */
   /* ================================================================== */
 
-  const baristaProduct = await productBySku(tx, '120040001'); // BARISTA BASE - YULAF BAZI (barista mamulü; görünür Excel sayfasında reçetesi yok → aktif BOM'u yok)
+  const baristaProduct = await productBySku(tx, '120700019'); // BARISTA BASE - YULAF BAZI (barista mamulü; görünür Excel sayfasında reçetesi yok → aktif BOM'u yok)
   const p3 = await createProject(tx, {
     name: 'Oat Barista v2', productId: baristaProduct.id, ownerId: arge,
     goal: 'Mevcut yulaf bazlı barista ürününde hurma şurubu oranını azaltıp köpük stabilitesini artırmak.',
@@ -150,12 +150,12 @@ export async function seedRnd(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   }, SYSTEM_ACTOR);
   const p3Cols = new Map((await tx.select().from(rndBoardColumns).where(eq(rndBoardColumns.projectId, p3.id))).map((c) => [c.name, c.id] as const));
 
-  const yulaf = await productBySku(tx, '301060000');
-  const hurma = await productBySku(tx, '302030000');
-  const tuz = await productBySku(tx, '307020000');
-  const kavanoz = await productBySku(tx, '401010000');
-  const kapak = await productBySku(tx, '401020000');
-  const etiket = await productBySku(tx, '401030000');
+  const yulaf = await productBySku(tx, '301700057');
+  const hurma = await productBySku(tx, '302700060');
+  const tuz = await productBySku(tx, '307700076');
+  const kavanoz = await productBySku(tx, '401700081');
+  const kapak = await productBySku(tx, '401700082');
+  const etiket = await productBySku(tx, '401700083');
   const adet = await uomByCode(tx, 'ADET');
 
   const p3v1 = await createTrialRecipe(tx, {

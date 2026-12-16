@@ -47,7 +47,7 @@ card.routes['/onaylar'] = {
       rowCount: 13,
       rowHeights: 'seçili 215,5px + 12x66-67px',
       titleWidth: 306,
-      truncatedTitles: '1/13 (EFT — Kahve Dünyası Yeşil Kahve ve Egzotik Ürünler Ltd. Şti.)',
+      truncatedTitles: '1/13 (EFT — Demo Tedarikçi 06)',
       amountWidth: 112,
       amountRightGap: 144.8,
       overflowX: false,

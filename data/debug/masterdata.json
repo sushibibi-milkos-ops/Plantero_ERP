@@ -1,0 +1,804 @@
+{
+  "dataset": "synthetic-debug-v1",
+  "newRawMaterials": [
+    {
+      "sku": "301700054",
+      "shortCode": "HAM-KYM-01",
+      "name": "Badem",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kuruyemiş Hammaddeleri",
+      "category3": "Badem",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "301700055",
+      "shortCode": "HAM-KYM-02",
+      "name": "Fındık",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kuruyemiş Hammaddeleri",
+      "category3": "Fındık",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "301700056",
+      "shortCode": "HAM-KYM-03",
+      "name": "Kaju",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kuruyemiş Hammaddeleri",
+      "category3": "Kaju",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "301700057",
+      "shortCode": "HAM-KYM-04",
+      "name": "Yulaf",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kuruyemiş Hammaddeleri",
+      "category3": "Yulaf",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "302700060",
+      "shortCode": "HAM-TAT-03",
+      "name": "Hurma Şurubu",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Protein Mix Hammaddeleri",
+      "category3": "Tatlandırıcılar",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "307700076",
+      "shortCode": "HAM-DGR-02",
+      "name": "Deniz Tuzu",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Protein Mix Hammaddeleri",
+      "category3": "Diğer",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "308700077",
+      "shortCode": "HAM-KHV-01",
+      "name": "Kahve Çekirdeği (Yeşil)",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kahve ve Egzotik Hammaddeler",
+      "category3": "Kahve Çekirdeği",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "308700078",
+      "shortCode": "HAM-EGZ-01",
+      "name": "Matcha Tozu (Toptan)",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kahve ve Egzotik Hammaddeler",
+      "category3": "Matcha",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "308700079",
+      "shortCode": "HAM-EGZ-02",
+      "name": "Vanilya Tozu (Toptan)",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kahve ve Egzotik Hammaddeler",
+      "category3": "Vanilya",
+      "uomCode": "KG"
+    },
+    {
+      "sku": "308700080",
+      "shortCode": "HAM-EGZ-03",
+      "name": "Hurma (Kuru, Çekirdeksiz)",
+      "type": "raw_material",
+      "category1": "Hammaddeler",
+      "category2": "Kahve ve Egzotik Hammaddeler",
+      "category3": "Hurma",
+      "uomCode": "KG"
+    }
+  ],
+  "newPackaging": [
+    {
+      "sku": "401700081",
+      "shortCode": "AMB-KVN-01",
+      "name": "Kavanoz 500ml",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Cam / Plastik Ambalaj",
+      "category3": "Kavanoz",
+      "uomCode": "ADET"
+    },
+    {
+      "sku": "401700082",
+      "shortCode": "AMB-KVN-02",
+      "name": "Kapak",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Cam / Plastik Ambalaj",
+      "category3": "Kapak",
+      "uomCode": "ADET"
+    },
+    {
+      "sku": "401700083",
+      "shortCode": "AMB-ETK-01",
+      "name": "Etiket",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Baskı / Etiket",
+      "category3": "Etiket",
+      "uomCode": "ADET"
+    },
+    {
+      "sku": "401700084",
+      "shortCode": "AMB-KOL-01",
+      "name": "Koli 6'lı",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Karton Ambalaj",
+      "category3": "Koli",
+      "uomCode": "ADET"
+    },
+    {
+      "sku": "402700085",
+      "shortCode": "AMB-DYP-01",
+      "name": "Doypack 1kg",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Esnek Ambalaj",
+      "category3": "Doypack",
+      "uomCode": "ADET"
+    },
+    {
+      "sku": "402700086",
+      "shortCode": "AMB-SAS-01",
+      "name": "Saşe 10g",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Esnek Ambalaj",
+      "category3": "Saşe",
+      "uomCode": "ADET"
+    },
+    {
+      "sku": "402700087",
+      "shortCode": "AMB-KRF-01",
+      "name": "Kraft Kahve Torbası 250g",
+      "type": "packaging",
+      "category1": "Ambalaj Malzemeleri",
+      "category2": "Esnek Ambalaj",
+      "category3": "Kraft Torba",
+      "uomCode": "ADET"
+    }
+  ],
+  "locations": [
+    {
+      "code": "DEMO-FAB/GIRIS",
+      "name": "Giriş / Transit",
+      "usage": "transit",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/KARANTINA",
+      "name": "Karantina",
+      "usage": "quarantine",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/RED",
+      "name": "Red",
+      "usage": "rejected",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM",
+      "name": "Hammadde Deposu",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/HAM/R01",
+      "name": "Hammadde Raf 01",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM",
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/HAM/R01/A",
+      "name": "Raf 01 - A Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R01",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R01/B",
+      "name": "Raf 01 - B Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R01",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R01/C",
+      "name": "Raf 01 - C Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R01",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R02",
+      "name": "Hammadde Raf 02",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM",
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/HAM/R02/A",
+      "name": "Raf 02 - A Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R02",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R02/B",
+      "name": "Raf 02 - B Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R02",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R02/C",
+      "name": "Raf 02 - C Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R02",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R03",
+      "name": "Hammadde Raf 03",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM",
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/HAM/R03/A",
+      "name": "Raf 03 - A Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R03",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R03/B",
+      "name": "Raf 03 - B Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R03",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HAM/R03/C",
+      "name": "Raf 03 - C Gözü",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/HAM/R03",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/AMB",
+      "name": "Ambalaj Deposu",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/MAMUL",
+      "name": "Mamul Deposu",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/MAMUL/R01",
+      "name": "Mamul Raf 01",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/MAMUL",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/MAMUL/R02",
+      "name": "Mamul Raf 02",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/MAMUL",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/MAMUL/R03",
+      "name": "Mamul Raf 03",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/MAMUL",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/MAMUL/R04",
+      "name": "Mamul Raf 04",
+      "usage": "internal",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/MAMUL",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/URETIM",
+      "name": "Üretim",
+      "usage": "production",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/URETIM/HAT1",
+      "name": "Hat 1 — Bazlar, Barista & Kremalar",
+      "usage": "production",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/URETIM",
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/URETIM/HAT2",
+      "name": "Hat 2 — Toz Karıştırma & Dolum",
+      "usage": "production",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/URETIM",
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/URETIM/HAT3",
+      "name": "Hat 3 — Saşe / Stick Toz Dolum",
+      "usage": "production",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": "DEMO-FAB/URETIM",
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-FAB/SEVK",
+      "name": "Sevkiyat / Transit",
+      "usage": "transit",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/HURDA",
+      "name": "Hurda",
+      "usage": "scrap",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-FAB/SAYIM",
+      "name": "Sayım Farkı",
+      "usage": "inventory_loss",
+      "warehouseCode": "DEMO-FAB",
+      "parentCode": null,
+      "isPickable": true
+    },
+    {
+      "code": "SUPPLIERS",
+      "name": "Tedarikçiler (Sanal)",
+      "usage": "supplier",
+      "warehouseCode": null,
+      "parentCode": null,
+      "isPickable": false
+    },
+    {
+      "code": "CUSTOMERS",
+      "name": "Müşteriler (Sanal)",
+      "usage": "customer",
+      "warehouseCode": null,
+      "parentCode": null,
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-DEP/MAMUL",
+      "name": "Mamul Deposu",
+      "usage": "internal",
+      "warehouseCode": "DEMO-DEP",
+      "parentCode": null,
+      "isPickable": false
+    },
+    {
+      "code": "DEMO-DEP/MAMUL/R01",
+      "name": "Mamul Raf 01",
+      "usage": "internal",
+      "warehouseCode": "DEMO-DEP",
+      "parentCode": "DEMO-DEP/MAMUL",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-DEP/MAMUL/R02",
+      "name": "Mamul Raf 02",
+      "usage": "internal",
+      "warehouseCode": "DEMO-DEP",
+      "parentCode": "DEMO-DEP/MAMUL",
+      "isPickable": true
+    },
+    {
+      "code": "DEMO-DEP/KARANTINA",
+      "name": "Karantina",
+      "usage": "quarantine",
+      "warehouseCode": "DEMO-DEP",
+      "parentCode": null,
+      "isPickable": true
+    }
+  ],
+  "channels": [
+    {
+      "code": "TRENDYOL",
+      "name": "Trendyol",
+      "kind": "marketplace",
+      "commissionPct": "9",
+      "shippingDeductionPerOrder": "17",
+      "otherDeductionPct": "0",
+      "settlementDays": 21,
+      "currency": "TRY"
+    },
+    {
+      "code": "HEPSIBURADA",
+      "name": "Hepsiburada",
+      "kind": "marketplace",
+      "commissionPct": "10",
+      "shippingDeductionPerOrder": "18",
+      "otherDeductionPct": "0",
+      "settlementDays": 21,
+      "currency": "TRY"
+    },
+    {
+      "code": "SITE",
+      "name": "Kendi Sitemiz (plantero.example)",
+      "kind": "own_site",
+      "commissionPct": "0",
+      "shippingDeductionPerOrder": "0",
+      "otherDeductionPct": "0",
+      "settlementDays": 0,
+      "currency": "TRY"
+    },
+    {
+      "code": "TOPTAN",
+      "name": "Toptan / Fason",
+      "kind": "wholesale",
+      "commissionPct": "0",
+      "shippingDeductionPerOrder": "0",
+      "otherDeductionPct": "0",
+      "settlementDays": 0,
+      "currency": "TRY"
+    },
+    {
+      "code": "MIGROS",
+      "name": "Migros",
+      "kind": "retail_chain",
+      "commissionPct": "0",
+      "shippingDeductionPerOrder": "0",
+      "otherDeductionPct": "0",
+      "settlementDays": 60,
+      "currency": "TRY"
+    },
+    {
+      "code": "IHRACAT",
+      "name": "İhracat",
+      "kind": "export",
+      "commissionPct": "0",
+      "shippingDeductionPerOrder": "0",
+      "otherDeductionPct": "0",
+      "settlementDays": 30,
+      "currency": "EUR"
+    },
+    {
+      "code": "HAMMADDE",
+      "name": "Doğrudan Hammadde Satışı",
+      "kind": "raw_material",
+      "commissionPct": "0",
+      "shippingDeductionPerOrder": "0",
+      "otherDeductionPct": "0",
+      "settlementDays": 0,
+      "currency": "TRY"
+    }
+  ],
+  "priceLists": [
+    {
+      "code": "PERAKENDE",
+      "name": "Perakende / Pazaryeri Fiyat Listesi",
+      "currency": "TRY",
+      "includesVat": true
+    },
+    {
+      "code": "TOPTAN",
+      "name": "Toptan Fiyat Listesi",
+      "currency": "TRY",
+      "includesVat": true
+    },
+    {
+      "code": "IHRACAT",
+      "name": "İhracat Fiyat Listesi (EUR)",
+      "currency": "EUR",
+      "includesVat": false
+    }
+  ],
+  "familyPrices": [
+    {
+      "category2": "Bitkisel Süt Konsantreleri (Bazlar)",
+      "perakende": 120,
+      "toptan": 75,
+      "ihracatEur": 4,
+      "scalesByPackQty": true
+    },
+    {
+      "category2": "Barista Serisi",
+      "perakende": 133,
+      "toptan": 84,
+      "ihracatEur": 5,
+      "scalesByPackQty": false
+    },
+    {
+      "category2": "Protein Tozları",
+      "perakende": 146,
+      "toptan": 93,
+      "ihracatEur": 6,
+      "scalesByPackQty": false
+    },
+    {
+      "category2": "Sürülebilir Ürünler",
+      "perakende": 159,
+      "toptan": 102,
+      "ihracatEur": 7,
+      "scalesByPackQty": false
+    },
+    {
+      "category2": "Toz Kremalar",
+      "perakende": 172,
+      "toptan": 111,
+      "ihracatEur": 8,
+      "scalesByPackQty": false
+    },
+    {
+      "category2": "Kahveler",
+      "perakende": 185,
+      "toptan": 120,
+      "ihracatEur": 9,
+      "scalesByPackQty": false
+    },
+    {
+      "category2": "Egzotik Ürünler",
+      "perakende": 198,
+      "toptan": 129,
+      "ihracatEur": 10,
+      "scalesByPackQty": false
+    }
+  ],
+  "setPrices": {
+    "180700039": 370,
+    "180700040": 425,
+    "180700041": 480,
+    "180700042": 535,
+    "180700043": 590
+  },
+  "suppliers": [
+    {
+      "code": "S-000001",
+      "name": "Demo Tedarikçi 01",
+      "skus": [
+        "301700052",
+        "301700053",
+        "303700061",
+        "303700062",
+        "306700069",
+        "306700070",
+        "306700071",
+        "306700072",
+        "306700073",
+        "306700074",
+        "305700068"
+      ],
+      "leadTimeDays": 18,
+      "priceByKgOrAdet": {
+        "301700052": 380,
+        "301700053": 45,
+        "303700061": 180,
+        "303700062": 220,
+        "305700068": 1500,
+        "306700069": 160,
+        "306700070": 220,
+        "306700071": 300,
+        "306700072": 850,
+        "306700073": 1200,
+        "306700074": 380
+      }
+    },
+    {
+      "code": "S-000002",
+      "name": "Demo Tedarikçi 02",
+      "skus": [
+        "302700058",
+        "302700059",
+        "302700060"
+      ],
+      "leadTimeDays": 15,
+      "priceByKgOrAdet": {
+        "302700058": 120,
+        "302700059": 900,
+        "302700060": 90
+      }
+    },
+    {
+      "code": "S-000003",
+      "name": "Demo Tedarikçi 03",
+      "skus": [
+        "304700063",
+        "304700064",
+        "304700065",
+        "304700066",
+        "304700067",
+        "307700075",
+        "307700076",
+        "308700078",
+        "308700079",
+        "308700080"
+      ],
+      "leadTimeDays": 20,
+      "priceByKgOrAdet": {
+        "304700063": 650,
+        "304700064": 400,
+        "304700065": 210,
+        "304700066": 380,
+        "304700067": 420,
+        "307700075": 260,
+        "307700076": 15,
+        "308700078": 650,
+        "308700079": 900,
+        "308700080": 120
+      }
+    },
+    {
+      "code": "S-000004",
+      "name": "Demo Tedarikçi 04",
+      "skus": [
+        "401700081",
+        "401700082",
+        "401700083",
+        "401700084",
+        "402700085",
+        "402700086",
+        "402700087"
+      ],
+      "leadTimeDays": 12,
+      "priceByKgOrAdet": {
+        "401700081": 8.5,
+        "401700082": 1.2,
+        "401700083": 0.6,
+        "401700084": 4.5,
+        "402700085": 3.2,
+        "402700086": 0.35,
+        "402700087": 2.8
+      }
+    },
+    {
+      "code": "S-000005",
+      "name": "Demo Tedarikçi 05",
+      "skus": [
+        "301700054",
+        "301700055",
+        "301700056",
+        "301700057"
+      ],
+      "leadTimeDays": 10,
+      "priceByKgOrAdet": {
+        "301700054": 180,
+        "301700055": 220,
+        "301700056": 260,
+        "301700057": 45
+      }
+    },
+    {
+      "code": "S-000006",
+      "name": "Demo Tedarikçi 06",
+      "skus": [
+        "308700077"
+      ],
+      "leadTimeDays": 25,
+      "priceByKgOrAdet": {
+        "308700077": 220
+      }
+    }
+  ],
+  "customers": [
+    {
+      "code": "C-000001",
+      "name": "Trendyol Pazaryeri",
+      "channelCode": "TRENDYOL",
+      "termKind": "marketplace_cycle",
+      "termDays": 21,
+      "priceListCode": "PERAKENDE"
+    },
+    {
+      "code": "C-000002",
+      "name": "Hepsiburada Pazaryeri",
+      "channelCode": "HEPSIBURADA",
+      "termKind": "marketplace_cycle",
+      "termDays": 21,
+      "priceListCode": "PERAKENDE"
+    },
+    {
+      "code": "C-000003",
+      "name": "Demo Perakende Müşterisi",
+      "channelCode": "MIGROS",
+      "termKind": "days",
+      "termDays": 60,
+      "priceListCode": "PERAKENDE"
+    },
+    {
+      "code": "C-000004",
+      "name": "Demo Toptan 01",
+      "channelCode": "TOPTAN",
+      "termKind": "cash",
+      "termDays": 0,
+      "priceListCode": "TOPTAN"
+    },
+    {
+      "code": "C-000005",
+      "name": "Demo Toptan 02",
+      "channelCode": "TOPTAN",
+      "termKind": "cash",
+      "termDays": 0,
+      "priceListCode": "TOPTAN"
+    },
+    {
+      "code": "C-000006",
+      "name": "Demo Toptan 03",
+      "channelCode": "TOPTAN",
+      "termKind": "cash",
+      "termDays": 0,
+      "priceListCode": "TOPTAN"
+    },
+    {
+      "code": "C-000007",
+      "name": "Demo İhracat Müşterisi",
+      "channelCode": "IHRACAT",
+      "termKind": "days",
+      "termDays": 30,
+      "country": "DE",
+      "currency": "EUR",
+      "priceListCode": "IHRACAT"
+    },
+    {
+      "code": "C-000008",
+      "name": "Demo Hammadde Müşterisi",
+      "channelCode": "HAMMADDE",
+      "termKind": "cash",
+      "termDays": 0
+    }
+  ]
+}

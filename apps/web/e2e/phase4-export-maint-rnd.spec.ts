@@ -194,7 +194,7 @@ test.describe('Bulgu K1 (DÜZELTİLDİ) — ihracat@ /satis/siparisler "Onayla" 
 
     await loginAs(page, 'ihracat');
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', customerName!.split(' ')[0]!, new RegExp(customerName!.split(' ')[0]!));
+    await comboboxSelect(page, 'Müşteri seçin', customerName!, customerName!);
     await expect(page.getByLabel('Kanal')).toHaveText(/İhracat/);
     await comboboxSelect(page, 'Ürün ara ve ekle…', sku!, sku!);
     await page.getByLabel(/^Miktar/).fill('1');
@@ -287,7 +287,7 @@ test.describe('Akış: İhracat sevkiyat zinciri + kur farkı (phase4)', () => {
     await loginAs(page, 'ihracat');
     await page.goto('/satis/siparisler/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni Sipariş' })).toBeVisible();
-    await comboboxSelect(page, 'Müşteri seçin', ctx.customerName!.split(' ')[0]!, new RegExp(ctx.customerName!.split(' ')[0]!));
+    await comboboxSelect(page, 'Müşteri seçin', ctx.customerName!, ctx.customerName!);
     await expect(page.getByLabel('Kanal')).toHaveText(/İhracat/);
     await comboboxSelect(page, 'Ürün ara ve ekle…', ctx.sku!, ctx.sku!);
     await page.getByLabel(/^Miktar/).fill('200');
@@ -577,10 +577,10 @@ test.describe('Akış: İhracat sevkiyat zinciri + kur farkı (phase4)', () => {
     // tabanlı locator (Playwright'ın strict-mode hata mesajının kendi önerdiği tam eşleşme) kullanılır.
     await page.getByRole('combobox', { name: 'Yön *' }).click();
     await page.getByRole('option', { name: 'Tahsilat (müşteriden alınan)' }).click();
-    await comboboxSelect(page, 'Cari seçin…', ctx.customerName!.split(' ')[0]!, new RegExp(ctx.customerName!.split(' ')[0]!));
+    await comboboxSelect(page, 'Cari seçin…', ctx.customerName!, ctx.customerName!);
     await page.getByLabel('Yöntem').click();
     await page.getByRole('option', { name: 'Havale/EFT' }).click();
-    await comboboxSelect(page, 'Banka hesabı seçin…', 'VKF-TIRE-EUR', /VKF-TIRE-EUR/);
+    await comboboxSelect(page, 'Banka hesabı seçin…', 'DEMO-A-EUR', /DEMO-A-EUR/);
 
     // `FormDate` (`date-field.tsx`) gerçek bir `<FormField>` bağlamında render edilir (K-A11Y
     // istisnası — bkz. `record-payment-form.tsx`), bu yüzden `getByLabel` doğrudan çalışır; alan
@@ -1059,7 +1059,7 @@ test.describe('Akış: Ar-Ge board + reçete + BOM devri (phase4)', () => {
     const statusAfterApprove = psqlOne(`select status from trial_recipe_versions where id = '${ctx.v2Id}'`);
     expect(statusAfterApprove).toBe('approved');
 
-    // "Fıstık Bazı" projesinin (docs/modules/arge.md: "yeni SKU adayı 110050001") seed'de HENÜZ bir
+    // "Fıstık Bazı" projesinin (docs/modules/arge.md: "yeni SKU adayı 110700015") seed'de HENÜZ bir
     // ürüne bağlı productId'si YOK — releaseToBom bu yüzden ilk denemede NoProductLinkedError'a düşer
     // ve UI "Devretmeden önce mevcut bir SKU seçin ya da Ana Veri sihirbazından yeni bir SKU oluşturun"
     // panelini açar (cost-simulator.tsx). Kalıcı yan etkisi olmayan, hiçbir BOM'u/açık iş emri olmayan
@@ -1180,7 +1180,7 @@ test.describe('Kokpit KPI doğrulama (phase4)', () => {
     }
 
     // `getBankSummary` (packages/core/src/cockpit/kpis.ts) tanımıyla birebir: yalnızca aktif TRY
-    // hesaplar toplanır. Bu toplam NEGATİF olabilir (bu seed'de VKF-TIRE-TL ekstre bakiyesi eksi —
+    // hesaplar toplanır. Bu toplam NEGATİF olabilir (bu seed'de DEMO-A-TRY ekstre bakiyesi eksi —
     // gerçek bir işletmede kredili mevduat/nakit açığı normaldir) — `KpiCard`/`MoneyCell` negatif
     // tutarı kırmızı ama DOĞRU basar (bkz. `getMoneyTone`, format.ts). Önceki sürüm burada
     // `toBeGreaterThanOrEqual(0)` bekliyordu — bu YANLIŞ bir varsayımdı (uygulama davranışı değil,
@@ -1262,7 +1262,7 @@ test.describe('Negatifler (phase4)', () => {
 
     await loginAs(page, 'ihracat');
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', customerName!.split(' ')[0]!, new RegExp(customerName!.split(' ')[0]!));
+    await comboboxSelect(page, 'Müşteri seçin', customerName!, customerName!);
     await comboboxSelect(page, 'Ürün ara ve ekle…', sku!, sku!);
     await page.getByLabel(/^Miktar/).fill(String(qty));
     await page.keyboard.press('Tab');

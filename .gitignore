@@ -16,3 +16,11 @@ dump.rdb
 apps/web/e2e/fixtures/ekstre.csv
 apps/web/e2e/fixtures/ekstre.mt940
 artifacts/mobile-audit/
+
+# Generated reviews can capture business data.
+artifacts/critic/
+# Independent sharing copy has its own Git history.
+.private-copy/
+
+# Real import source files and database dumps stay outside Git.
+data/import/

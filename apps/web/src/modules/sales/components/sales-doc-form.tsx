@@ -90,7 +90,7 @@ export function SalesDocForm({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      partnerId: initialPartnerId ?? '', channelId: '', warehouseId: warehouses.find((w) => w.code === 'TIRE')?.id ?? warehouses[0]?.id ?? '',
+      partnerId: initialPartnerId ?? '', channelId: '', warehouseId: warehouses.find((w) => w.code === 'DEMO-FAB')?.id ?? warehouses[0]?.id ?? '',
       priceListId: 'none', orderDate: today, validUntil: '', requestedDeliveryDate: '', paymentTermDays: '0', customerRef: '', note: '', lines: [],
     },
   });

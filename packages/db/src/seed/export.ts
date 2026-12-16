@@ -100,9 +100,9 @@ async function fillDocumentTracking(tx: DbOrTx, shipmentId: string, referenceDat
  * korunur, yalnızca birim ağırlık kaynağı değişir (0 yerine gerçekçi bir sabit).
  */
 const UNIT_NET_WEIGHT_KG: Record<string, string> = {
-  '190010099': '1.0300', // Badem İçeceği 1L UHT (palet) — 1 litre bitkisel içeceğin yaklaşık yoğunluğu
-  '190010001': '1.0300', // Badem İçeceği 1L UHT (tekli) — aynı ürün, farklı SKU/ambalaj
-  '160020001': '0.2500', // Plantero Costa Rica Kahve — standart 250 g perakende paket
+  '190700047': '1.0300', // Badem İçeceği 1L UHT (palet) — 1 litre bitkisel içeceğin yaklaşık yoğunluğu
+  '190700044': '1.0300', // Badem İçeceği 1L UHT (tekli) — aynı ürün, farklı SKU/ambalaj
+  '160700028': '0.2500', // Plantero Costa Rica Kahve — standart 250 g perakende paket
 };
 
 async function fillPackageWeights(tx: DbOrTx, shipmentId: string, summary: SeedSummary): Promise<void> {
@@ -163,10 +163,10 @@ async function seedHsCodes(tx: DbOrTx, summary: SeedSummary): Promise<void> {
  * yalnızca bir UPDATE'tir, şema değişikliği değildir.
  */
 const HS_CODE_PRODUCT_MAP: Array<{ sku: string; hsCode: string }> = [
-  { sku: '190010001', hsCode: '2202.99' }, // Badem İçeceği 1L UHT (tekli) — seedDraftShipment
-  { sku: '190010099', hsCode: '2202.99' }, // Badem İçeceği 1L UHT (palet) — seedCustomsShipment
-  { sku: '190010003', hsCode: '2202.99' }, // Badem İçeceği 1L UHT (3'lü) — seedPendingExportOrder
-  { sku: '160020001', hsCode: '0901.21' }, // Plantero Costa Rica Kahve — SO-2026-000023 (backfillClosedShipment)
+  { sku: '190700044', hsCode: '2202.99' }, // Badem İçeceği 1L UHT (tekli) — seedDraftShipment
+  { sku: '190700047', hsCode: '2202.99' }, // Badem İçeceği 1L UHT (palet) — seedCustomsShipment
+  { sku: '190700045', hsCode: '2202.99' }, // Badem İçeceği 1L UHT (3'lü) — seedPendingExportOrder
+  { sku: '160700028', hsCode: '0901.21' }, // Plantero Costa Rica Kahve — SO-2026-000023 (backfillClosedShipment)
 ];
 
 async function seedProductHsCodes(tx: DbOrTx, summary: SeedSummary): Promise<void> {
@@ -291,10 +291,10 @@ async function backfillClosedShipment(tx: DbOrTx, summary: SeedSummary, ownerId:
 async function seedCustomsShipment(tx: DbOrTx, summary: SeedSummary, ownerId: string | null): Promise<void> {
   const channel = await channelByCode(tx, 'IHRACAT');
   const customer = await partnerByCode(tx, 'C-000007');
-  const warehouse = await warehouseByCode(tx, 'TIRE');
+  const warehouse = await warehouseByCode(tx, 'DEMO-FAB');
   // Palet ambalajlı toptan SKU (480 palet elde) — 40 palet × 420 EUR = 16.800 EUR: ETGB sınırını (15.000 EUR)
   // bilerek aşar, docs/modules/ihracat.md'nin "standart rejim, gümrükte" senaryosunu üretir.
-  const product = await productBySku(tx, '190010099');
+  const product = await productBySku(tx, '190700047');
 
   const { order } = await createSalesDoc(tx, {
     docType: 'order', partnerId: customer.id, channelId: channel.id, warehouseId: warehouse.id,
@@ -338,8 +338,8 @@ async function seedCustomsShipment(tx: DbOrTx, summary: SeedSummary, ownerId: st
 async function seedDraftShipment(tx: DbOrTx, summary: SeedSummary, ownerId: string | null): Promise<void> {
   const channel = await channelByCode(tx, 'IHRACAT');
   const customer = await partnerByCode(tx, 'C-000007');
-  const warehouse = await warehouseByCode(tx, 'TIRE');
-  const product = await productBySku(tx, '190010001');
+  const warehouse = await warehouseByCode(tx, 'DEMO-FAB');
+  const product = await productBySku(tx, '190700044');
 
   const { order } = await createSalesDoc(tx, {
     docType: 'order', partnerId: customer.id, channelId: channel.id, warehouseId: warehouse.id,
@@ -387,8 +387,8 @@ async function seedDraftShipment(tx: DbOrTx, summary: SeedSummary, ownerId: stri
 async function seedPendingExportOrder(tx: DbOrTx, summary: SeedSummary): Promise<void> {
   const channel = await channelByCode(tx, 'IHRACAT');
   const customer = await partnerByCode(tx, 'C-000007');
-  const warehouse = await warehouseByCode(tx, 'TIRE');
-  const product = await productBySku(tx, '190010003'); // Badem İçeceği 1L UHT (3'lü) — stock seed'te mevcut stoklu
+  const warehouse = await warehouseByCode(tx, 'DEMO-FAB');
+  const product = await productBySku(tx, '190700045'); // Badem İçeceği 1L UHT (3'lü) — stock seed'te mevcut stoklu
 
   const { order } = await createSalesDoc(tx, {
     docType: 'order', partnerId: customer.id, channelId: channel.id, warehouseId: warehouse.id,

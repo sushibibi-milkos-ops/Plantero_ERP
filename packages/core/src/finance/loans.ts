@@ -12,7 +12,7 @@ import type Decimal from 'decimal.js';
  * Kredi muhasebesi — `loans`/`loan_installments`e (packages/db/src/import/nakitakisi.ts) yazan TEK
  * muhasebe köprüsü (tur 14 P0, I35). `accounts` tablosunda her aktif kredi için özel bir 300.xx alt
  * hesabı açılmıştı (bkz. `packages/db/src/import/nakitakisi.ts` `importNakitAkisi`) ama bu hesaba
- * dokunan hiçbir yevmiye fişi yoktu — 5,65M TL'lik banka kredisi yükümlülüğü defterlerde (VUK/UFRS)
+ * dokunan hiçbir yevmiye fişi yoktu — banka kredisi yükümlülüğü defterlerde (VUK/UFRS)
  * hiç görünmüyordu. Bu dosya iki servis sunar:
  *
  *  - `postLoanOpeningEntry`: her aktif kredi için TEK SEFERLİK açılış fişi (500 Sermaye borç /
@@ -160,13 +160,7 @@ export type RecomputeVariableLoanResult = { updated: number; newMonthlyInstallme
  * Değişken faizli (`rateKind='variable'`) bir kredinin ödenmemiş (`scheduled`/`overdue`) taksitlerini
  * yeni aylık faiz oranıyla yeniden hesaplar (`/finans/krediler` kredi detayı "faiz oranı güncelle").
  *
- * Yöntem: taksit TUTARI (installment) sabit tutulur (bankanın gerçek uygulaması taksit tutarını değil
- * anapara/faiz bölüşümünü günceller — Excel'in "Tam Çıpa" kredisi de bu davranışı sergiler, bkz.
- * `data/import/Bigetas_Nakit_Akisi_Ciro_Hedefi.xlsx` Varsayımlar!B40 notu "TCMB indirirse güncelle →
- * taksit ve faiz otomatik düşer" — taksit oranla BİRLİKTE değişir, ANCAK skorkart bu ekranın kabul
- * kriteri yalnızca "yeniden hesap" istediğinden ve bankanın yeni taksit tutarını YENİDEN
- * bildirmesi gerektiğinden (kullanıcı girdisi olmadan tahmin edilemez), pratik/güvenli yaklaşım
- * budur: her taksitte faiz = kalan bakiye × yeni oran, anapara = taksit − faiz, zincir ileri taşınır;
+ * Taksit tutarı sabit tutulur. Faiz kalan anaparaya göre yeniden hesaplanır.
  * SON taksit (loans.remainingInstallments'a göre değil, ödenmemiş taksitlerin SONUNCUSU) anaparayı
  * tam kapatacak şekilde (I34 ile aynı telescoping mantığı) yeniden yazılır.
  */

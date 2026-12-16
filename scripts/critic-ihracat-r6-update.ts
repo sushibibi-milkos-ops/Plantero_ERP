@@ -75,7 +75,7 @@ R['/ihracat/sevkiyatlar/[id]'].open = [
 
 R['/ihracat/sevkiyatlar/yeni'].round = 6;
 R['/ihracat/sevkiyatlar/yeni'].scoreNotes =
-  'Tur 5→6: 60 → 60. Yeniden ölçüldü: 1440 ve 390\'da scrollWidth=clientWidth, tek kolon form + yapışkan eylem çubuğu, h1 24/600 → 20/600. Tur 4\'te bu yüzeyde açılan ortak bileşen bulgusu shell-combobox-option-touch-01 KAPANMIŞ doğrulandı: 390px\'te sipariş combobox seçeneği yüksekliği 44px (probe-ihracat-r6b.ts comboOptions), seçenek metni "SO-2026-000033 — BioGrün Handels GmbH · €216,00" (tr-TR, 2 basamak, doğru para birimi). Yeni bulgu yok.';
+  'Tur 5→6: 60 → 60. Yeniden ölçüldü: 1440 ve 390\'da scrollWidth=clientWidth, tek kolon form + yapışkan eylem çubuğu, h1 24/600 → 20/600. Tur 4\'te bu yüzeyde açılan ortak bileşen bulgusu shell-combobox-option-touch-01 KAPANMIŞ doğrulandı: 390px\'te sipariş combobox seçeneği yüksekliği 44px (probe-ihracat-r6b.ts comboOptions), seçenek metni "SO-2026-000033 — Demo İhracat Müşterisi · €216,00" (tr-TR, 2 basamak, doğru para birimi). Yeni bulgu yok.';
 
 R['/ihracat/belgeler'].round = 6;
 R['/ihracat/belgeler'].scoreNotes =

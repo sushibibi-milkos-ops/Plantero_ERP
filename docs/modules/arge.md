@@ -8,5 +8,5 @@ Route `/arge`, izinler `rnd.*`, core `packages/core/src/rnd/**`, web `apps/web/s
 4. `/arge/receteler` — tüm deneme reçeteleri listesi (proje, versiyon, durum, maliyet).
 
 Core: `rnd/board.ts` (`moveCard`, `reorderColumn`, ...), `rnd/trials.ts` (`simulateCost`, `createVersion`, `submitForApproval`, `releaseToBom`).
-Seed: 3 proje (Fıstık Bazı — yeni SKU adayı 110050001; Şekersiz Protein — mevcut ürün; Oat Barista v2), board kartları her kolonda, 2-3 reçete versiyonu (biri onaylanıp BOM'a devrolmuş: masterdata'da o BOM `sourceTrialVersionId` dolu).
+Seed: 3 proje (Fıstık Bazı — yeni SKU adayı 110700015; Şekersiz Protein — mevcut ürün; Oat Barista v2), board kartları her kolonda, 2-3 reçete versiyonu (biri onaylanıp BOM'a devrolmuş: masterdata'da o BOM `sourceTrialVersionId` dolu).
 Kabul: kart sürükleme kalıcı; maliyet simülasyonu = Σ miktar × maliyet ÷ (batch × verim) + genel gider (test); devir sonrası BOM aktif ve iş emri açılabilir.

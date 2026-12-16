@@ -4,7 +4,7 @@ import { withRollback } from '../__tests__/helpers.js';
 
 describe('masterdata/partners — VKN/TCKN doğrulama ve cari kodu', () => {
   it('validateTaxNumber: 10 hane VKN kabul edilir, boş alan geçerlidir', () => {
-    expect(validateTaxNumber('1700727314').valid).toBe(true); // Plantero VKN (docs/ARCHITECTURE.md)
+    expect(validateTaxNumber('0000000000').valid).toBe(true); // biçim kontrolü için sentetik değer
     expect(validateTaxNumber(null).valid).toBe(true);
     expect(validateTaxNumber('123').valid).toBe(false);
     expect(validateTaxNumber('abcdefghij').valid).toBe(false);

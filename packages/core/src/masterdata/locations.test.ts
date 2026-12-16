@@ -35,11 +35,11 @@ describe('masterdata/locations — lokasyon ağacı', () => {
 
   it('getLocationTree: gerçek seed verisiyle Tire deposu ağacı döner ve kökler ilk seviyeyi kapsar', async () => {
     await withRollback(async (tx) => {
-      const [tire] = await tx.select().from(warehouses).where(eq(warehouses.code, 'TIRE')).limit(1);
+      const [tire] = await tx.select().from(warehouses).where(eq(warehouses.code, 'DEMO-FAB')).limit(1);
       if (!tire) return; // seed henüz çalışmamışsa testi atla
       const tree = await getLocationTree(tx, tire.id);
       expect(tree.length).toBeGreaterThan(0);
-      const ham = tree.find((n) => n.code === 'TIRE/HAM');
+      const ham = tree.find((n) => n.code === 'DEMO-FAB/HAM');
       expect(ham).toBeTruthy();
       expect(ham!.children.length).toBeGreaterThan(0);
       // Üst düğümün toplamı en az kendi alt düğümlerinin toplamı kadardır

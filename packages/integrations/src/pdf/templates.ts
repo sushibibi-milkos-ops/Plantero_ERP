@@ -75,7 +75,7 @@ export function purchaseOrderHtml(input: PurchaseOrderHtmlInput): string {
 
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8" /><style>${baseStyles()}</style></head><body>
     <div class="header">
-      <div><h1>Plantero — Satın Alma Siparişi</h1><div class="muted">Bigetaş Biyoteknoloji A.Ş.</div></div>
+      <div><h1>Plantero — Satın Alma Siparişi</h1></div>
       <div class="meta">
         <div><strong>${escapeHtml(input.docNo)}</strong></div>
         <div>Sipariş Tarihi: ${formatDateTr(input.orderDate)}</div>
@@ -139,7 +139,7 @@ export function proformaHtml(input: ProformaHtmlInput): string {
 
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8" /><style>${baseStyles()}</style></head><body>
     <div class="header">
-      <div><h1>Plantero — Proforma Fatura</h1><div class="muted">Bigetaş Biyoteknoloji A.Ş.</div></div>
+      <div><h1>Plantero — Proforma Fatura</h1></div>
       <div class="meta">
         <div><strong>${escapeHtml(input.docNo)}</strong></div>
         <div>Teklif Tarihi: ${formatDateTr(input.quoteDate)}</div>
@@ -193,7 +193,7 @@ export function packingListHtml(input: PackingListHtmlInput): string {
 
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8" /><style>${baseStyles()}</style></head><body>
     <div class="header">
-      <div><h1>Plantero — Çeki Listesi / İrsaliye</h1><div class="muted">Bigetaş Biyoteknoloji A.Ş.</div></div>
+      <div><h1>Plantero — Çeki Listesi / İrsaliye</h1></div>
       <div class="meta">
         <div><strong>${escapeHtml(input.docNo)}</strong></div>
         <div>Sevk Tarihi: ${formatDateTr(input.shipDate)}</div>

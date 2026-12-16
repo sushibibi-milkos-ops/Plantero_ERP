@@ -13,7 +13,7 @@ const computeMode = (): IntegrationMode => (process.env.OPEN_BANKING_API_KEY ? '
 const MAX_SANDBOX_DAYS = 30;
 
 const INBOUND_DESCRIPTIONS = [
-  'Havale Gelen - Migros Ticaret A.Ş.',
+  'Havale Gelen - Demo Perakende Müşterisi',
   'EFT Gelen - CarrefourSA Carrefour Sabancı Tic. Merkezi',
   'Havale Gelen - Şok Marketler Tic. A.Ş.',
   'Trendyol Hakediş Ödemesi',

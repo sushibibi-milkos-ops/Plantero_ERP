@@ -19,7 +19,7 @@ export default async function MachinesPage() {
 
   return (
     <>
-      <PageHeader title="Makineler" description={`${machines.length} makine kartı — kapasite raporu ekipmanları`} />
+      <PageHeader title="Makineler" description={`${machines.length} makine kartı — sentetik ekipmanlar`} />
       {/* Kök neden (Tur 4 P1 bakim-makineler-05/06): bu şerit uygulamadaki 154 KpiCard kullanımı
           içinde `variant="strip"` KULLANMAYAN ve `icon=` taşıyan tek yerdi (279×136px ızgara kartı +
           süs ikonu) — /bakim/oee dahil her modül KpiStripRow + variant="strip" kullanıyor. Etiketin

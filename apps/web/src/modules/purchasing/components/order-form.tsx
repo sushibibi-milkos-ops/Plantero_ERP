@@ -60,7 +60,7 @@ export function PurchaseOrderForm({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      warehouseId: warehouses.find((w) => w.code === 'TIRE')?.id ?? warehouses[0]?.id ?? '',
+      warehouseId: warehouses.find((w) => w.code === 'DEMO-FAB')?.id ?? warehouses[0]?.id ?? '',
       partnerId: '', expectedDate: '', note: '', lines: [],
     },
   });

@@ -5,7 +5,7 @@ import { products, productBarcodes, productCategories, skuSegments, uoms, type p
 
 /**
  * Plantero Ana Veri (Konuşan Kod) Excel içe aktarımı.
- * Kaynak: data/import/Plantero_AnaVeri_KonusanKod.xlsx — 'Ana Veri' + 'Kod Yapısı' sayfaları.
+ * Sayfalar: 'Ana Veri' ve 'Kod Yapısı'.
  *
  * Konuşan kod: SKU 9 hane T·AA·BB·CC·PP
  *   T (1. hane)  : 1 mamul, 2 yarı mamul (rezerve), 3 hammadde, 4 ambalaj (rezerve), 8 teknik ekipman, 9 demirbaş
@@ -130,7 +130,7 @@ export type ParsedSegment = {
 const isPromoSku = (sku: string) => sku.startsWith('170');
 
 /** Tek bir Ana Veri satırından ParsedProduct türetir (saf; DB erişimi yok). */
-function buildParsedProduct(rowNo: number, raw: Record<string, unknown>, warnings: string[]): ParsedProduct | null {
+export function buildParsedProduct(rowNo: number, raw: Record<string, unknown>, warnings: string[]): ParsedProduct | null {
   const sku = cellText(raw.sku);
   const name = cellText(raw.name);
   if (!sku || !name) {

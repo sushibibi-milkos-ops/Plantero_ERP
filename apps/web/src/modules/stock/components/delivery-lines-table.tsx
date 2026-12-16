@@ -82,7 +82,7 @@ export function DeliveryLinesTable({ lines }: { lines: DeliveryLineRow[] }) {
       // Kök neden (Tur 5 P1): bu sütun mobil `meta.mobile` işaretlemiyordu, bu yüzden mobil kartın
       // ortak `<dl>` alanına (mobile-cards.tsx) düşüyordu — orada ETİKET küçülür/kırpılır, DEĞER
       // küçülmez (para değerlerinin kırpılmasını önlemek için Tur 4'te bilerek böyle kurulmuştu).
-      // Kısa sayısal değerler için bu doğru, ama uzun bir lokasyon kodu ("TIRE/MAMUL/R01") için ters
+      // Kısa sayısal değerler için bu doğru, ama uzun bir lokasyon kodu ("DEMO-FAB/MAMUL/R01") için ters
       // yönde kırılıyordu: etiket "Kayn…"e kesiliyor, DEĞER kart kenarını taşıyordu. İki parçalı
       // düzeltme: başlık kısaltıldı ("Kaynak" — artık kırpma gerekmez) ve değere yerel sabit
       // `max-w` + `truncate` verildi (paylaşılan `dd`nin `shrink-0` davranışını değiştirmeden, yalnızca

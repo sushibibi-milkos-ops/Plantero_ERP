@@ -213,7 +213,7 @@ export const locationUsageEnum = pgEnum('location_usage', ['internal', 'quaranti
 
 export const warehouses = pgTable('warehouses', {
   id: id(),
-  code: text('code').notNull(), // TIRE, BUCA
+  code: text('code').notNull(), // DEMO-FAB, DEMO-DEP
   name: text('name').notNull(),
   address: text('address'),
   isProduction: boolean('is_production').notNull().default(false),
@@ -225,9 +225,9 @@ export const locations = pgTable('locations', {
   id: id(),
   warehouseId: uuid('warehouse_id').references(() => warehouses.id),
   parentId: uuid('parent_id'),
-  code: text('code').notNull(), // TIRE/HAM/R01/A, TIRE/KARANTINA, TIRE/URETIM/HAT1
+  code: text('code').notNull(), // DEMO-FAB/HAM/R01/A, DEMO-FAB/KARANTINA, DEMO-FAB/URETIM/HAT1
   name: text('name').notNull(),
-  /** Tam yol: "TIRE/HAM/R01/A" — ağaç sorguları için */
+  /** Tam yol: "DEMO-FAB/HAM/R01/A" — ağaç sorguları için */
   path: text('path').notNull(),
   usage: locationUsageEnum('usage').notNull().default('internal'),
   /** Raf/koridor/sıra bilgileri */
@@ -251,7 +251,7 @@ export const bomStatusEnum = pgEnum('bom_status', ['draft', 'active', 'archived'
 
 export const boms = pgTable('boms', {
   id: id(),
-  code: text('code').notNull(), // BOM-110010001-v3
+  code: text('code').notNull(), // BOM-110700001-v3
   productId: uuid('product_id').notNull().references(() => products.id),
   version: integer('version').notNull().default(1),
   name: text('name'),

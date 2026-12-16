@@ -21,7 +21,7 @@ import { loginAs, type TestRole } from './fixtures/auth';
  * (`packages/db/src/seed/quality.ts` başlık yorumu bunu açıkça belirtiyor) — bu yüzden normal PO→mal
  * kabul akışı kendiliğinden bir "QC gerektiren hammadde" satırı üretmez. Bu test, akışın gerektirdiği
  * ön koşulu var olan bir ürün master data ekranı üzerinden (yeni bir bileşen/kod eklemeden, yalnızca
- * `/ana-veri/urunler` "Düzenle" formu ile) kurar: Kaju (301050000) ve Bromelain (306050000) için
+ * `/ana-veri/urunler` "Düzenle" formu ile) kurar: Kaju (301700056) ve Bromelain (306700073) için
  * "Girişte kalite kontrol zorunlu" açılır.
  *
  * İkinci kritik önkoşul: kritik stok motorunun ilk çalıştırmada HANGİ kalemleri kritik bulacağı seed'in
@@ -29,7 +29,7 @@ import { loginAs, type TestRole } from './fixtures/auth';
  * ona, yoksa `available <= minQty` düşüşüne bakar — bkz. `packages/core/src/purchasing/replenishment.ts`).
  * Testin "beyaz listeli tedarikçi otomatik gönderildi" / "diğeri onay kuyruğunda bekliyor" adımlarını
  * seed'in o anki tüketim durumuna bağımlı kılmamak için, motoru çalıştırmadan ÖNCE iki kritik stok
- * kuralı (Kaju — beyaz liste DIŞI; Etiket 401030000 — zaten beyaz listeli) "Kuralı düzenle" drawer'ı
+ * kuralı (Kaju — beyaz liste DIŞI; Etiket 401700083 — zaten beyaz listeli) "Kuralı düzenle" drawer'ı
  * üzerinden (gerçek bir kullanıcı eylemi, kod değişikliği değil) kritik olacak şekilde güncellenir:
  * min/maks stok çok yükseğe çekilir (`available <= minQty` dalı her koşulda tetiklenir) VE lead time
  * çok yükseğe çekilir (tüketim geçmişi olsa bile `daysOfCover < leadTimeDays` dalı da tetiklenir) —
@@ -152,10 +152,10 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
   });
 
   test('Adım 0 — /ana-veri/urunler: Kaju + Bromelain için "Girişte kalite kontrol zorunlu" açılır (seed hiçbir üründe bunu açmıyor)', async () => {
-    ctx.kajuId = psqlOne("select id from products where sku = '301050000'")!;
-    ctx.bromelainId = psqlOne("select id from products where sku = '306050000'")!;
-    expect(ctx.kajuId, 'Seed: Kaju (301050000) bulunmalı').toBeTruthy();
-    expect(ctx.bromelainId, 'Seed: Bromelain (306050000) bulunmalı').toBeTruthy();
+    ctx.kajuId = psqlOne("select id from products where sku = '301700056'")!;
+    ctx.bromelainId = psqlOne("select id from products where sku = '306700073'")!;
+    expect(ctx.kajuId, 'Seed: Kaju (301700056) bulunmalı').toBeTruthy();
+    expect(ctx.bromelainId, 'Seed: Bromelain (306700073) bulunmalı').toBeTruthy();
 
     await loginAs(page, 'admin');
     for (const id of [ctx.kajuId, ctx.bromelainId]) {
@@ -190,12 +190,12 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     }
     await expect(onlyCriticalCheckbox).toHaveAttribute('aria-checked', 'false');
 
-    const etiketId = psqlOne("select id from products where sku = '401030000'")!;
-    expect(etiketId, 'Seed: Etiket (401030000, beyaz listeli kritik stok kuralı) bulunmalı').toBeTruthy();
+    const etiketId = psqlOne("select id from products where sku = '401700083'")!;
+    expect(etiketId, 'Seed: Etiket (401700083, beyaz listeli kritik stok kuralı) bulunmalı').toBeTruthy();
     const t0 = new Date();
 
-    await editReorderRule(page, '301050000', { minQty: '999999', maxQty: '1000000', leadTimeDays: '3650' });
-    await editReorderRule(page, '401030000', { minQty: '999999', maxQty: '1000000', leadTimeDays: '3650', autoOrderMaxAmount: '50000000' });
+    await editReorderRule(page, '301700056', { minQty: '999999', maxQty: '1000000', leadTimeDays: '3650' });
+    await editReorderRule(page, '401700083', { minQty: '999999', maxQty: '1000000', leadTimeDays: '3650', autoOrderMaxAmount: '50000000' });
 
     await page.getByRole('button', { name: 'Motoru çalıştır' }).click();
     await expect(page.getByText(/^Motor çalıştı:/)).toBeVisible({ timeout: 20_000 });
@@ -283,7 +283,7 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     await page.getByLabel('Birim maliyet').fill('260');
     await page.getByLabel('Tedarikçi lot no').fill(kajuLotNo);
     await fillDateField(page, 'SKT', trDate(300));
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/KARANTINA', 'TIRE/KARANTINA');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/KARANTINA', 'DEMO-FAB/KARANTINA');
 
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
@@ -300,18 +300,18 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     ctx.qcCheckId1 = check![0];
   });
 
-  test('Adım 3b — /depo/mal-kabul/yeni (POsuz): Bromelain (Proteinsan) ile ikinci bir mal kabul, aynı şekilde karantinaya girer', async () => {
+  test('Adım 3b — /depo/mal-kabul/yeni (POsuz): Bromelain (Demo Tedarikçi 01) ile ikinci bir mal kabul, aynı şekilde karantinaya girer', async () => {
     const bromelainLotNo = `QA3-BR-${RUN}`;
     await page.goto('/depo/mal-kabul/yeni');
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Proteinsan', /Proteinsan/);
-    await comboboxSelect(page, 'Ürün ara ve ekle…', '306050000', /Bromelain/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 01', /Demo Tedarikçi 01/);
+    await comboboxSelect(page, 'Ürün ara ve ekle…', '306700073', '306700073');
     await expect(page.getByText('Karantina', { exact: true }).first()).toBeVisible();
 
     await page.getByLabel(/^Miktar/).fill('10');
     await page.getByLabel('Birim maliyet').fill('1200');
     await page.getByLabel('Tedarikçi lot no').fill(bromelainLotNo);
     await fillDateField(page, 'SKT', trDate(300));
-    await comboboxSelect(page, 'Lokasyon', 'TIRE/KARANTINA', 'TIRE/KARANTINA');
+    await comboboxSelect(page, 'Lokasyon', 'DEMO-FAB/KARANTINA', 'DEMO-FAB/KARANTINA');
 
     await page.getByRole('button', { name: 'Kabul et' }).click();
     await page.waitForURL(/\/depo\/mal-kabul\/[0-9a-f-]{36}$/);
@@ -326,7 +326,7 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     ctx.qcCheckId2 = check[0];
   });
 
-  test('Adım 4 — /kalite/kontroller: Kaju kontrolünü Reddet (lot → TIRE/RED, değersiz hareket)', async () => {
+  test('Adım 4 — /kalite/kontroller: Kaju kontrolünü Reddet (lot → DEMO-FAB/RED, değersiz hareket)', async () => {
     page = await switchRole(browser, page, 'kalite');
     await page.goto('/kalite/kontroller');
     await expect(page.getByRole('heading', { name: 'Kalite Kontrolleri' })).toBeVisible();
@@ -396,9 +396,9 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     expect(move[0], 'quarantine_release değersiz olmalı — journal_entry_id NULL').toBeFalsy();
   });
 
-  test('Adım 5 — /kalite/tedarikci-skoru: Anadolu Kuruyemiş skoru bu dönem için düştü (ret oranı arttı)', async () => {
+  test('Adım 5 — /kalite/tedarikci-skoru: Demo Tedarikçi 05 skoru bu dönem için düştü (ret oranı arttı)', async () => {
     ctx.supplierS5Id = psqlOne("select id from partners where code = 'S-000005'")!;
-    expect(ctx.supplierS5Id, 'Seed: S-000005 (Anadolu Kuruyemiş) bulunmalı').toBeTruthy();
+    expect(ctx.supplierS5Id, 'Seed: S-000005 (Demo Tedarikçi 05) bulunmalı').toBeTruthy();
 
     const beforeRow = psqlRows(`select qc_checks, qc_passed, score from supplier_scores where partner_id='${ctx.supplierS5Id}' and period='${currentPeriod}'`)[0];
     ctx.scoreBefore = beforeRow ? { qcChecks: Number(beforeRow[0]), qcPassed: Number(beforeRow[1]), score: Number(beforeRow[2]) } : null;
@@ -426,13 +426,13 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     expect(after.qcPassed).toBe(ctx.scoreBefore?.qcPassed ?? 0);
     if (ctx.scoreBefore) expect(after.score).toBeLessThanOrEqual(ctx.scoreBefore.score);
 
-    await page.getByPlaceholder('Tedarikçi ara…').fill('Anadolu');
+    await page.getByPlaceholder('Tedarikçi ara…').fill('Demo Tedarikçi 05');
     // NOT (Tur 2 güncellemesi): "KPI şeridi ... variant=strip'e taşındı" düzeltmesi artık ekranda ayrıca
     // bir "en düşük skor" özet kartı gösteriyor — tam da bu adımda skorunu düşürdüğümüz tedarikçi orada
     // da adıyla görünüyor, bu yüzden paylaşılan `visibleText` (tabloyla + kartla) İKİ eşleşmeye çarpıp
     // strict-mode ihlali veriyordu (canlı yakalandı). Arama sonucu doğrulaması burada özellikle TABLO
     // hücresine daraltılır.
-    await expect(page.getByRole('cell', { name: /Anadolu Kuruyemiş/ }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /Demo Tedarikçi 05/ }).filter({ visible: true })).toBeVisible();
   });
 
   test('Adım 6 — /kalite/izlenebilirlik: seed\'deki sevk edilmiş bir mamul lotu — geri (iş emri→hammadde→mal kabul/tedarikçi) ve ileri (sevkiyat→müşteri) zincir, miktar dengesi', async () => {
@@ -622,7 +622,7 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     page = await switchRole(browser, page, 'admin');
     const orderQty = Math.floor(availBefore) + 15;
     await page.goto('/satis/siparisler/yeni');
-    await comboboxSelect(page, 'Müşteri seçin', 'Doğal Yaşam', /Doğal Yaşam Market/);
+    await comboboxSelect(page, 'Müşteri seçin', 'Demo Toptan 02', /Demo Toptan 02/);
     await comboboxSelect(page, 'Ürün ara ve ekle…', sku, productName);
     await page.getByLabel(/^Miktar/).fill(String(orderQty));
     await page.keyboard.press('Tab');
@@ -737,7 +737,7 @@ test.describe('Mobil/Tablet geçişler (phase3)', () => {
     await expect(page.getByRole('heading', { name: 'Yeni Mal Kabul' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await comboboxSelect(page, 'Tedarikçi seçin', 'Anadolu', /Anadolu Kuruyemiş/);
+    await comboboxSelect(page, 'Tedarikçi seçin', 'Demo Tedarikçi 05', /Demo Tedarikçi 05/);
     await expect(page.getByRole('combobox').filter({ hasText: 'Ürün ara ve ekle…' })).toBeVisible();
     await ctxB.close();
   });

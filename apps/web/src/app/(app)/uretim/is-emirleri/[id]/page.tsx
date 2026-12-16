@@ -39,7 +39,7 @@ export default async function WorkOrderDetailPage({ params }: { params: Promise<
         }
       >
         {/* max-sm:before:content-none + max-sm:flex-col: pseudo-element ayraç mobilde şerit sarınca
-            satır başında öksüz kalıyordu ("· Depo TIRE" 2. satırda başlıyordu, Tur 2 bulgusu) —
+            satır başında öksüz kalıyordu ("· Depo DEMO-FAB" 2. satırda başlıyordu, Tur 2 bulgusu) —
             mobilde dikey düzene geçilip ayraç tamamen kapatılır, masaüstünde nokta ayraç korunur. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] max-sm:flex-col max-sm:items-start max-sm:gap-y-1 [&>*:not(:first-child)]:before:mr-3 [&>*:not(:first-child)]:before:text-border [&>*:not(:first-child)]:before:content-['·'] max-sm:[&>*:not(:first-child)]:before:content-none">
           <StatusBadge status={wo.status} kind="work_order" size="md" />

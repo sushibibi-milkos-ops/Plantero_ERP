@@ -5,8 +5,7 @@ import type { DbOrTx } from '../client.js';
 import { loans, loanInstallments, fixedExpenses, cashflowAssumptions, channelAssumptions, accounts, bankAccounts, salesChannels } from '../schema/index.js';
 
 /**
- * Bigetaş Nakit Akışı & Ciro Hedefi Excel içe aktarımı.
- * Kaynak: data/import/Bigetas_Nakit_Akisi_Ciro_Hedefi.xlsx — 'Krediler', 'Kredi Takvimi', 'Varsayımlar' sayfaları.
+ * Nakit akışı Excel içe aktarımı. Sayfalar: 'Krediler', 'Kredi Takvimi', 'Varsayımlar' sayfaları.
  * Excel formüllü hücreler exceljs'de `{ formula, result }` olarak gelir — cached `result` kullanılır.
  */
 
@@ -329,11 +328,12 @@ export type ImportNakitAkisiResult = {
   channelAssumptions: number;
 };
 
-/** Banka adından bank_accounts eşlemesi (Vakıfbank TL / QNB TL) */
 async function resolveBankAccountId(db: DbOrTx, bankName: string): Promise<string | null> {
-  const like = bankName.toLocaleUpperCase('tr-TR').includes('QNB') ? 'QNB' : 'Vakıfbank';
   const rows = await db.select({ id: bankAccounts.id, bankName: bankAccounts.bankName, currency: bankAccounts.currency }).from(bankAccounts);
-  const match = rows.find((r) => r.bankName.includes(like) && r.currency === 'TRY');
+  const name = bankName.trim().toLocaleLowerCase('tr-TR');
+  const banks = rows.filter((row) => row.currency === 'TRY');
+  const match = banks.find((row) => row.bankName.trim().toLocaleLowerCase('tr-TR') === name)
+    ?? banks.find((row) => name.includes(row.bankName.trim().toLocaleLowerCase('tr-TR')));
   return match?.id ?? null;
 }
 

@@ -32,7 +32,7 @@ allocated AS (
   -- (ihracat) faturada `recordPayment` (packages/core/src/finance/payments.ts, satır ~185-206) tahsis
   -- edilen kısmın kur farkını AYRI bir yevmiye fişiyle (ref_type='payment', AYNI ref_id) 120 hesabına
   -- +fx_difference (debit−credit) net etkiyle ekliyor — bu, ana tahsilat fişinin (amount_try kadar kredi)
-  -- yanında EK bir 120 hareketi. Canlı doğrulama: BioGrün Handels GmbH (`8ec92fa6-...`, EUR ihracat
+  -- yanında EK bir 120 hareketi. Canlı doğrulama: Demo İhracat Müşterisi (`8ec92fa6-...`, EUR ihracat
   -- müşterisi), fatura kuru 37,20 / tahsilat kuru 38,50 — `PAY-2026-000010` amount_try=10.395,00,
   -- fx_difference=+351,00 (lehte). Eski formül yalnızca `amount_try`yi düşüyordu → computed=-351,00,
   -- gerçek bakiye (hem partners.balance hem 120 ledger) ise 0,00 (fatura 10.044,00 tam kapandı) — I9

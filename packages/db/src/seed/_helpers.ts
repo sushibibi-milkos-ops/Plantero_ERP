@@ -6,13 +6,14 @@ export function log(section: string, message: string): void {
   console.log(`[seed:${section}] ${message}`);
 }
 
-/** Proje köküne göre data/import dosya yolu (packages/db içinden 2 seviye yukarı). */
-export function dataImportPath(fileName: string): string {
-  return path.resolve(import.meta.dirname, '../../../../data/import', fileName);
-}
-
-export async function readImportFile(fileName: string): Promise<Buffer> {
-  return readFile(dataImportPath(fileName));
+/** Read repository-owned synthetic fixtures, separately from user imports. */
+export async function readDebugFixture<T extends object>(name: string): Promise<T> {
+  const file = path.resolve(import.meta.dirname, '../../../../data/debug', `${name}.json`);
+  const data = JSON.parse(await readFile(file, 'utf8')) as T & { dataset?: unknown };
+  if (data?.dataset !== 'synthetic-debug-v1') {
+    throw new Error(`Expected a synthetic debug fixture: ${file}`);
+  }
+  return data;
 }
 
 /** Seed sonunda tablo → satır sayısı özeti biriktirici */

@@ -1,34 +1,24 @@
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import Decimal from 'decimal.js';
 import type { DbOrTx } from '../client.js';
-import { products, productCategories, uoms, partners, supplierProducts, productionLines, boms } from '../schema/index.js';
-import { SYSTEM_ACTOR, writeAudit, createBomVersion, activateBom, rollupBomCost, updateProduct } from '@plantero/core';
-import { parseUretimBom } from '../import/uretim-bom.js';
-import { buildBomPlan, type PlanBom, type PlanItem, type UretimBomPlan } from '../import/uretim-bom-plan.js';
-import { CONCENTRATE_RENAMES, CONCENTRATE_RENAME_REASON } from '../import/konsantre-adlari.js';
-import { log, readImportFile, type SeedSummary } from './_helpers.js';
+import { products, productCategories, uoms, productionLines, boms } from '../schema/index.js';
+import { SYSTEM_ACTOR, writeAudit, createBomVersion, activateBom, rollupBomCost } from '@plantero/core';
+import { log, readDebugFixture, type SeedSummary } from './_helpers.js';
 
-/**
- * Üretim Ana Excel'inden (data/import/Plantero_Uretim_Ana_Excel.xlsx) çok seviyeli ürün ağacı aktarımı.
- *
- *  0. Ürün hiyerarşisi (kullanıcı kararı, A16): satılabilir konsantre mamullerin adı "X BAZI" → "X Sütü Konsantresi"
- *     (hammadde BADEM PUREE → yarı mamul "Badem Bazı 250ml" → mamul "Badem Sütü Konsantresi"); SKU/barkod değişmez,
- *     `updateProduct` + audit ile tek seferlik yeniden adlandırma. Reçete adları yeni adı taşısın diye plandan ÖNCE.
- *  1. Excel ayrıştırılır (import/uretim-bom.ts), mevcut ana veriyle eşlenip plana çevrilir (import/uretim-bom-plan.ts)
- *  2. Excel'de karşılığı olmayan kalemler yeni SKU olarak açılır: hammadde T=3, ambalaj T=4, yarı mamul T=2
- *     (ürün adı Excel'deki gibi; tedarikçi partner yoksa tedarikçi olarak açılır; fiyat TL → standardCost)
- *  3. Her mamul / yarı mamul için core BOM servisleriyle (createBomVersion + activateBom) aktif reçete,
- *     `boms.defaultLineId` ZORUNLU (docs/PRODUCTION-LINES.md hat ataması)
- *
- * YALNIZCA görünür Excel sayfaları okunur (gizli sayfalar atlanır — kullanıcı kararı); görünür sayfada reçetesi olmayan
- * mamuller ("Yulaf Sütü Konsantresi", "BARISTA BASE - YULAF BAZI") aktif BOM'suz kalır.
- *
- * Masterdata adımından SONRA, accounting/stock/production adımlarından ÖNCE çalışır. Idempotent: bir ürünün
- * zaten `[uretim-bom]` işaretli aktif reçetesi varsa dokunulmaz. Eski (uydurma) seed reçeteleri varsa yeni
- * reçete aktifleşirken arşivlenir.
- */
+type PlanItem = {
+  sku: string; name: string; type: 'raw_material' | 'packaging' | 'semi_finished'; uom: 'KG' | 'ADET';
+  category1: string; category2: string; category3: string; shortCode: string;
+  shelfLifeDays: number; standardCostTL: number | null; note?: string;
+};
 
-const MARK = '[uretim-bom]';
+type DebugBom = {
+  productSku: string; name: string; kind: 'yarimamul' | 'mamul'; lineCode: string;
+  outputQty: string; expectedYieldPct: string; cycleMinutes: number;
+  overheadPerBatch: string; overheadPerUnit: string;
+  lines: Array<{ sku: string; qty: string; uom: 'KG' | 'ADET'; note?: string }>;
+};
+
+const MARK = '[synthetic-debug]';
 
 async function ensureCategoryPath(tx: DbOrTx, cache: Map<string, string>, c1: string, c2: string, c3: string): Promise<string> {
   async function ensure(name: string, level: 1 | 2 | 3, parentPath: string | null): Promise<string> {
@@ -81,106 +71,19 @@ async function createItems(tx: DbOrTx, items: PlanItem[], uomIds: Map<string, st
         note: it.note,
       })
       .returning({ id: products.id });
-    await writeAudit(tx, { action: 'create', tableName: 'products', recordId: row!.id, summary: `Üretim Excel importu: ${it.sku} ${it.name} oluşturuldu` }, SYSTEM_ACTOR);
+    await writeAudit(tx, { action: 'create', tableName: 'products', recordId: row!.id, summary: `Debug reçete seed: ${it.sku} ${it.name} oluşturuldu` }, SYSTEM_ACTOR);
     created++;
   }
   return created;
 }
 
-/** Yeni kalemlerin Excel tedarikçileri: partner yoksa tedarikçi olarak aç, supplier_products (tercihli) satırını yaz. */
-async function createSuppliers(tx: DbOrTx, items: PlanItem[]): Promise<{ partners: number; links: number }> {
-  const existing = await tx.select({ id: partners.id, code: partners.code, name: partners.name }).from(partners);
-  const fold = (s: string): string => s.toLocaleLowerCase('tr-TR').replace(/[^a-z0-9ğüşıöç]+/g, ' ').trim();
-  const byName = new Map(existing.map((p) => [fold(p.name), p.id]));
-  let maxNo = existing.filter((p) => /^S-\d+$/.test(p.code)).reduce((m, p) => Math.max(m, Number(p.code.slice(2))), 0);
-
-  let newPartners = 0;
-  let links = 0;
-  for (const it of items) {
-    if (!it.supplier) continue;
-    const key = fold(it.supplier);
-    let partnerId = byName.get(key) ?? [...byName.entries()].find(([k]) => k.includes(key) || key.includes(k))?.[1];
-    if (!partnerId) {
-      maxNo++;
-      const code = `S-${String(maxNo).padStart(6, '0')}`;
-      const [row] = await tx
-        .insert(partners)
-        .values({
-          code, name: it.supplier, kind: 'supplier', country: 'TR', currency: 'TRY', paymentTermKind: 'days', paymentTermDays: 30,
-          supplierLeadTimeDays: 14, isPurchaseWhitelisted: false,
-        })
-        .returning({ id: partners.id });
-      partnerId = row!.id;
-      byName.set(key, partnerId);
-      newPartners++;
-      await writeAudit(tx, { action: 'create', tableName: 'partners', recordId: partnerId, summary: `Üretim Excel importu: tedarikçi ${code} ${it.supplier} oluşturuldu` }, SYSTEM_ACTOR);
-    }
-    if (it.standardCostTL === null) continue;
-    const [prod] = await tx.select({ id: products.id }).from(products).where(eq(products.sku, it.sku)).limit(1);
-    if (!prod) continue;
-    await tx
-      .insert(supplierProducts)
-      .values({ partnerId, productId: prod.id, price: new Decimal(it.standardCostTL).toFixed(4), currency: 'TRY', leadTimeDays: 14, isPreferred: true })
-      .onConflictDoNothing({ target: [supplierProducts.partnerId, supplierProducts.productId] });
-    links++;
-  }
-  return { partners: newPartners, links };
-}
-
-/** Konsantre mamul adlarını kullanıcı kararıyla düzeltir (A16). Idempotent: ad zaten yeniyse dokunmaz. */
-async function renameConcentrates(tx: DbOrTx): Promise<number> {
-  let renamed = 0;
-  for (const r of CONCENTRATE_RENAMES) {
-    const [p] = await tx.select().from(products).where(eq(products.sku, r.sku)).limit(1);
-    if (!p) {
-      log('uretim-bom', `  ad düzeltmesi atlandı (ürün yok): ${r.sku}`);
-      continue;
-    }
-    if (p.name === r.to) continue;
-    if (p.name !== r.from) {
-      log('uretim-bom', `  ad düzeltmesi atlandı (beklenmeyen ad "${p.name}"): ${r.sku}`);
-      continue;
-    }
-    const note = [p.note, `Ad değişikliği (A16): "${r.from}" → "${r.to}". Kaynak: kullanıcı kararı (konsantre = son ürün, baz = ara ürün).`].filter(Boolean).join(' · ');
-    const updated = await updateProduct(tx, p.id, { name: r.to, note }, { allowIdentityChange: true, reason: CONCENTRATE_RENAME_REASON });
-    await writeAudit(
-      tx,
-      { action: 'update', tableName: 'products', recordId: p.id, summary: `Ürün adı düzeltildi (${r.sku}): "${r.from}" → "${r.to}" — ${CONCENTRATE_RENAME_REASON}`, before: { name: p.name, note: p.note }, after: { name: updated.name, note: updated.note } },
-      SYSTEM_ACTOR,
-    );
-    renamed++;
-  }
-  return renamed;
-}
-
-/** Mevcut SKU'lar için Excel fiyatı (yalnızca standardCost 0 ise). */
-async function applyPriceUpdates(tx: DbOrTx, updates: UretimBomPlan['priceUpdates']): Promise<number> {
-  let n = 0;
-  for (const u of updates) {
-    const res = await tx
-      .update(products)
-      .set({ standardCost: new Decimal(u.priceTL).toFixed(4) })
-      .where(and(eq(products.sku, u.sku), eq(products.standardCost, '0.0000')))
-      .returning({ id: products.id });
-    n += res.length;
-  }
-  return n;
-}
-
-const BOM_ORDER: Array<(b: PlanBom) => boolean> = [
-  (b) => b.kind === 'yarimamul',
-  (b) => b.kind === 'mamul' && b.origin === 'excel',
-  (b) => b.origin === 'placeholder',
-  (b) => b.origin === 'derived',
-];
-
-async function createBoms(tx: DbOrTx, plan: UretimBomPlan, uomIds: Map<string, string>): Promise<{ created: number; lines: number; skipped: number; superseded: number }> {
+async function createBoms(tx: DbOrTx, recipes: DebugBom[], uomIds: Map<string, string>): Promise<{ created: number; lines: number; skipped: number; superseded: number }> {
   const lineRows = await tx.select({ id: productionLines.id, code: productionLines.code }).from(productionLines);
   const lineIdByCode = new Map(lineRows.map((l) => [l.code, l.id]));
   const prods = await tx.select({ id: products.id, sku: products.sku, uomId: products.uomId }).from(products);
   const bySku = new Map(prods.map((p) => [p.sku, p]));
 
-  const ordered = BOM_ORDER.flatMap((pred) => plan.boms.filter(pred));
+  const ordered = [...recipes.filter((b) => b.kind === 'yarimamul'), ...recipes.filter((b) => b.kind === 'mamul')];
   let created = 0;
   let lines = 0;
   let skipped = 0;
@@ -217,11 +120,11 @@ async function createBoms(tx: DbOrTx, plan: UretimBomPlan, uomIds: Map<string, s
       defaultLineId: lineId,
       overheadPerBatch: b.overheadPerBatch,
       overheadPerUnit: b.overheadPerUnit,
-      note: `${b.note} Kaynak: ${b.source}.`,
+      note: MARK,
       lines: bomLines,
     });
     await activateBom(tx, bom.id);
-    await writeAudit(tx, { action: 'create', tableName: 'boms', recordId: bom.id, summary: `Üretim Excel importu: ${bom.code} aktif reçete (${b.kind}, ${b.lineCode}, ${b.origin})` }, SYSTEM_ACTOR);
+    await writeAudit(tx, { action: 'create', tableName: 'boms', recordId: bom.id, summary: `Debug reçete seed: ${bom.code} aktif reçete (${b.kind}, ${b.lineCode})` }, SYSTEM_ACTOR);
 
     // Standart maliyet = reçete roll-up (bileşen stokları henüz yok → tedarikçi fiyatı / standart maliyet);
     // üst seviye reçetelerin (çoklu paket, set, mamul → yarı mamul) maliyet zincirini besler.
@@ -235,45 +138,15 @@ async function createBoms(tx: DbOrTx, plan: UretimBomPlan, uomIds: Map<string, s
   return { created, lines, skipped, superseded };
 }
 
-/** Plan (saf) + DB yazımı. Test ve raporlama için plan ayrıca döndürülür. */
-export async function loadUretimBomPlan(tx: DbOrTx): Promise<UretimBomPlan> {
-  const buffer = await readImportFile('Plantero_Uretim_Ana_Excel.xlsx');
-  const parsed = await parseUretimBom(buffer);
-  // yalnızca 9 haneli konuşan kodlu gerçek ana veri (test/fikstür kayıtları kapsam dışı)
-  const rows = await tx
-    .select({ sku: products.sku, name: products.name, type: products.type, packQty: products.packQty, isManufactured: products.isManufactured, standardCost: products.standardCost })
-    .from(products)
-    .where(sql`${products.sku} ~ '^[0-9]{9}$'`);
-  return buildBomPlan(parsed, rows);
-}
-
 export async function seedUretimBom(tx: DbOrTx, summary: SeedSummary): Promise<void> {
-  const renamed = await renameConcentrates(tx);
-  log('uretim-bom', `${renamed} konsantre mamul yeniden adlandırıldı ("X BAZI" → "X Sütü Konsantresi", A16)`);
-  summary.add('products (konsantre mamul ad düzeltmesi)', renamed);
-
-  log('uretim-bom', 'Plantero_Uretim_Ana_Excel.xlsx okunuyor (yalnızca görünür sayfalar), reçete planı çıkarılıyor...');
-  const plan = await loadUretimBomPlan(tx);
-  for (const n of plan.notes) log('uretim-bom', `  not: ${n}`);
-
+  const fixture = await readDebugFixture<{ items: PlanItem[]; boms: DebugBom[] }>('recipes');
   const uomRows = await tx.select({ id: uoms.id, code: uoms.code }).from(uoms);
   const uomIds = new Map(uomRows.map((u) => [u.code, u.id]));
 
-  const itemCount = await createItems(tx, plan.newItems, uomIds);
-  const sup = await createSuppliers(tx, plan.newItems);
-  const priced = await applyPriceUpdates(tx, plan.priceUpdates);
-  log('uretim-bom', `${itemCount} yeni SKU (hammadde/ambalaj/yarı mamul), ${sup.partners} yeni tedarikçi, ${sup.links} tedarikçi fiyatı, ${priced} mevcut SKU standart maliyeti`);
-
-  const r = await createBoms(tx, plan, uomIds);
-  log('uretim-bom', `${r.created} aktif reçete (${r.lines} satır), ${r.skipped} zaten vardı, ${r.superseded} eski reçete arşivlendi`);
-
-  const byOrigin = (o: string) => plan.boms.filter((b) => b.origin === o).length;
-  log('uretim-bom', `kaynak: ${byOrigin('excel')} Excel, ${byOrigin('derived')} türetilen (çoklu paket/set), ${byOrigin('placeholder')} yer tutucu`);
-  for (const p of plan.placeholderProducts) log('uretim-bom', `  yer tutucu reçete (Excel'de yok): ${p.sku} ${p.name}`);
-  for (const p of plan.noRecipeProducts) log('uretim-bom', `  reçete yok (aktif BOM açılmadı): ${p.sku} ${p.name} — ${p.reason}`);
-
-  summary.add('products (Üretim Excel: yeni SKU)', itemCount);
-  summary.add('partners (Üretim Excel: tedarikçi)', sup.partners);
-  summary.add('boms (Üretim Excel)', r.created);
-  summary.add('bom_lines (Üretim Excel)', r.lines);
+  const itemCount = await createItems(tx, fixture.items, uomIds);
+  const result = await createBoms(tx, fixture.boms, uomIds);
+  log('uretim-bom', `${result.created} sentetik reçete (${result.lines} satır), ${result.skipped} mevcut`);
+  summary.add('products (debug BOM)', itemCount);
+  summary.add('boms (debug)', result.created);
+  summary.add('bom_lines (debug)', result.lines);
 }

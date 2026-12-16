@@ -170,7 +170,7 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
               )}
               {current.expiryDate ? <ExpiryBadge date={current.expiryDate} /> : null}
             </div>
-            {/* Lokasyon kodu (ör. TIRE/MAMUL/R01) tek satırda 2 sütunlu grid'e sığmıyordu (scrollWidth
+            {/* Lokasyon kodu (ör. DEMO-FAB/MAMUL/R01) tek satırda 2 sütunlu grid'e sığmıyordu (scrollWidth
                 134px > clientWidth 128px, 390px'te) ve kırpılıyordu — yanlış raftan toplama riski. Tam
                 genişlik tek satıra alındı; miktar altında ayrı bir satırda kalıyor. */}
             <div className="mt-4 space-y-2 text-sm">

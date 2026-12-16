@@ -8,13 +8,13 @@ Dört parça (Postgres, Redis, web, worker) tek makinede Docker Compose ile çal
 - Güvenlik grubunda / Lightsail ağ sekmesinde **80 ve 443** portları açık olmalı (22 zaten açıktır).
 
 ## Kurulum (tek komut)
-Sunucuya SSH ile girin ve çalıştırın:
+Kurulum betiğini depodan sunucuya alın ve hedef repo adresini belirterek çalıştırın.
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sushibibi-milkos-ops/Plantero_ERP/claude/plantero-digital-twin-dvh9ui/scripts/deploy/vps-install.sh | sudo bash
+sudo PLANTERO_REPO="git@github.com:hesap/depo.git" bash scripts/deploy/vps-install.sh
 ```
 Alan adınız varsa (DNS A kaydı sunucu IP'sine bakıyorsa) HTTPS için:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sushibibi-milkos-ops/Plantero_ERP/claude/plantero-digital-twin-dvh9ui/scripts/deploy/vps-install.sh | sudo PLANTERO_DOMAIN=erp.ornek.com bash
+sudo PLANTERO_REPO="git@github.com:hesap/depo.git" PLANTERO_DOMAIN=erp.ornek.com bash scripts/deploy/vps-install.sh
 ```
 Betik Docker'ı kurar, depoyu `/opt/plantero` altına alır, `.env` üretir (rastgele Postgres şifresi), imajı derler ve dört servisi başlatır. İlk derleme 10-15 dakika, ardından şema + seed 2-3 dakika sürer.
 
