@@ -130,7 +130,8 @@ export type Funnel = { stages: FunnelStage[]; winRate: number | null };
 
 /** Aşama başına adet/tutar özeti + kazanma oranı (kazanılan / (kazanılan+kaybedilen), kapanmış fırsatlar). */
 export async function getFunnel(tx: DbOrTx): Promise<Funnel> {
-  const stages = await tx.select().from(opportunityStages).orderBy(asc(opportunityStages.sortOrder));
+  // Lead aşamaları (ld_) kendi ekranında (/satis/leadler) izlenir; klasik huni onları saymaz.
+  const stages = (await tx.select().from(opportunityStages).orderBy(asc(opportunityStages.sortOrder))).filter((s) => !s.code.startsWith('ld_'));
   const opps = await tx.select({ stageId: opportunities.stageId, expectedAmount: opportunities.expectedAmount }).from(opportunities);
   const byStage = new Map<string, { count: number; amount: Decimal }>();
   for (const o of opps) {

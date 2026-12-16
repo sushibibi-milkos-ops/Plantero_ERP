@@ -12,6 +12,7 @@ import {
 import { createInvoiceFromDelivery, createInvoiceFromOrder } from '@plantero/core/sales/invoicing';
 import { ingestChannelOrders } from '@plantero/core/sales/channels';
 import { createOpportunity, moveOpportunity, addActivity, setNextActivity, convertToQuotation } from '@plantero/core/sales/crm';
+import { createLead, moveLead, logLeadContact, LEAD_LOST_REASONS, LEAD_BUSINESS_TYPES } from '@plantero/core/sales/leads';
 import { resolvePrice } from '@plantero/core/sales/pricing';
 // Not: '@plantero/integrations' barrel'ı (index.ts) pdf/render.ts üzerinden playwright-core'u da
 // re-export eder; bu server action dosyası client referans grafiğine dahil olduğundan barrel yerine
@@ -80,6 +81,51 @@ export const setNextActivityAction = withAudit('sales.setNextActivity', async (r
   const opp = await db.transaction((tx) => setNextActivity(tx, { id: input.id, nextActivity: input.nextActivity ?? null, nextActivityDate: input.nextActivityDate ?? null }, user.actor));
   revalidatePath('/satis/firsatlar');
   return { data: { id: opp.id } };
+});
+
+/* ==================================================================== */
+/* Lead takibi (toptan satış)                                           */
+/* ==================================================================== */
+
+const optText = z.string().trim().optional().nullable();
+const createLeadSchema = z.object({
+  company: z.string().trim().min(2, 'Firma adı gerekli'),
+  contactName: optText, phone: optText, email: optText, city: optText, request: optText, note: optText,
+  businessType: z.enum(LEAD_BUSINESS_TYPES).optional().nullable(),
+  priority: optText,
+  followUpDate: optText, nextStep: optText, sampleAddress: optText,
+  monthlyValue: z.string().optional().nullable(),
+});
+
+export const createLeadAction = withAudit('sales.createLead', async (raw: z.infer<typeof createLeadSchema>) => {
+  const user = await requirePermission('sales.quote');
+  const input = createLeadSchema.parse(raw);
+  const opp = await db.transaction((tx) => createLead(tx, { ...input, monthlyValue: input.monthlyValue || 0 }, user.actor));
+  revalidatePath('/satis/leadler');
+  return { data: { id: opp.id, docNo: opp.docNo }, audit: { action: 'create', tableName: 'opportunities', recordId: opp.id, summary: `Lead ${opp.docNo} oluşturuldu: ${opp.title}`, after: opp } };
+});
+
+const moveLeadSchema = z.object({ id: z.string().uuid(), stageCode: z.string().min(1), lostReason: z.enum(LEAD_LOST_REASONS).optional().nullable() });
+
+export const moveLeadAction = withAudit('sales.moveLead', async (raw: z.infer<typeof moveLeadSchema>) => {
+  const user = await requirePermission('sales.quote');
+  const input = moveLeadSchema.parse(raw);
+  const opp = await db.transaction((tx) => moveLead(tx, input, user.actor));
+  revalidatePath('/satis/leadler');
+  return { data: { id: opp.id }, audit: { action: 'update', tableName: 'opportunities', recordId: opp.id, summary: `Lead ${opp.docNo} aşaması: ${input.stageCode}${input.lostReason ? ` (${input.lostReason})` : ''}` } };
+});
+
+const logLeadContactSchema = z.object({
+  id: z.string().uuid(), kind: z.enum(['call', 'email', 'meeting', 'note', 'whatsapp']), body: z.string().trim().min(1, 'Temas notu gerekli'),
+  nextStep: optText, followUpDate: optText,
+});
+
+export const logLeadContactAction = withAudit('sales.logLeadContact', async (raw: z.infer<typeof logLeadContactSchema>) => {
+  const user = await requirePermission('sales.quote');
+  const input = logLeadContactSchema.parse(raw);
+  await db.transaction((tx) => logLeadContact(tx, input, user.actor));
+  revalidatePath('/satis/leadler');
+  return { data: { id: input.id }, audit: { action: 'update', tableName: 'opportunities', recordId: input.id, summary: `Lead teması kaydedildi (${input.kind})` } };
 });
 
 export type OpportunityDetailData = Awaited<ReturnType<typeof getOpportunityDetail>>;
