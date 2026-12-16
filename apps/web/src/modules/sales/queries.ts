@@ -1,9 +1,10 @@
 import 'server-only';
-import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, like, lte, notLike, sql } from 'drizzle-orm';
 import { db, schema } from '@plantero/db';
 import { D, toDb, round4, ZERO, getChain } from '@plantero/core';
 import { getChannelRevenue } from '@plantero/core/sales/channels';
 import { getFunnel } from '@plantero/core/sales/crm';
+import { ensureLeadStages, followUpStatus, type FollowUpStatus, type LeadMeta } from '@plantero/core/sales/leads';
 
 const {
   salesOrders, salesOrderLines, salesChannels, priceLists, priceListItems, customerPrices,
@@ -49,7 +50,8 @@ export async function listSellableProducts(): Promise<SellableProductRow[]> {
 /* ==================================================================== */
 
 export async function listOpportunityStages() {
-  return db.select().from(opportunityStages).orderBy(asc(opportunityStages.sortOrder));
+  // Lead aşamaları (ld_) /satis/leadler ekranında izlenir; klasik panoda görünmez.
+  return db.select().from(opportunityStages).where(notLike(opportunityStages.code, 'ld_%')).orderBy(asc(opportunityStages.sortOrder));
 }
 
 export type OpportunityCardRow = {
@@ -67,6 +69,8 @@ export async function listOpportunityCards(): Promise<OpportunityCardRow[]> {
     .leftJoin(partners, eq(partners.id, opportunities.partnerId))
     .leftJoin(salesChannels, eq(salesChannels.id, opportunities.channelId))
     .leftJoin(users, eq(users.id, opportunities.ownerId))
+    .innerJoin(opportunityStages, eq(opportunityStages.id, opportunities.stageId))
+    .where(notLike(opportunityStages.code, 'ld_%'))
     .orderBy(desc(opportunities.createdAt));
   const todayStr = new Date().toISOString().slice(0, 10);
   return rows.map((r) => ({
@@ -74,6 +78,43 @@ export async function listOpportunityCards(): Promise<OpportunityCardRow[]> {
     expectedAmount: r.o.expectedAmount, currency: r.o.currency, probability: r.o.probability, nextActivity: r.o.nextActivity, nextActivityDate: r.o.nextActivityDate,
     ownerName: r.ownerName, isOverdue: Boolean(r.o.nextActivityDate && r.o.nextActivityDate < todayStr && !r.o.closedAt),
   }));
+}
+
+/* ==================================================================== */
+/* /satis/leadler — toptan satış lead takibi                            */
+/* ==================================================================== */
+
+export type LeadRow = {
+  id: string; docNo: string; company: string; contactName: string | null; phone: string | null; email: string | null;
+  city: string | null; businessType: string | null; priority: string | null; request: string | null;
+  stageId: string; stageCode: string; stageName: string; isOpen: boolean;
+  followUp: FollowUpStatus; nextStep: string | null; nextDate: string | null; lastContact: string | null; applicationDate: string | null;
+  monthlyValue: string; lostReason: string | null; ownerName: string | null;
+};
+
+export async function listLeadStages() {
+  return ensureLeadStages(db);
+}
+
+export async function listLeads(): Promise<LeadRow[]> {
+  const rows = await db
+    .select({ o: opportunities, stage: opportunityStages, ownerName: users.fullName })
+    .from(opportunities)
+    .innerJoin(opportunityStages, eq(opportunityStages.id, opportunities.stageId))
+    .leftJoin(users, eq(users.id, opportunities.ownerId))
+    .where(like(opportunityStages.code, 'ld_%'))
+    .orderBy(desc(opportunities.createdAt));
+  return rows.map(({ o, stage, ownerName }) => {
+    const m = (o.meta ?? {}) as Partial<LeadMeta>;
+    const closed = stage.isWon || stage.isLost;
+    return {
+      id: o.id, docNo: o.docNo, company: o.title, contactName: o.contactName, phone: o.contactPhone, email: o.contactEmail,
+      city: m.city ?? null, businessType: m.businessType ?? null, priority: m.priority ?? null, request: m.request ?? null,
+      stageId: stage.id, stageCode: stage.code, stageName: stage.name, isOpen: !closed,
+      followUp: followUpStatus({ nextActivityDate: o.nextActivityDate, closed }), nextStep: o.nextActivity, nextDate: o.nextActivityDate,
+      lastContact: m.lastContact ?? null, applicationDate: m.applicationDate ?? null, monthlyValue: o.expectedAmount, lostReason: o.lostReason, ownerName,
+    };
+  });
 }
 
 export async function getOpportunityDetail(id: string) {

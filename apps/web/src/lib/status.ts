@@ -310,6 +310,13 @@ const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
     negotiation: { label: 'Görüşme', tone: 'warning' },
     won: { label: 'Kazanıldı', tone: 'success' },
     lost: { label: 'Kaybedildi', tone: 'danger' },
+    ld_new: { label: 'Yeni Başvuru', tone: 'muted' },
+    ld_called: { label: 'Arandı', tone: 'info' },
+    ld_quoted: { label: 'Teklif Gönderildi', tone: 'primary' },
+    ld_sample_ok: { label: 'Numune Onaylandı', tone: 'primary' },
+    ld_sample_sent: { label: 'Numune Gönderildi', tone: 'warning' },
+    ld_won: { label: 'Sipariş Alındı', tone: 'success' },
+    ld_lost: { label: 'Kaybedildi', tone: 'danger' },
   },
   rnd_project: {
     idea: { label: 'Fikir', tone: 'muted' },
