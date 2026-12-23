@@ -59,18 +59,15 @@ test.describe('Ürün ağacı akış şeması', () => {
 
   test('yarı mamul düğümü alt ağacı daralt/genişlet', async ({ page }) => {
     await loginAs(page, 'admin');
-    test.setTimeout(150_000);
-    const ids = await bomIds(page);
-    // Önce çok bileşenli (yarı mamullü olma olasılığı yüksek) ilk 12 reçete taranır; yoksa test atlanır.
-    for (const id of ids.slice(0, 12)) {
-      await page.goto(`/ana-veri/receteler/${id}?tab=agac`);
-      const toggle = page.getByRole('button', { name: /alt ağacını daralt$/ }).first();
-      if (await toggle.count()) {
-        await toggle.click();
-        await expect(page.getByRole('button', { name: /alt ağacını genişlet$/ }).first()).toHaveAttribute('aria-expanded', 'false');
-        return;
-      }
-    }
-    test.skip(true, 'Seed verisinde çok seviyeli (yarı mamullü) reçete yok');
+    await page.goto('/ana-veri/receteler');
+    await page.getByPlaceholder('SKU ya da reçete kodu ara…').fill('150700026');
+    await page.locator('[data-row-id]').filter({ hasText: '150700026' }).click();
+    await page.getByRole('tab', { name: 'Ürün ağacı' }).click();
+    const toggle = page.getByRole('button', { name: /Demo Yarı Mamul 3 alt ağacını/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   });
 });

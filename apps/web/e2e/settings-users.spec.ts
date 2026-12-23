@@ -64,9 +64,13 @@ test.describe.serial('Ayarlar — Kullanıcı yönetimi', () => {
     await page.getByLabel('Tabloda ara').first().fill(EMAIL);
     await expect(page.locator('table tbody tr', { hasText: EMAIL })).toHaveCount(1);
 
+    // Başarı bildirimi ve önceki pencere kapandıktan sonra aynı sayfada yeniden aç.
+    await expect(page.getByTestId('created-email')).toBeHidden();
+    await expect(page.getByText(`Kullanıcı oluşturuldu: ${NAME}`)).toBeHidden();
     // Çift e-posta reddedilir
     await page.getByTestId('new-user').click();
     const d2 = page.getByRole('dialog', { name: 'Yeni kullanıcı' });
+    await expect(d2).toBeVisible();
     await d2.getByLabel('Ad Soyad').fill('Çift');
     await d2.getByLabel('E-posta').fill(EMAIL.toUpperCase());
     await d2.locator('#new-user-role-satis').click();

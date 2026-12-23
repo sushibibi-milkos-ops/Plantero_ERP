@@ -492,7 +492,7 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     // hatasını üretiyordu (Adım 6'nın kök nedeni asıl bu, delivery seçim sorgusu değil).
     const forward = page.getByText('İleri izleme (varış)').locator('..').locator('..');
     await expect(forward.getByText(ctx.deliveryDocNo!)).toBeVisible();
-    await expect(forward.getByText(new RegExp(ctx.customerName!.split(' ')[0]!))).toBeVisible();
+    await expect(forward.getByText(ctx.customerName!, { exact: true })).toBeVisible();
 
     // NOT (canlı yakalandı): sayfada "Miktar dengesi" alt-dize eşleşmesi TEK başına strict-mode ihlali
     // veriyor (sayfanın başka bir açıklama metniyle çakışıyor) — asıl başlık `exact:true` ile tektir.

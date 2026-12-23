@@ -11,16 +11,8 @@ import { loginAs } from './fixtures/auth';
  * Test verisi: seed'in garanti ettiği ana veriye dayanır (SKU'lar, depolar, hesap kodları, TOPTAN
  * kanalı/carisi) — hiçbir sabit ID kullanılmaz; benzersizlik zaman damgalı `RUN` etiketiyle sağlanır.
  *
- * Ürün seçimi: HAT1'de seed'in kendi "devam eden" iş emri (Badem Sütü Konsantresi) zaten bulunuyor — aynı
- * hat+ürün ile çakışmamak için bu akış HAT3'ün tek varsayılan ürünü olan "Oat Coffee Creamer"
- * (150700026) üzerinden yürütülür.
- *
- * Reçete çok seviyelidir (seed/uretim-bom.ts, gerçek Üretim Excel'i): Oat Coffee Creamer = 10 × yarı mamul
- * "Demo Yarı Mamul 3" (280000103) + 10 × ambalaj "evepack"; yarı mamulün kendi reçetesi hammaddeleri
- * (OAT POWDER, Inulin, ...) tüketir. İş emri doğrudan yarı mamul LOTUNU tükettiğinden operatör adımları
- * (FEFO dışı onay, karantina engeli) ve geriye izleme yarı mamul lotu üzerinden sınanır; yarı mamul lotları bu
- * akışta ayrı mal kabullerle (Adım 1c/1d) alınır, Yulaf mal kabulü (Adım 1/1b) mal kabul + muhasebe fişi
- * doğrulamasıdır.
+ * HAT3 reçetesi 150700026 için 20 adet çıktıda 5 KG yarı mamul ve 20 saşe gerekir.
+ * Yarı mamul lotları 1c/1d adımlarında FEFO ve karantina kontrolleri için alınır.
  */
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/plantero';
@@ -230,7 +222,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     expect(lotStatus).toBe('quarantine');
   });
 
-  test('Adım 1c — yarı mamul bileşen partisi: "Demo Yarı Mamul 3" 250 ADET, serbest, SKT +200 gün → Kabul et (iş emrinin tüketeceği lot)', async () => {
+  test('Adım 1c — yarı mamul bileşen partisi: "Demo Yarı Mamul 3" 250 KG, serbest, SKT +200 gün → Kabul et (iş emrinin tüketeceği lot)', async () => {
     const supplierLotNo = `QA-YM-${RUN}`;
 
     await page.goto('/depo/mal-kabul/yeni');
@@ -321,7 +313,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await page.keyboard.press('Escape');
   });
 
-  test('Adım 2 — /uretim/is-emirleri/yeni: Oat Coffee Creamer × 20, HAT3 → oluştur → Serbest bırak', async () => {
+  test('Adım 2 — /uretim/is-emirleri/yeni: Demo Toz Kremalar 026 × 20, HAT3 → oluştur → Serbest bırak', async () => {
     await page.goto('/uretim/is-emirleri/yeni');
     await expect(page.getByRole('heading', { name: 'Yeni İş Emri' })).toBeVisible();
 
@@ -330,10 +322,8 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     // Hat, reçetenin varsayılan hattı (HAT3) otomatik dolar.
     await expect(page.getByLabel('Hat')).toHaveText(/HAT3/);
 
-    // Malzeme önizlemesi: reçetenin bileşenleri — yarı mamul baz + ambalaj — eksik değil (yarı mamul stoğu
-    // seed'deki 500 ADET + adım 1c'de kabul edilen 250 ADET; 20 × 10 = 200 ADET gerekir, evepack seed'de bol)
     await expect(page.getByRole('cell', { name: 'Demo Yarı Mamul 3' })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole('cell', { name: 'evepack' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Saşe 10g' })).toBeVisible();
     const shortageWarning = page.getByText('Bazı malzemelerde eldeki serbest stok yetersiz');
     await expect(shortageWarning).toHaveCount(0);
 
@@ -369,7 +359,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     // yüzden gerçek kart bağlantısı erişilebilir isimle (`role="link"`) hedeflenir.
     await op.getByRole('link', { name: /HAT3/ }).click();
     await op.waitForURL(/\/operator\//);
-    await expect(op.getByRole('heading', { name: 'Oat Coffee Creamer' })).toBeVisible();
+    await expect(op.getByRole('heading', { name: 'Demo Toz Kremalar 026' })).toBeVisible();
     await expect(op.getByText(ctx.woDocNo!)).toBeVisible();
 
     await op.getByRole('button', { name: 'Başlat' }).click();
@@ -446,7 +436,7 @@ test.describe('Akış: Mal kabul → üretim → satış → fatura → izlenebi
     await expect(costPanel.getByText(/^%9[0-9]$/, { exact: true })).toBeVisible();
   });
 
-  test('Adım 3 — /satis/siparisler/yeni: toptan müşteri, Oat Coffee Creamer × 10, fiyat kaynağı rozeti → Onayla', async () => {
+  test('Adım 3 — /satis/siparisler/yeni: toptan müşteri, Demo Toz Kremalar 026 × 10, fiyat kaynağı rozeti → Onayla', async () => {
     ctx.customerId = psqlOne(`select id from partners where code = 'C-000005'`)!;
     expect(ctx.customerId, 'Seed: C-000005 (Demo Toptan 02) bulunmalı').toBeTruthy();
     ctx.partnerBalanceBefore = psqlOne(`select balance from partners where id = '${ctx.customerId}'`)!;
@@ -859,16 +849,28 @@ test.describe('Negatifler', () => {
     expect(psqlOne(`select count(*) from payment_allocations where invoice_id='${invoiceId}'`)).toBe('0');
     expect(Number(psqlOne(`select residual from invoices where id='${invoiceId}'`))).toBeCloseTo(residual, 2);
 
-    // 2) Düzelt: tam kalan tutarla gönder → başarılı, fatura kapanır
+    // Kuruşa yuvarlanan ilk ödeme 0,0001 TL eksik kalır. I10 gereği fatura açık olmalı.
+    expect(residualStr).toBe('300.0001');
     await invoiceRow.getByRole('textbox').fill(toTr(residual));
     await page.getByLabel('Tutar').fill(toTr(residual));
     await page.getByRole('button', { name: 'Tahsilatı kaydet' }).click();
     await page.waitForURL(/\/finans\/tahsilat$/, { timeout: 30_000 });
 
-    const invAfter = psqlRows(`select residual, status from invoices where id='${invoiceId}'`)[0]!;
-    expect(Number(invAfter[0])).toBeCloseTo(0, 2);
-    expect(invAfter[1]).toBe('paid');
-    expect(psqlOne(`select count(*) from payment_allocations where invoice_id='${invoiceId}'`)).toBe('1');
+    const snapshot = () => psqlRows(`
+      select grand_total, paid_amount, residual, status from invoices where id='${invoiceId}'
+    `)[0];
+    expect(snapshot()).toEqual(['300.0001', '300.0000', '0.0001', 'partially_paid']);
+
+    // İkinci tahsilatın yalnızca açık bakiye kadarı otomatik tahsis edilir.
+    await page.goto('/finans/tahsilat/yeni');
+    await comboboxSelect(page, 'Cari seçin…', 'Demo Toptan 02', /Demo Toptan 02/);
+    await page.getByLabel('Tutar').fill('0,01');
+    await page.getByRole('checkbox', { name: `${invoiceDocNo} tahsis et` }).click();
+    await page.getByRole('button', { name: 'Tahsilatı kaydet' }).click();
+    await page.waitForURL(/\/finans\/tahsilat$/, { timeout: 30_000 });
+    expect(snapshot()).toEqual(['300.0001', '300.0001', '0.0000', 'paid']);
+    expect(psqlRows(`select amount from payment_allocations where invoice_id='${invoiceId}' order by amount`))
+      .toEqual([['0.0001'], ['300.0000']]);
 
     // 3) Çift tahsilat engeli: fatura artık tam ödendi — açık faturalar listesinde bir daha hiç
     //    görünmez (getOpenInvoicesForPartner residual>0 && status in (posted,partially_paid) filtreler),

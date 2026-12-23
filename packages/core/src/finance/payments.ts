@@ -226,7 +226,8 @@ export async function recordPayment(tx: DbOrTx, input: RecordPaymentInput, ctx: 
 
     const newPaid = round4(D(b.invoice.paidAmount).plus(b.amount));
     const newResidual = round4(D(b.invoice.grandTotal).minus(newPaid));
-    const status = newResidual.lte('0.0001') ? 'paid' : newPaid.gt(0) ? 'partially_paid' : b.invoice.status;
+    // I10: En küçük pozitif bakiye de açık kalır. Tahsis toleransı durumu belirlemez.
+    const status = newResidual.lte(0) ? 'paid' : newPaid.gt(0) ? 'partially_paid' : b.invoice.status;
     await tx.update(invoices).set({ paidAmount: toDb(newPaid), residual: toDb(newResidual.lt(0) ? ZERO : newResidual), status, updatedBy: ctx.userId ?? null }).where(eq(invoices.id, b.invoice.id));
 
     await linkDocuments(tx, { sourceType: 'payment', sourceId: p.id, targetType: 'invoice', targetId: b.invoice.id, amount: b.amount }, ctx);
@@ -276,7 +277,7 @@ export async function unapplyPayment(tx: DbOrTx, paymentId: string, ctx: ActorCt
     if (!invoice) continue;
     const newPaid = round4(D(invoice.paidAmount).minus(D(a.amount)));
     const newResidual = round4(D(invoice.grandTotal).minus(newPaid));
-    const status = newPaid.lte('0.0001') ? 'posted' : 'partially_paid';
+    const status = newPaid.lte(0) ? 'posted' : 'partially_paid';
     await tx.update(invoices).set({ paidAmount: toDb(newPaid.lt(0) ? ZERO : newPaid), residual: toDb(newResidual), status, updatedBy: ctx.userId ?? null }).where(eq(invoices.id, invoice.id));
   }
   await tx.delete(paymentAllocations).where(eq(paymentAllocations.paymentId, paymentId));

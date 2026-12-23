@@ -203,28 +203,21 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     // ilgilendirir).
     ctx.avansPartnerName = psqlOne(`select name from partners where kind='customer' and is_active=true and id <> '${ctx.partnerId}' order by code limit 1`)!;
 
-    // dayDiff (vade − ekstre tarihi) ≤5 gün OLMALI — packages/ai/src/reconciliation.ts::ruleBasedMatch
-    // kredi taksidi adayını yalnızca `dayDiff <= 5` iken üretir (aksi halde hareket hiçbir aday
-    // üretmeden "unknown"a düşer, bkz. rapor). dayDiff=1 en düşük-ama-≥0,92-eşiğinin-ALTINDA güveni
-    // verir (0,91) — "öneri, otomatik değil, Onayla gerektirir" senaryosu için ideal; art arda
-    // koşularda en yakın taksitler tükendikçe pencere 5 güne kadar genişletilerek bir sonraki uygun
-    // takside düşülür.
-    // Entegrasyon turu düzeltmesi: pencere yalnızca "bugünden sonraki 5 gün" iken takvimde taksitsiz
-    // günler (ör. taksit bugün + bir sonraki 6 gün sonra) testi ön koşuldan düşürüyordu. Artık bugüne
-    // en yakın taksit ±5 gün içinden seçilir; ekstre satırının tarihi Adım 3'te taksit vadesine göre
-    // konur (vade ileriyse bugün → dayDiff 1..5; vade bugün/geçmişse vade−1 → dayDiff 1) — her iki
-    // Gecikmiş (overdue) taksitler de adaydır: Excel taksit günleri (5/11/21/22/23/29) ayın 12–16'sında
-    // yalnızca 'scheduled' ile ±5 gün penceresini boş bırakıyordu; motor da overdue'yu artık eşleştiriyor.
-    // durumda güven 0,92 eşiğinin altında kalır (dayDiff 0 → 0,95 otomatik uygulanırdı) ve ekstre
-    // tarihi hiçbir zaman bugünden ileri düşmez (I33).
+    // Sentetik takvim bugünden aylar sonra başlayabilir. İzole test verisinde L1'in
+    // ilk açık taksidini yarına al: bugünkü ekstre dayDiff=1 ile manuel onay gerektirir.
     const loanRow = psqlRows(`
-      select li.id, l.code, li.due_date, li.installment, l.account_code
-      from loan_installments li join loans l on l.id = li.loan_id
-      where li.status in ('scheduled', 'overdue') and l.is_active = true
-        and li.due_date >= current_date - 5 and li.due_date <= current_date + 5
-      order by abs(li.due_date - current_date), li.due_date limit 1
+      with fixture as (
+        select li.id, l.code, l.account_code
+        from loan_installments li join loans l on l.id = li.loan_id
+        where l.code='L1' and l.reference='DBG-LOAN-01' and l.is_active and li.status='scheduled'
+        order by li.seq limit 1
+      )
+      update loan_installments li
+      set due_date = current_date + 1, period = to_char(current_date + 1, 'YYYY-MM')
+      from fixture f where li.id=f.id
+      returning li.id, f.code, li.due_date, li.installment, f.account_code
     `)[0];
-    if (!loanRow) throw new Error('DB ön koşulu: ±5 gün içinde vadesi olan ödenmemiş (scheduled/overdue) kredi taksidi bulunamadı — havuz tükenmiş olabilir (bkz. rapor).');
+    if (!loanRow || loanRow.length !== 5) throw new Error('Seed L1 için açık taksit bulunamadı.');
     [ctx.loanInstId, ctx.loanCode, ctx.loanDueDate, ctx.loanInstallment, ctx.loanAccountCode] = loanRow;
 
     ctx.partnerBalanceBeforeInvoice = psqlOne(`select balance from partners where id = '${ctx.partnerId}'`)!;
@@ -303,15 +296,12 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     ctx.unknownDesc = `TANIMSIZ EFT ISLEM REF ${RUN}`;
     const todayIso = businessTodayIso();
     const todayTr = isoToTr(todayIso);
-    // Kredi taksidi satırının tarihi: vade ileriyse bugün (dayDiff = vade − bugün ∈ 1..5), vade bugün ya da
-    // geçmişse vade−1 (dayDiff 1) — bkz. beforeAll'daki taksit seçimi açıklaması.
-    const loanLineIso = ctx.loanDueDate! > todayIso ? todayIso : addDaysIso(ctx.loanDueDate!, -1);
-    const loanLineTr = isoToTr(loanLineIso);
+    expect(ctx.loanDueDate).toBe(addDaysIso(todayIso, 1));
 
     const csvLines = [
       'Tarih;Açıklama;Tutar;Bakiye',
       `${todayTr};HAVALE ${ctx.partnerName} ${ctx.invoiceDocNo} FATURA ODEMESI;${dbNumToTrExact(ctx.invoiceGrandTotal!)};500000,00`,
-      `${loanLineTr};KREDI TAKSIT ODEMESI ${ctx.loanCode};-${dbNumToTrExact(ctx.loanInstallment!)};${(500000 - Number(ctx.invoiceGrandTotal)).toFixed(2).replace('.', ',')}`,
+      `${todayTr};KREDI TAKSIT ODEMESI ${ctx.loanCode};-${dbNumToTrExact(ctx.loanInstallment!)};${(500000 - Number(ctx.invoiceGrandTotal)).toFixed(2).replace('.', ',')}`,
       `${todayTr};${ctx.unknownDesc};${ctx.unknownAmount};600000,00`,
     ];
     fs.mkdirSync(FIXTURES_DIR, { recursive: true });

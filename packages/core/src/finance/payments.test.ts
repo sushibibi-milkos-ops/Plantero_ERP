@@ -257,6 +257,31 @@ describe('finance/payments', () => {
     });
   });
 
+  it('I10: 0,0001 TL kalan veya ödenen tutar sıfır sayılmaz', async () => {
+    await withRollback(async (tx) => {
+      const b = await seedBase(tx);
+      await ensureJournals(tx);
+      const invoice = await makeInvoice(tx, { partnerId: b.customer.id, kind: 'sales', grandTotal: '300.0001' });
+      const pay = (amount: string) => recordPayment(tx, {
+        direction: 'inbound', partnerId: b.customer.id, paymentDate: today(), amount: d(amount),
+        allocations: [{ invoiceId: invoice.id, amount: d(amount) }],
+      }, ctx);
+      const check = async (paidAmount: string, residual: string, status: string) => {
+        const [row] = await tx.select().from(invoices).where(eq(invoices.id, invoice.id));
+        expect(row).toMatchObject({ grandTotal: '300.0001', paidAmount, residual, status });
+      };
+
+      const first = await pay('300');
+      await check('300.0000', '0.0001', 'partially_paid');
+      const last = await pay('0.0001');
+      await check('300.0001', '0.0000', 'paid');
+      await unapplyPayment(tx, first.payment.id, ctx);
+      await check('0.0001', '300.0000', 'partially_paid');
+      await unapplyPayment(tx, last.payment.id, ctx);
+      await check('0.0000', '300.0001', 'posted');
+    });
+  });
+
   it('tahsis tutarı fatura kalanını aşarsa reddedilir', async () => {
     await withRollback(async (tx) => {
       const b: Base = await seedBase(tx);
