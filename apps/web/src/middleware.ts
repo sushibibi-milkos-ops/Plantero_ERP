@@ -13,15 +13,14 @@ function isPublic(pathname: string): boolean {
  * Yalnızca cookie varlığına bakar (edge'de DB yok); gerçek doğrulama
  * sayfa/aksiyon tarafında `getCurrentUser` ile yapılır.
  * - Oturumsuz → /login?next=<yol>
- * - /login'de oturumlu → /kokpit
+ *
+ * Oturumlu kullanıcıyı /login'den göndermek login sayfasının işi: burada cookie'ye bakarak yapılırsa
+ * geçersiz oturum (silinmiş, pasif kullanıcı) /login ile hedef sayfa arasında döngüye girer.
  */
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const hasSession = Boolean(req.cookies.get(SESSION_COOKIE)?.value);
 
-  if (pathname === '/login' && hasSession) {
-    return NextResponse.redirect(new URL('/kokpit', req.url));
-  }
   if (!hasSession && !isPublic(pathname)) {
     const url = new URL('/login', req.url);
     if (pathname !== '/' && pathname !== '/kokpit') url.searchParams.set('next', pathname + search);

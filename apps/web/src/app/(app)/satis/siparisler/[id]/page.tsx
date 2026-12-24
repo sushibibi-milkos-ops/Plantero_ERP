@@ -38,6 +38,8 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
   const chainDownstream = chain.downstream.map(dedupeChainNode);
   // Satış faturayı keser ama muhasebe ekranını açamaz: belge numarası o zaman düz yazı kalır.
   const canOpenInvoice = canOpen('/muhasebe/faturalar', (code) => userCan(user, code));
+  // Aynısı irsaliye için: sayfası toplama/sevk izni ister.
+  const canOpenDelivery = canOpen('/depo/sevkiyat', (code) => userCan(user, code));
 
   return (
     <>
@@ -80,7 +82,11 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                       <div className="flex items-center justify-between gap-2">
                         {/* Tur 10 P1 satis-siparis-detay-01: mobilde belge zincirine geçmenin TEK yolu
                             bu bağlantıydı, 16px yükseklikte 44px eşiğinin altındaydı. */}
-                        <Link href={`/depo/sevkiyat/${d.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{d.docNo}</Link>
+                        {canOpenDelivery ? (
+                          <Link href={`/depo/sevkiyat/${d.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{d.docNo}</Link>
+                        ) : (
+                          <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{d.docNo}</span>
+                        )}
                         <StatusBadge status={d.status} kind="delivery" />
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -112,7 +118,13 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                       const invoiced = invoices.some((i) => i.deliveryId === d.id);
                       return (
                         <TableRow key={d.id}>
-                          <TableCell><Link href={`/depo/sevkiyat/${d.id}`} className="font-mono text-xs text-primary hover:underline">{d.docNo}</Link></TableCell>
+                          <TableCell>
+                            {canOpenDelivery ? (
+                              <Link href={`/depo/sevkiyat/${d.id}`} className="font-mono text-xs text-primary hover:underline">{d.docNo}</Link>
+                            ) : (
+                              <span className="font-mono text-xs">{d.docNo}</span>
+                            )}
+                          </TableCell>
                           <TableCell><StatusBadge status={d.status} kind="delivery" /></TableCell>
                           <TableCell className="text-xs text-muted-foreground">{d.scheduledDate ? formatDate(d.scheduledDate) : '—'}</TableCell>
                           <TableCell className="text-xs text-muted-foreground">{d.shippedAt ? formatDate(d.shippedAt) : '—'}</TableCell>

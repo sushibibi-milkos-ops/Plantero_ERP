@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isActivePath, type NavGroup } from '@/lib/nav';
+import { isActivePath, matchNav, type NavGroup } from '@/lib/nav';
 import { Logotype } from '@/components/logotype';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
@@ -44,7 +44,7 @@ export function Sidebar() {
       )}
     >
       <div className={cn('flex h-12 items-center', collapsed ? 'justify-center px-0' : 'px-5')}>
-        <Logotype size="sm" compact={collapsed} href="/kokpit" />
+        <Logotype size="sm" compact={collapsed} href="/" />
       </div>
 
       <nav aria-label="Ana menü" className="scrollbar-thin flex-1 overflow-y-auto px-3 py-2">
@@ -76,14 +76,15 @@ export function Sidebar() {
 }
 
 function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
-  const activeGroupId = nav.find((g) => g.items.some((i) => isActivePath(pathname, i.href)))?.id;
+  // Menüde olmayan sayfada da (ör. /depo/stok) başlığı seçili kalsın
+  const activeGroupId = matchNav(pathname)?.group.id;
   const [open, setOpen] = useState<string[] | null>(null);
 
   useEffect(() => {
     setOpen(readOpenGroups());
   }, []);
 
-  const isOpen = (g: NavGroup) => (open === null ? g.id === activeGroupId || g.id === 'kokpit' : open.includes(g.id) || g.id === activeGroupId);
+  const isOpen = (g: NavGroup) => (open === null ? g.id === activeGroupId : open.includes(g.id) || g.id === activeGroupId);
 
   const toggle = (id: string) => {
     const base = open ?? nav.filter(isOpen).map((g) => g.id);
@@ -99,12 +100,11 @@ function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }
   return (
     <ul className="space-y-0.5">
       {nav.map((group) => {
-        const single = group.items.length === 1 && group.items[0]!.href === '/kokpit';
-        if (single) {
+        if (group.items.length === 1) {
           const item = group.items[0]!;
           return (
             <li key={group.id}>
-              <NavLink href={item.href} icon={item.icon} label={item.label} active={isActivePath(pathname, item.href)} />
+              <NavLink href={item.href} icon={group.icon} label={item.label} active={group.id === activeGroupId} />
             </li>
           );
         }
@@ -175,10 +175,11 @@ function NavLink({
 }
 
 function CollapsedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
+  const activeGroupId = matchNav(pathname)?.group.id;
   return (
     <ul className="flex flex-col items-center gap-0.5">
       {nav.map((group) => {
-        const active = group.items.some((i) => isActivePath(pathname, i.href));
+        const active = group.id === activeGroupId;
         const single = group.items.length === 1;
         const Icon = group.icon;
         const trigger = (

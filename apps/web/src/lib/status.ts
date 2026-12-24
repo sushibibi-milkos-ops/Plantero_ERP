@@ -467,6 +467,6 @@ const DOCUMENT_HREF_MAP: Record<string, { base: string; hasDetail: boolean }> = 
 /** Belge tipi → detay sayfası yolu (yalnızca liste sayfası olan tipler için id eklenmez). */
 export function documentHref(type: string, id: string): string {
   const entry = DOCUMENT_HREF_MAP[type];
-  if (!entry) return '/kokpit';
+  if (!entry) return '/';
   return entry.hasDetail ? `${entry.base}/${id}` : entry.base;
 }

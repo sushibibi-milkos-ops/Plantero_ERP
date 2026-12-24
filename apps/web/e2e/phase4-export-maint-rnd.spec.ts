@@ -72,7 +72,7 @@ function visibleText(page: Page, text: string | RegExp, exact = true) {
   return typeof text === 'string' ? page.getByText(text, { exact }).filter({ visible: true }) : page.getByText(text).filter({ visible: true });
 }
 
-/** Rol değişimi: middleware oturumluyken `/login`'e gidilirse `/kokpit`'e geri yönlendirir — bkz. phase3. */
+/** Rol değişimi: oturumluyken `/login`'e gidilirse giriş sayfasına geri yönlendirilir — bkz. phase3. */
 async function switchRole(browser: Browser, oldPage: Page, role: TestRole, next?: string): Promise<Page> {
   await oldPage.close().catch(() => {});
   const p = await browser.newPage();

@@ -47,6 +47,8 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
   const canManage = userCan(user, 'export.manage');
   // İhracat fatura tutarlarını burada görür ama muhasebe ekranını açamaz.
   const canOpenInvoice = canOpen('/muhasebe/faturalar', (code) => userCan(user, code));
+  // Aynısı irsaliye için: sayfası toplama/sevk izni ister.
+  const canOpenDelivery = canOpen('/depo/sevkiyat', (code) => userCan(user, code));
 
   const deliveryCandidates = otherDeliveries.filter((d) => d.id !== shipment.deliveryId).map((d) => ({ id: d.id, docNo: d.docNo }));
   const invoiceCandidates = otherInvoices.filter((i) => i.id !== shipment.invoiceId).map((i) => ({ id: i.id, docNo: i.docNo, label: `${i.grandTotal} ${i.currency}` }));
@@ -261,13 +263,20 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
               altında olduğu için dokunmatikte hiç tetiklenmiyor). Link artık satırın tamamını kaplıyor
               (min-h-11 ile ≥44px dokunma hedefi) ve doküman no kalıcı olarak text-primary + alt çizgi ile
               işaretli — hover'a bağlı tek işaret bırakılmadı. */}
-          <Link
-            href={`/depo/sevkiyat/${delivery.id}`}
-            className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 font-mono text-[13px] hover:bg-accent/40"
-          >
-            <span className="text-primary underline decoration-border underline-offset-2">{delivery.docNo}</span>
-            <StatusBadge status={delivery.status} kind="delivery" />
-          </Link>
+          {canOpenDelivery ? (
+            <Link
+              href={`/depo/sevkiyat/${delivery.id}`}
+              className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 font-mono text-[13px] hover:bg-accent/40"
+            >
+              <span className="text-primary underline decoration-border underline-offset-2">{delivery.docNo}</span>
+              <StatusBadge status={delivery.status} kind="delivery" />
+            </Link>
+          ) : (
+            <div className="flex min-h-11 items-center justify-between gap-2 font-mono text-[13px]">
+              <span>{delivery.docNo}</span>
+              <StatusBadge status={delivery.status} kind="delivery" />
+            </div>
+          )}
         </div>
       ) : null}
     </>

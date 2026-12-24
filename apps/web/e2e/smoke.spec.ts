@@ -34,7 +34,7 @@ test.describe('Kabuk: giriş → kokpit → çıkış', () => {
     // Kenar çubuğu ana menü grupları
     const nav = page.getByRole('navigation', { name: 'Ana menü' });
     await expect(nav).toBeVisible();
-    await expect(nav.getByText('Muhasebe')).toBeVisible();
+    await expect(nav.getByText('Finans')).toBeVisible();
 
     await logout(page);
     await expect(page).toHaveURL(/\/login/);
@@ -58,7 +58,7 @@ test.describe('Kabuk: giriş → kokpit → çıkış', () => {
     await expect(tabs).toBeVisible();
     await tabs.getByRole('button', { name: 'Menü' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('dialog').getByText('Kullanıcılar')).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Ayarlar', exact: true })).toBeVisible();
     await ctx.close();
   });
 });

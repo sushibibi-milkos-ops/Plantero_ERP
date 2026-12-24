@@ -26,8 +26,8 @@ Onaylanan [ERP spec'inin](../plantero-erp-spec.md) ilk uygulama adımı. Bugün 
 | 1 | KDV kapanışını durdur | Kod tamam |
 | 2 | Toplu e-Fatura gönderimini kapat | Kod tamam |
 | 3 | Finans yetkileri | Kod tamam, yerel roller Faz 6'da güncellenecek |
-| 4 | Menü altyapısı | Uygulanıyor |
-| 5 | Menü görünümü ve adlar | Bekliyor |
+| 4 | Menü altyapısı | Kod tamam |
+| 5 | Menü görünümü ve adlar | Uygulanıyor |
 | 6 | Doğrulama ve kapanış | Bekliyor |
 
 ## Faz 1: KDV kapanışını durdur
@@ -172,3 +172,11 @@ Mevcut stil korunur. Klasik ve iOS 3 kabukları birlikte güncellenir: `componen
 - **Ek düzeltme:** Boş onay ekranındaki "Mutabakat panosuna git" düğmesi yalnızca yetkisi olana görünür.
 - **Faz 4'e eklendi:** Satış ve ihracat, siparişteki irsaliye bağlantısına tıklayınca da yetki hatası alıyor. Aynı yöntemle düz yazı olacak.
 - **3. adıma bırakıldı:** Ekrandan oluşturulan özel bir role Ana Sayfa yetkisi verilirse, banka bilgisi içeren yönetici panosu açılıyor. Bugün böyle bir rol yok. Ana Sayfa role göre düzenlenirken kapatılacak, o zamana kadar özel role bu yetki verilmemeli.
+
+### Faz 4 (24 Aralık 2026)
+
+- Typecheck, lint ve 98 web testi geçti. Testler her rolün menüsünü, alt çubuğunu ve giriş sayfasını, ayrıca listedeki her sayfanın izninin kendi koduyla aynı olduğunu denetliyor.
+- **Ek düzeltme:** Şifresi sıfırlanan veya pasife alınan kişinin tarayıcısı `/login` ile Ana Sayfa arasında döngüye giriyordu. Yönlendirme artık oturumu doğrulayan giriş sayfasında yapılıyor. Kod üzerinden doğrulandı, tarayıcıda Faz 6'da denenecek.
+- **Plandan fark:** Menü öğesi için hem sayfa izni hem menü koşulu aranır. Böylece özel bir rol, açamayacağı sayfayı menüde görmez.
+- **6. adıma bırakıldı:** Girişten sonra dönülecek adresin kontrolü `/\site` biçimini elemiyor, başka siteye yönlendirme için kullanılabilir. Eski bir açık, giriş yenilenirken kapatılacak.
+- **Aşama 2'ye not:** Üretim altında iki "İş Emirleri" var (üretim ve bakım). Menüye açılmadan önce adları ayrılmalı.

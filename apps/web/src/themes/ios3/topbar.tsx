@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { matchNav, SUBPATH_LABELS } from '@/lib/nav';
+import { buildCrumbs } from '@/lib/nav';
 import { Button } from '@/components/ui/button';
 import {
   Breadcrumb,
@@ -20,36 +20,13 @@ import { NotificationBell } from '@/components/notification-bell';
 import { useShell } from '@/components/app-shell/app-shell';
 import { UserMenu } from '@/components/app-shell/user-menu';
 
-type Crumb = { label: string; href?: string };
-
-/** Yol → breadcrumb parçaları. Bilinmeyen id segmentleri kısaltılarak gösterilir. */
-export function buildCrumbs(pathname: string): Crumb[] {
-  const match = matchNav(pathname);
-  if (!match) return [{ label: 'ResanPro' }];
-  const { group, item } = match;
-  const crumbs: Crumb[] = [];
-  if (group.items.length > 1 || group.items[0]!.href !== item.href) {
-    crumbs.push({ label: group.label, href: group.items[0]!.href });
-  }
-  crumbs.push({ label: item.label, href: item.href });
-  const rest = pathname.slice(item.href.length).split('/').filter(Boolean);
-  for (const seg of rest) {
-    const known = SUBPATH_LABELS[seg];
-    const isId = /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(seg) || /^\d+$/.test(seg);
-    crumbs.push({ label: known ?? (isId ? 'Detay' : decodeURIComponent(seg)) });
-  }
-  // Son öğe bağlantısız
-  const last = crumbs[crumbs.length - 1];
-  if (last) delete last.href;
-  return crumbs;
-}
-
 export function Topbar() {
   const pathname = usePathname();
-  const { setCommandOpen, setMobileMenuOpen } = useShell();
-  const crumbs = buildCrumbs(pathname);
-  // iOS 3 "Geri" düğmesi: bir üst kırıntıya (bağlantılı son öğe) götürür
-  const parent = [...crumbs].reverse().find((c) => c.href);
+  const { can, setCommandOpen, setMobileMenuOpen } = useShell();
+  const crumbs = buildCrumbs(pathname, can);
+  // iOS 3 "Geri" düğmesi: bir üst kırıntıya (bağlantılı son öğe) götürür. Başlığın açtığı sayfadayken
+  // başlık kırıntısı aynı sayfayı gösterir; o zaman geri yerine Menü düğmesi kalır.
+  const parent = [...crumbs].reverse().find((c) => c.href && c.href !== pathname);
 
   return (
     <header

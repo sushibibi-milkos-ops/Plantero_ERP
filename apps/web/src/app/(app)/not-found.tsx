@@ -18,8 +18,8 @@ export default function NotFound() {
       className="mt-10"
       action={
         <Button asChild variant="outline">
-          <Link href="/kokpit">
-            <Home className="size-4" /> Kokpite dön
+          <Link href="/">
+            <Home className="size-4" /> Ana sayfaya dön
           </Link>
         </Button>
       }

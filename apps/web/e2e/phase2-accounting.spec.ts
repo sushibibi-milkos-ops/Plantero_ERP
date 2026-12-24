@@ -797,7 +797,7 @@ test.describe('Negatifler (phase2)', () => {
     await expect(page.getByText('Faturalar', { exact: true })).not.toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Ana menü' });
-    await expect(nav.getByText('Muhasebe', { exact: true })).not.toBeVisible();
+    await expect(nav.getByText('Finans', { exact: true })).not.toBeVisible();
   });
 });
 

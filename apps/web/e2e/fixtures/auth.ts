@@ -36,8 +36,8 @@ export async function loginAs(page: Page, role: TestRole = 'admin', next?: strin
  * Üst bardaki kullanıcı menüsünden çıkış yapar ve /login'e dönmeyi bekler.
  * Dev sunucusunda ilk derleme sırasında sayfa henüz yerleşmeden tıklanırsa çıkış aksiyonu
  * yarışa girebiliyor; bu yüzden önce ağın sakinleşmesi beklenir, sonunda da oturum çerezinin
- * gerçekten silindiği doğrulanır (URL tek başına yeterli kanıt değil: middleware çerez varsa
- * /login'i /kokpit'e geri yönlendirir).
+ * gerçekten silindiği doğrulanır (URL tek başına yeterli kanıt değil: oturum açıkken
+ * /login giriş sayfasına geri yönlendirir).
  */
 export async function logout(page: Page): Promise<void> {
   // 'networkidle' BEKLENMEZ: bildirim zili 30 sn'de bir yokladığı ve bazı ekranlar canlı yenilendiği için ağ

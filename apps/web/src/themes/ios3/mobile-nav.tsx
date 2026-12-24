@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight, LayoutGrid, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { canSee, isActivePath, MOBILE_TABS } from '@/lib/nav';
+import { isActivePath, mobileTabs } from '@/lib/nav';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logotype } from '@/components/logotype';
 import { logout } from '@/modules/auth/actions';
@@ -16,7 +16,7 @@ import { NavBadge } from './nav-badge';
 export function MobileNav() {
   const pathname = usePathname();
   const { can, nav, user, mobileMenuOpen, setMobileMenuOpen } = useShell();
-  const tabs = MOBILE_TABS.filter((t) => canSee(t, can)).slice(0, 4);
+  const tabs = mobileTabs(can);
 
   return (
     <>
@@ -29,7 +29,7 @@ export function MobileNav() {
         )}
       >
         {tabs.map((t) => {
-          const active = isActivePath(pathname, t.href) || (t.href === '/depo/stok' && pathname.startsWith('/depo'));
+          const active = isActivePath(pathname, t.href);
           return (
             <Link
               key={t.href}

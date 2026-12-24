@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LogOut, LayoutDashboard } from 'lucide-react';
-import { requirePermission } from '@/lib/auth';
+import { requirePermission, userCan } from '@/lib/auth';
 import { Logotype, PRODUCT_NAME } from '@/components/logotype';
 import { OperatorClock } from '@/components/operator-clock';
 import { operatorLogout } from '@/modules/production/actions';
@@ -23,17 +23,19 @@ export default async function OperatorLayout({ children }: { children: React.Rea
               asgarisine yapışmak yanlış dokunma riskini artırıyordu; çıkış ayrıca yalnızca ikon
               taşıyıp etiketsizdi — iki düğme de metinle adlandırılıp 56×56'ya büyütüldü (Tur 4
               bulgusu, P2). */}
-          <Link
-            href="/kokpit"
-            className="flex h-14 min-w-14 items-center justify-center gap-1.5 rounded-lg border px-3 text-muted-foreground hover:bg-accent hover:text-foreground"
-            aria-label="Kokpite dön"
-          >
-            <LayoutDashboard className="size-5 shrink-0" />
-            <span className="hidden text-sm sm:inline">Kokpit</span>
-          </Link>
+          {userCan(user, 'cockpit.view') ? (
+            <Link
+              href="/kokpit"
+              className="flex h-14 min-w-14 items-center justify-center gap-1.5 rounded-lg border px-3 text-muted-foreground hover:bg-accent hover:text-foreground"
+              aria-label="Ana sayfaya dön"
+            >
+              <LayoutDashboard className="size-5 shrink-0" />
+              <span className="hidden text-sm sm:inline">Ana Sayfa</span>
+            </Link>
+          ) : null}
           <form action={operatorLogout}>
             {/* Etiket her genişlikte görünür: Çıkış yıkıcı bir eylemdir, 640px altında yalnızca
-                ikon bırakmak "Kokpit" düğmesiyle ayırt edilemeyen iki nötr kutu bırakıyordu (Tur 5
+                ikon bırakmak "Ana Sayfa" düğmesiyle ayırt edilemeyen iki nötr kutu bırakıyordu (Tur 5
                 bulgusu, P2). */}
             <button
               type="submit"

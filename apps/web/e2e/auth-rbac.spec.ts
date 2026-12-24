@@ -11,11 +11,12 @@ test.describe('Kimlik doğrulama ve RBAC', () => {
     await loginAs(page, 'admin');
     await expect(page).toHaveURL(/\/kokpit/);
 
-    // Sidebar'dan Ayarlar grubunu aç ve Kullanıcılar'a git
+    // Sidebar'dan Ayarlar sayfasına, oradaki kutudan Kullanıcılar'a git
     const nav = page.getByRole('navigation', { name: 'Ana menü' });
     await expect(nav).toBeVisible();
-    await nav.getByRole('button', { name: 'Ayarlar' }).click();
-    await nav.getByRole('link', { name: 'Kullanıcılar' }).click();
+    await nav.getByRole('link', { name: 'Ayarlar' }).click();
+    await expect(page).toHaveURL(/\/ayarlar$/, { timeout: 30_000 });
+    await page.getByRole('main').getByRole('link', { name: 'Kullanıcılar' }).click();
 
     // Koşunun İLK gezinmesi: dev sunucu boşta kalınca (db:reset/typecheck sonrası) on-demand girdileri
     // düşürür, /ayarlar/kullanicilar soğuk derlemesi ~9-14 sn sürer ve varsayılan 10 sn'lik beklemeyi
@@ -74,10 +75,11 @@ test.describe('Kimlik doğrulama ve RBAC', () => {
     await tabs.getByRole('button', { name: 'Menü' }).click();
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByText('Kullanıcılar')).toBeVisible();
 
-    await sheet.getByRole('link', { name: 'Kullanıcılar' }).click();
-    await expect(page).toHaveURL(/\/ayarlar\/kullanicilar/);
+    await sheet.getByRole('link', { name: 'Ayarlar', exact: true }).click();
+    await expect(page).toHaveURL(/\/ayarlar$/, { timeout: 30_000 });
+    await page.getByRole('main').getByRole('link', { name: 'Kullanıcılar' }).click();
+    await expect(page).toHaveURL(/\/ayarlar\/kullanicilar/, { timeout: 30_000 });
     await expect(page.getByText('12 kullanıcı')).toBeVisible();
 
     await ctx.close();

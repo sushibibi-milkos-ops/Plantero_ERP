@@ -14,6 +14,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/command';
+import { matchNav } from '@/lib/nav';
 import { useShell } from './app-shell';
 
 export type QuickAction = {
@@ -57,7 +58,11 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
     () => nav.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label }))),
     [nav],
   );
-  const visibleActions = useMemo(() => actions.filter((a) => [a.permission ?? []].flat().every(can)), [actions, can]);
+  // Menüde olmayan sayfaların hızlı eylemleri de gizlenir
+  const visibleActions = useMemo(
+    () => actions.filter((a) => [a.permission ?? []].flat().every(can) && (!a.href || matchNav(a.href)?.item.inMenu)),
+    [actions, can],
+  );
 
   const go = (href: string) => {
     setCommandOpen(false);

@@ -83,8 +83,8 @@ async function fillDateField(page: Page, labelExact: string, value: string) {
 }
 
 /**
- * Rol değişimi: `middleware.ts` oturumlu bir tarayıcıda `/login`'e gidilirse doğrudan `/kokpit`'e geri
- * yönlendirir (bkz. `apps/web/src/middleware.ts` satır ~22) — bu yüzden AYNI `page` üzerinde farklı bir
+ * Rol değişimi: oturumlu bir tarayıcıda `/login`'e gidilirse sayfa doğrudan giriş sayfasına geri
+ * yönlendirir (bkz. `app/(auth)/login/page.tsx`) — bu yüzden AYNI `page` üzerinde farklı bir
  * rolle (ya da aynı rolle tekrar) `loginAs` çağırmak, form hiç görünmediğinden `getByLabel('E-posta')`
  * sonsuza kadar bekler ve test timeout'a düşer (canlı olarak yakalandı — bkz. rapor K6). `phase2-
  * accounting.spec.ts`'nin KENDİSİ de rol/oturum değişiminde her zaman TAZE bir `browser.newPage()`
@@ -472,8 +472,8 @@ test.describe('Akış: Tedarik → Kalite zinciri (phase3)', () => {
     `)[0]!;
     [ctx.deliveryId, ctx.deliveryDocNo, ctx.customerId, ctx.customerName] = delivery;
 
-    // NOT: bir önceki adımdan (Adım 4/4b) zaten 'kalite' oturumu açık — middleware oturumluyken
-    // `/login`'i `/kokpit`'e yönlendirdiğinden (bkz. `switchRole` yorumu) burada TEKRAR `loginAs`
+    // NOT: bir önceki adımdan (Adım 4/4b) zaten 'kalite' oturumu açık — oturumluyken `/login`
+    // yönlendirdiğinden (bkz. `switchRole` yorumu) burada TEKRAR `loginAs`
     // çağırmak (aynı rol için bile) forma hiç ulaşamaz; mevcut oturum aynen kullanılır.
     await page.goto('/kalite/izlenebilirlik');
     await expect(page.getByRole('heading', { name: 'İzlenebilirlik' })).toBeVisible();

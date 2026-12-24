@@ -77,9 +77,9 @@ export function UserMenu() {
             </Link>
           </DropdownMenuItem>
         ) : null}
-        {can('admin.settings') || can('admin.users') ? (
+        {can('admin.settings') || can('admin.users') || can('admin.audit') ? (
           <DropdownMenuItem asChild>
-            <Link href="/ayarlar/kullanicilar">
+            <Link href="/ayarlar">
               <Settings className="size-4" /> Ayarlar
             </Link>
           </DropdownMenuItem>
