@@ -1,0 +1,29 @@
+# Uygulama takibi
+
+[Plantero ERP spec'inin](../plantero-erp-spec.md) hangi sırayla uygulandığını ve her adımın durumunu gösterir. Sıra 24 Aralık 2026'da onaylandı. Spec'in 13. bölümündeki sıra öneriydi, uygulamada bu tablo geçerlidir.
+
+## Adımlar
+
+| No | Adım | Durum | Başlamak için gereken | Plan |
+| --- | --- | --- | --- | --- |
+| 1 | Menü ve riskli davranışlar | Uygulanıyor | Yok | [Plan](01-menu-ve-riskli-davranislar.md) |
+| 2 | Yanlış rakamlar (nakit akışı, net ciro) | Bekliyor | Yok | Yazılmadı |
+| 3 | Ana Sayfa | Bekliyor | 1 ve 2. adımlar | Yazılmadı |
+| 4 | Görsel yön (üç örnek ekran) | Bekliyor | 1. adım | Yazılmadı |
+| 5 | B2B ve numune | Bekliyor | B2B ve numune spec'i, görsel yön | Yazılmadı |
+| 6 | Giriş, davet ve yetkiler | Bekliyor | Veri tabanı değişikliği onayı, e-posta bağlantısı | Yazılmadı |
+| 7 | Kanal siparişleri (Shopify ile başlar) | Bekliyor | Shopify erişimi | Yazılmadı |
+| 8 | Üretim, lot ve stok | Bekliyor | Üretim ekibinin yanıtları | Yazılmadı |
+| 9 | Satın alma, mal kabul ve onaylar | Bekliyor | Mal kabul ve fatura kuralının onayı | Yazılmadı |
+
+Finansın kalan kısmı (faturalar, tahsilat ve ödemeler) BizimHesap'ın yanıtına bağlıdır. Yanıt gelince sıraya eklenir.
+
+**Durumlar:** Bekliyor, Sırada, Plan onayda, Uygulanıyor, Denemede, Tamamlandı.
+
+## Nasıl ilerlenir?
+
+1. Planlar toplu yazılmaz. Her plan, sırası gelince bu klasöre ayrı bir döküman olarak eklenir, örneğin `01-menu-ve-riskli-davranislar.md`.
+2. Plan onaylanmadan uygulama başlamaz.
+3. Planda kapsam, yapılacaklar, varsayımlar ve kabul ölçütleri bulunur. Küçük adımlarda bir sayfayı geçmez.
+4. Alınan kararlar, kontrol sonuçları ve kalan riskler aynı plana işlenir.
+5. Adım, tarayıcı ve telefon denemesinden sonra tamamlanmış sayılır. Sonraki adıma ondan sonra geçilir.
