@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { EmptyState } from '@/components/empty-state';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { formatDateTime, formatMoney, formatTime } from '@/lib/format';
+import { canOpen } from '@/lib/nav';
+import { useShell } from '@/components/app-shell/app-shell';
 import { approveQueueItemAction, rejectQueueItemAction } from '../actions';
 import type { ApprovalQueueItem } from '../queries';
 
@@ -39,6 +41,7 @@ function rowKey(item: Pick<ApprovalQueueItem, 'kind' | 'id'>): string {
 }
 
 export function ApprovalQueue({ items }: { items: ApprovalQueueItem[] }) {
+  const { can } = useShell();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<string>('all');
   const [selectedKey, setSelectedKey] = useState<string | null>(items[0] ? rowKey(items[0]) : null);
@@ -125,11 +128,13 @@ export function ApprovalQueue({ items }: { items: ApprovalQueueItem[] }) {
         title="Onay bekleyen kayıt yok"
         description="Yeni bir taslak, sayım farkı ya da mutabakat önerisi oluştuğunda burada görünür."
         action={
-          <Button variant="outline" asChild>
-            <Link href="/muhasebe/mutabakat">
-              Mutabakat panosuna git <ArrowRight className="size-3.5" />
-            </Link>
-          </Button>
+          canOpen('/muhasebe/mutabakat', can) ? (
+            <Button variant="outline" asChild>
+              <Link href="/muhasebe/mutabakat">
+                Mutabakat panosuna git <ArrowRight className="size-3.5" />
+              </Link>
+            </Button>
+          ) : undefined
         }
       />
     );

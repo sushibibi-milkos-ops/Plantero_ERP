@@ -36,6 +36,22 @@ describe('auth', () => {
     expect(hasPermission(null, 'stock.view')).toBe(false);
   });
 
+  it('finans yetkileri: satış, ihracat ve satın alma şirket finansını göremez', () => {
+    for (const role of ['satis', 'ihracat', 'satin_alma'] as const) {
+      expect(ROLE_PRESETS[role]).not.toContain('accounting.view');
+      expect(ROLE_PRESETS[role].filter((c) => c.startsWith('finance.'))).toEqual([]);
+    }
+    // Siparişten fatura kesmek için satışta ve ihracatta kalır
+    expect(ROLE_PRESETS.satis).toContain('accounting.invoice');
+    expect(ROLE_PRESETS.ihracat).toContain('accounting.invoice');
+    expect(ROLE_PRESETS.satin_alma).not.toContain('accounting.invoice');
+    expect(ROLE_PRESETS.uretim_sefi).toContain('stock.pick');
+    for (const role of ['finans', 'muhasebe'] as const) {
+      expect(ROLE_PRESETS[role]).toContain('finance.view');
+      expect(ROLE_PRESETS[role]).toContain('accounting.view');
+    }
+  });
+
   it('oturum: oluştur → çöz → yok et; token DB’de hash olarak', async () => {
     await withRollback(async (tx) => {
       const s = suffix();

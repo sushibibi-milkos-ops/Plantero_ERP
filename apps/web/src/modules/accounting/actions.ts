@@ -39,7 +39,10 @@ const createExpenseInvoiceSchema = z.object({
   lines: z.array(expenseLineSchema).min(1, 'En az bir satır ekleyin'),
 });
 
+// Gider, iade ve iptal muhasebe işi: accounting.invoice satışta da olduğundan (siparişten fatura
+// kesmek için) tek başına yetmez, ayrıca accounting.view aranır.
 export const createExpenseInvoiceAction = withAudit('accounting.createExpenseInvoice', async (raw: z.infer<typeof createExpenseInvoiceSchema>) => {
+  await requirePermission('accounting.view');
   const user = await requirePermission('accounting.invoice');
   const input = createExpenseInvoiceSchema.parse(raw);
   const { invoice } = await db.transaction((tx) =>
@@ -55,6 +58,7 @@ export const createExpenseInvoiceAction = withAudit('accounting.createExpenseInv
 
 const creditNoteSchema = z.object({ invoiceId: z.string().uuid(), reason: z.string().trim().min(3, 'Gerekçe girin') });
 export const createCreditNoteAction = withAudit('accounting.createCreditNote', async (raw: z.infer<typeof creditNoteSchema>) => {
+  await requirePermission('accounting.view');
   const user = await requirePermission('accounting.invoice');
   const input = creditNoteSchema.parse(raw);
   const { invoice } = await db.transaction((tx) => createCreditNote(tx, input, user.actor));
@@ -65,6 +69,7 @@ export const createCreditNoteAction = withAudit('accounting.createCreditNote', a
 
 const cancelInvoiceSchema = z.object({ invoiceId: z.string().uuid(), reason: z.string().trim().optional().nullable() });
 export const cancelInvoiceAction = withAudit('accounting.cancelInvoice', async (raw: z.infer<typeof cancelInvoiceSchema>) => {
+  await requirePermission('accounting.view');
   const user = await requirePermission('accounting.invoice');
   const input = cancelInvoiceSchema.parse(raw);
   const { invoice } = await db.transaction((tx) => cancelInvoice(tx, input.invoiceId, user.actor, { reason: input.reason || undefined }));

@@ -25,8 +25,8 @@ Onaylanan [ERP spec'inin](../plantero-erp-spec.md) ilk uygulama adımı. Bugün 
 | --- | --- | --- |
 | 1 | KDV kapanışını durdur | Kod tamam |
 | 2 | Toplu e-Fatura gönderimini kapat | Kod tamam |
-| 3 | Finans yetkileri | Uygulanıyor |
-| 4 | Menü altyapısı | Bekliyor |
+| 3 | Finans yetkileri | Kod tamam, yerel roller Faz 6'da güncellenecek |
+| 4 | Menü altyapısı | Uygulanıyor |
 | 5 | Menü görünümü ve adlar | Bekliyor |
 | 6 | Doğrulama ve kapanış | Bekliyor |
 
@@ -165,3 +165,10 @@ Mevcut stil korunur. Klasik ve iOS 3 kabukları birlikte güncellenir: `componen
 - Zamanlama temizliği boş bir Redis veri tabanında denendi: KDV zamanlaması ve bekleyen işi silindi, başka bir iş etkilenmedi, ikinci çalıştırma sorun çıkarmadı.
 - Finans panosundaki boş KDV kartının açıklaması da "Resmî KDV hesabı mali müşavirde." olarak değişti. Eski metin dönemin kapanacağını söylüyordu.
 - **Kalan nadir risk:** Eski worker tarafından çalıştırılmaya başlanmış bir KDV işi Redis'te kalabilir. Yeni kod onu çalıştırmaz, yalnızca eski sürüm yeniden açılırsa çalışır.
+
+### Faz 3 (24 Aralık 2026)
+
+- Typecheck, lint, 56 web testi ve yeni yetki testi geçti. İki izin dosyasının 13 rolde aynı olduğu karşılaştırıldı.
+- **Ek düzeltme:** Boş onay ekranındaki "Mutabakat panosuna git" düğmesi yalnızca yetkisi olana görünür.
+- **Faz 4'e eklendi:** Satış ve ihracat, siparişteki irsaliye bağlantısına tıklayınca da yetki hatası alıyor. Aynı yöntemle düz yazı olacak.
+- **3. adıma bırakıldı:** Ekrandan oluşturulan özel bir role Ana Sayfa yetkisi verilirse, banka bilgisi içeren yönetici panosu açılıyor. Bugün böyle bir rol yok. Ana Sayfa role göre düzenlenirken kapatılacak, o zamana kadar özel role bu yetki verilmemeli.

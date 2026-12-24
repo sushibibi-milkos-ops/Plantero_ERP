@@ -13,6 +13,7 @@ import { MoneyCell } from '@/components/money-cell';
 import { DocumentChain } from '@/components/document-chain';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDate } from '@/lib/format';
+import { canOpen } from '@/lib/nav';
 
 export const metadata: Metadata = { title: 'Sipariş Detayı' };
 export const dynamic = 'force-dynamic';
@@ -35,6 +36,8 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
     chainPartnerNames.size > 1 ? n : { ...n, partnerName: null };
   const chainUpstream = chain.upstream.map(dedupeChainNode);
   const chainDownstream = chain.downstream.map(dedupeChainNode);
+  // Satış faturayı keser ama muhasebe ekranını açamaz: belge numarası o zaman düz yazı kalır.
+  const canOpenInvoice = canOpen('/muhasebe/faturalar', (code) => userCan(user, code));
 
   return (
     <>
@@ -135,7 +138,11 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   <li key={inv.id} className="space-y-1.5 p-3">
                     <div className="flex items-center justify-between gap-2">
                       {/* Tur 10 P1 satis-siparis-detay-01: aynı 44px dokunma düzeltmesi. */}
-                      <Link href={`/muhasebe/faturalar/${inv.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{inv.docNo}</Link>
+                      {canOpenInvoice ? (
+                        <Link href={`/muhasebe/faturalar/${inv.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{inv.docNo}</Link>
+                      ) : (
+                        <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{inv.docNo}</span>
+                      )}
                       <StatusBadge status={inv.status} kind="invoice" />
                     </div>
                     <div className="text-xs text-muted-foreground">{formatDate(inv.invoiceDate)} · Vade {formatDate(inv.dueDate)}</div>
@@ -161,7 +168,13 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   <TableBody>
                     {invoices.map((inv) => (
                       <TableRow key={inv.id}>
-                        <TableCell><Link href={`/muhasebe/faturalar/${inv.id}`} className="font-mono text-xs text-primary hover:underline">{inv.docNo}</Link></TableCell>
+                        <TableCell>
+                          {canOpenInvoice ? (
+                            <Link href={`/muhasebe/faturalar/${inv.id}`} className="font-mono text-xs text-primary hover:underline">{inv.docNo}</Link>
+                          ) : (
+                            <span className="font-mono text-xs">{inv.docNo}</span>
+                          )}
+                        </TableCell>
                         <TableCell><StatusBadge status={inv.status} kind="invoice" /></TableCell>
                         <TableCell className="text-xs text-muted-foreground">{formatDate(inv.invoiceDate)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{formatDate(inv.dueDate)}</TableCell>

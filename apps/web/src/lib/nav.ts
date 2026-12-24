@@ -315,6 +315,26 @@ export function matchNav(pathname: string): { group: NavGroup; item: NavItem } |
   return best;
 }
 
+/**
+ * Sayfası menü öğesinden daha az izin isteyen rotalar. Menü izniyle bakılsa çalışan bağlantılar
+ * kapanırdı (ör. satın alma ve kalite, mal kabul belgesini `stock.receive` olmadan açar).
+ */
+const PAGE_PERMISSIONS: Record<string, string> = {
+  '/depo/mal-kabul': 'stock.view',
+  '/depo/transfer': 'stock.view',
+};
+
+/**
+ * Bağlantı "yetkiniz yok" sayfasına mı çıkar? Bilinmeyen ve izinsiz yollar açık sayılır.
+ * Yalnızca gösterim içindir; erişimi sayfanın kendi `requirePermission` çağrısı korur.
+ */
+export function canOpen(href: string, can: PermissionChecker): boolean {
+  const match = matchNav(href.split(/[?#]/)[0]!);
+  if (!match) return true;
+  const permission = PAGE_PERMISSIONS[match.item.href] ?? match.item.permission;
+  return !permission || can(permission);
+}
+
 /** Yolun aktif olup olmadığı (alt yollar dahil) */
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(href + '/');

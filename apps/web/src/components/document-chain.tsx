@@ -6,6 +6,8 @@ import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DOCUMENT_TYPE_LABELS, documentHref, type StatusKind } from '@/lib/status';
 import { formatDate, formatMoney } from '@/lib/format';
+import { canOpen } from '@/lib/nav';
+import { useShell } from './app-shell/app-shell';
 import { StatusBadge } from './status-badge';
 
 /** `getChain()` çıktısındaki düğüm biçimi (core/documents/chain) */
@@ -55,25 +57,25 @@ const TYPE_TO_KIND: Record<string, StatusKind> = {
 };
 
 function ChainCard({ node, current }: { node: ChainNode; current: boolean }) {
+  const { can } = useShell();
   const href = documentHref(node.type, node.id);
-  return (
-    <Link
-      href={href}
-      data-pressable
-      aria-current={current ? 'true' : undefined}
-      className={cn(
-        // w-[78vw] md:w-44: mobilde kart genişliği viewport'un ~%78'i — bir sonraki kartın kenarı
-        // her zaman ~22% "peek" olarak görünür kalır, bu da kaydırılabilir olduğunu ima eder (Tur 5
-        // P2 bulgusu — önceki sabit w-44, 390px'te ~2.2 kart sığdırıp kaydırma ipucusuz duruyordu).
-        'flex w-[78vw] shrink-0 snap-start flex-col gap-1.5 rounded-lg border bg-card p-2.5 text-left md:w-44',
-        // Tur 6 P1 shell-documentchain-current-color-01 kök neden: 'mevcut belge' işareti --primary
-        // kullanıyordu, oysa aynı kartın içindeki StatusBadge --success kullanıyor — iki token neredeyse
-        // aynı yeşil (oklch 0.55 0.16 152 vs 0.6 0.16 152), yeşil aynı anda hem "burdasın" hem "tamamlandı"
-        // anlamına geliyordu. Nötr işaretleme (border-foreground/15 bg-accent/60) tedarik-onay-06'da (Tur 4)
-        // kabul edilen kalıptır — bkz. approval-queue-list.tsx. ring-primary/15 tamamen kaldırıldı.
-        current ? 'border-foreground/15 bg-accent/60' : 'border-border/70 hover:border-border hover:bg-accent/40',
-      )}
-    >
+  // Yetki yoksa bağlantı "yetkiniz yok" sayfasına çıkardı: belge görünür kalır, yalnız tıklanmaz.
+  const linked = canOpen(href, can);
+  const cardClass = cn(
+    // w-[78vw] md:w-44: mobilde kart genişliği viewport'un ~%78'i — bir sonraki kartın kenarı
+    // her zaman ~22% "peek" olarak görünür kalır, bu da kaydırılabilir olduğunu ima eder (Tur 5
+    // P2 bulgusu — önceki sabit w-44, 390px'te ~2.2 kart sığdırıp kaydırma ipucusuz duruyordu).
+    'flex w-[78vw] shrink-0 snap-start flex-col gap-1.5 rounded-lg border bg-card p-2.5 text-left md:w-44',
+    // Tur 6 P1 shell-documentchain-current-color-01 kök neden: 'mevcut belge' işareti --primary
+    // kullanıyordu, oysa aynı kartın içindeki StatusBadge --success kullanıyor — iki token neredeyse
+    // aynı yeşil (oklch 0.55 0.16 152 vs 0.6 0.16 152), yeşil aynı anda hem "burdasın" hem "tamamlandı"
+    // anlamına geliyordu. Nötr işaretleme (border-foreground/15 bg-accent/60) tedarik-onay-06'da (Tur 4)
+    // kabul edilen kalıptır — bkz. approval-queue-list.tsx. ring-primary/15 tamamen kaldırıldı.
+    current ? 'border-foreground/15 bg-accent/60' : 'border-border/70',
+    !current && linked && 'hover:border-border hover:bg-accent/40',
+  );
+  const body = (
+    <>
       <div className="flex items-center justify-between gap-2">
         {/* Tur 7 P2 shell-documentchain-baseline-01 kök neden: bu etiket satırı sabit yükseklik
             almıyordu — kısa etiketler ('MAL KABUL', 'FATURA') tek satırda kalırken uzun etiketler
@@ -100,6 +102,19 @@ function ChainCard({ node, current }: { node: ChainNode; current: boolean }) {
         {node.amount !== null && node.amount !== undefined ? <span className="num">{formatMoney(node.amount, node.currency ?? 'TRY')}</span> : null}
       </div>
       {node.partnerName ? <div className="truncate text-[11px] text-muted-foreground">{node.partnerName}</div> : null}
+    </>
+  );
+
+  if (!linked) {
+    return (
+      <div aria-current={current ? 'true' : undefined} className={cardClass}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <Link href={href} data-pressable aria-current={current ? 'true' : undefined} className={cardClass}>
+      {body}
     </Link>
   );
 }

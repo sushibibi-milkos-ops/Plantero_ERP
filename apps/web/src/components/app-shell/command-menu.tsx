@@ -22,7 +22,8 @@ export type QuickAction = {
   href?: string;
   onSelect?: () => void;
   icon?: LucideIcon;
-  permission?: string;
+  /** Dizi verilirse izinlerin hepsi gerekir (hedef sayfa birden fazla izin istiyorsa). */
+  permission?: string | string[];
   keywords?: string[];
   shortcut?: string;
 };
@@ -38,7 +39,7 @@ const DEFAULT_ACTIONS: QuickAction[] = [
   // 'new-invoice' (tur 2, muhasebe modülü tur 2 düzeltmesiyle geri eklendi): Tur 10'da fatura modülü
   // henüz yazılmadığı için kaldırılmıştı (/muhasebe/faturalar/yeni kalıcı 404 veriyordu). Modül artık
   // yazılı ve rota gerçekten var (muhasebe-faturalar-yeni-01/02 kök neden düzeltmesi) — eylem geri eklendi.
-  { id: 'new-invoice', label: 'Yeni gider faturası', href: '/muhasebe/faturalar/yeni', icon: Plus, permission: 'accounting.invoice' },
+  { id: 'new-invoice', label: 'Yeni gider faturası', href: '/muhasebe/faturalar/yeni', icon: Plus, permission: ['accounting.view', 'accounting.invoice'] },
   { id: 'new-payment', label: 'Yeni tahsilat/ödeme', href: '/finans/tahsilat/yeni', icon: Plus, permission: 'finance.manage' },
   { id: 'new-fault', label: 'Arıza bildir', href: '/bakim/is-emirleri/yeni', icon: Plus, permission: 'maintenance.report' },
 ];
@@ -56,7 +57,7 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
     () => nav.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label }))),
     [nav],
   );
-  const visibleActions = useMemo(() => actions.filter((a) => !a.permission || can(a.permission)), [actions, can]);
+  const visibleActions = useMemo(() => actions.filter((a) => [a.permission ?? []].flat().every(can)), [actions, can]);
 
   const go = (href: string) => {
     setCommandOpen(false);

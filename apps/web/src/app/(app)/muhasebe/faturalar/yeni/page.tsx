@@ -18,6 +18,8 @@ export const dynamic = 'force-dynamic';
  * faturası formunu açar.
  */
 export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<{ tur?: string }> }) {
+  // accounting.invoice satışta da var; gider/alış faturası muhasebe işi olduğundan view de aranır.
+  await requirePermission('accounting.view');
   await requirePermission('accounting.invoice');
   const { tur } = await searchParams;
   const [suppliers, expenseAccounts] = await Promise.all([listSuppliersForExpense(), listExpenseAccounts()]);

@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/empty-state';
 import { DocumentChain } from '@/components/document-chain';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate, formatQty, formatRate } from '@/lib/format';
+import { canOpen } from '@/lib/nav';
 import { D } from '@plantero/core';
 
 export const metadata: Metadata = { title: 'Sevkiyat Detayı' };
@@ -44,6 +45,8 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
   const { shipment, partner, order, orderLines, delivery, invoice, otherDeliveries, otherInvoices, packages, documents, chain, progress } = detail;
   const responsibleUsers = await listResponsibleUsers();
   const canManage = userCan(user, 'export.manage');
+  // İhracat fatura tutarlarını burada görür ama muhasebe ekranını açamaz.
+  const canOpenInvoice = canOpen('/muhasebe/faturalar', (code) => userCan(user, code));
 
   const deliveryCandidates = otherDeliveries.filter((d) => d.id !== shipment.deliveryId).map((d) => ({ id: d.id, docNo: d.docNo }));
   const invoiceCandidates = otherInvoices.filter((i) => i.id !== shipment.invoiceId).map((i) => ({ id: i.id, docNo: i.docNo, label: `${i.grandTotal} ${i.currency}` }));
@@ -163,15 +166,24 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
                       — dokunmatikte hiç tetiklenmiyor). Satır 246'daki "Bağlı irsaliye" kalıbıyla aynı
                       düzeltme: link satırın tamamını kaplıyor (min-h-11 ile ≥44px dokunma hedefi) ve
                       doküman no kalıcı olarak text-primary + alt çizgi ile işaretli. */}
-                  <Link
-                    href={`/muhasebe/faturalar/${invoice.id}`}
-                    className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 font-mono text-[13px] hover:bg-accent/40"
-                  >
-                    <span className="flex items-center gap-1.5 text-primary underline decoration-border underline-offset-2">
-                      <FileText className="size-3.5 text-muted-foreground" /> {invoice.docNo}
-                    </span>
-                    <StatusBadge status={invoice.status} kind="invoice" />
-                  </Link>
+                  {canOpenInvoice ? (
+                    <Link
+                      href={`/muhasebe/faturalar/${invoice.id}`}
+                      className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 font-mono text-[13px] hover:bg-accent/40"
+                    >
+                      <span className="flex items-center gap-1.5 text-primary underline decoration-border underline-offset-2">
+                        <FileText className="size-3.5 text-muted-foreground" /> {invoice.docNo}
+                      </span>
+                      <StatusBadge status={invoice.status} kind="invoice" />
+                    </Link>
+                  ) : (
+                    <div className="flex min-h-11 items-center justify-between gap-2 font-mono text-[13px]">
+                      <span className="flex items-center gap-1.5">
+                        <FileText className="size-3.5 text-muted-foreground" /> {invoice.docNo}
+                      </span>
+                      <StatusBadge status={invoice.status} kind="invoice" />
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-3 text-[13px]">
                     <div>
                       <div className="text-xs text-muted-foreground">Tutar</div>
