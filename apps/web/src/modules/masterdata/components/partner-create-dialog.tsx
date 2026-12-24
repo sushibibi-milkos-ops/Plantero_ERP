@@ -25,12 +25,12 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
-export function PartnerCreateDialog() {
+export function PartnerCreateDialog({ defaultKind = 'customer' }: { defaultKind?: FormValues['kind'] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', kind: 'customer', taxNumber: '', taxOffice: '', email: '', phone: '', paymentTermKind: 'cash', paymentTermDays: '0' },
+    defaultValues: { name: '', kind: defaultKind, taxNumber: '', taxOffice: '', email: '', phone: '', paymentTermKind: 'cash', paymentTermDays: '0' },
   });
 
   async function onSubmit(values: FormValues) {

@@ -98,7 +98,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
         pagination={false}
         onRowClick={setSelected}
         emptyTitle="Kayıt yok"
-        emptyDescription="Seçili filtrelerle eşleşen bir denetim kaydı bulunamadı."
+        emptyDescription="Seçili filtrelerle eşleşen bir işlem kaydı bulunamadı."
       />
 
       <Sheet open={Boolean(selected)} onOpenChange={(v) => !v && setSelected(null)}>

@@ -80,7 +80,7 @@ export function SalesDashboardView({ data }: { data: SalesCards }) {
                 description="Bir fırsat oluşturulduğunda huni burada görünür."
                 action={
                   <Button asChild variant="outline" size="sm" className="h-11 md:h-8">
-                    <Link href="/satis/firsatlar"><ArrowRight className="size-3.5" /> Fırsat panosunu aç</Link>
+                    <Link href="/satis/firsatlar"><ArrowRight className="size-3.5" /> B2B Talepleri’ni aç</Link>
                   </Button>
                 }
               />

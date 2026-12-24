@@ -4,8 +4,8 @@ import { PlanteroWordmark } from '@/components/brand/plantero-wordmark';
 
 /**
  * Marka: gerçek Plantero kelime markası (kurumsal logo PDF'i). Açık temada marka yeşili (#3aa08a),
- * koyu temada beyaz — PDF'teki iki varyant tek bileşenden (`currentColor`). Yazılımın adı ResanPro'dur;
- * ürün adı sekme başlığı, giriş ekranı ve operatör terminalinde metin olarak görünür, logo ise şirketin.
+ * koyu temada beyaz — PDF'teki iki varyant tek bileşenden (`currentColor`). Yazılımın adı Plantero ERP'dir;
+ * ürün adı sekme başlığı ve giriş ekranında metin olarak görünür, logo ise şirketin.
  * `compact` yalnızca "P" işaretini gösterir (daraltılmış kenar çubuğu).
  */
 export function Logotype({
@@ -33,7 +33,7 @@ export function Logotype({
   );
   if (href) {
     return (
-      <Link href={href} className="inline-flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50" aria-label="Plantero — ResanPro ana sayfa">
+      <Link href={href} className="inline-flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50" aria-label={`${PRODUCT_NAME} ana sayfa`}>
         {content}
       </Link>
     );
@@ -41,5 +41,5 @@ export function Logotype({
   return content;
 }
 
-/** Yazılımın ürün adı (şirket markası Plantero'dan ayrı). */
-export const PRODUCT_NAME = 'ResanPro';
+/** Yazılımın ürün adı. Logo "plantero" yazdığı için logonun hemen yanında kullanılmaz. */
+export const PRODUCT_NAME = 'Plantero ERP';

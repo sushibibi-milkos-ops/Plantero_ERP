@@ -27,7 +27,7 @@ export function ProductIdentityDialog({ productId, name, barcode }: { productId:
   async function onSubmit(values: FormValues) {
     const res = await changeProductIdentityAction({ id: productId, ...values });
     if (res.ok) {
-      toast.success('Ürün adı/barkodu değiştirildi ve denetim kaydına işlendi');
+      toast.success('Ürün adı/barkodu değiştirildi ve işlem geçmişine işlendi');
       setOpen(false);
     } else toast.error(res.error);
   }
@@ -46,7 +46,7 @@ export function ProductIdentityDialog({ productId, name, barcode }: { productId:
             <Lock className="size-4 text-warning" /> Kilitli alanı değiştir
           </DialogTitle>
           <DialogDescription>
-            Ürün adı ve barkod oluşturulduktan sonra normalde kilitlidir. Bu değişiklik denetim kaydına gerekçesiyle işlenir.
+            Ürün adı ve barkod oluşturulduktan sonra normalde kilitlidir. Bu değişiklik işlem geçmişine gerekçesiyle işlenir.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>

@@ -62,6 +62,24 @@ test.describe('Kimlik doğrulama ve RBAC', () => {
     await expect(nav.getByText('Ayarlar')).not.toBeVisible();
   });
 
+  test('satış: Tedarikçiler sekmesi yok, ?tip=tedarikci müşterileri gösterir', async ({ page }) => {
+    await loginAs(page, 'satis', '/ana-veri/cariler?tip=tedarikci');
+    await expect(page.getByRole('heading', { level: 1, name: 'Müşteriler' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Tedarikçiler', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('main').getByText(/^\d+ müşteri$/)).toBeVisible();
+  });
+
+  test('muhasebe: Müşteriler ve Tedarikçiler sekmelerini görür', async ({ page }) => {
+    await loginAs(page, 'muhasebe', '/ana-veri/cariler');
+    const tabs = page.getByRole('navigation', { name: 'Cari türü' });
+    await expect(tabs.getByRole('link', { name: 'Müşteriler', exact: true })).toHaveAttribute('aria-current', 'page');
+
+    await tabs.getByRole('link', { name: 'Tedarikçiler', exact: true }).click();
+    await expect(page).toHaveURL(/\/ana-veri\/cariler\?tip=tedarikci/, { timeout: 30_000 });
+    await expect(tabs.getByRole('link', { name: 'Tedarikçiler', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('main').getByText(/^\d+ tedarikçi$/)).toBeVisible();
+  });
+
   test('mobil (390×844): admin girişte alt sekme + Menü sheet çalışır, sidebar gizli', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();

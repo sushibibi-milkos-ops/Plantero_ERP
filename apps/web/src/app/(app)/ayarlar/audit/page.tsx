@@ -6,7 +6,7 @@ import { AuditFiltersBar } from '@/modules/settings/components/audit-filters';
 import { AuditTable } from '@/modules/settings/components/audit-table';
 import { AuditPager } from '@/modules/settings/components/audit-pager';
 
-export const metadata: Metadata = { title: 'Denetim Kaydı' };
+export const metadata: Metadata = { title: 'İşlem Geçmişi' };
 export const dynamic = 'force-dynamic';
 
 type Sp = { table?: string; userId?: string; action?: string; from?: string; to?: string; q?: string; page?: string };
@@ -25,7 +25,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader
-        title="Denetim Kaydı"
+        title="İşlem Geçmişi"
         description={`${result.total.toLocaleString('tr-TR')} kayıt · salt okunur`}
       />
       <AuditFiltersBar tables={tables} users={users.map((u) => ({ id: u.id, fullName: u.fullName }))} />

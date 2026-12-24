@@ -381,11 +381,19 @@ export type PartnerListRow = {
   isActive: boolean;
 };
 
-export async function listPartners(): Promise<PartnerListRow[]> {
+/** Boş sekmeyi gizlemek için: satırları çekmeden en az bir kayıt var mı */
+export async function hasPartnersOfKind(kinds: readonly (typeof partners.$inferSelect)['kind'][]): Promise<boolean> {
+  const [row] = await db.select({ id: partners.id }).from(partners).where(inArray(partners.kind, [...kinds])).limit(1);
+  return Boolean(row);
+}
+
+/** `kinds` verilmezse tüm cariler döner */
+export async function listPartners(kinds?: readonly (typeof partners.$inferSelect)['kind'][]): Promise<PartnerListRow[]> {
   const rows = await db
     .select({ p: partners, channelName: salesChannels.name })
     .from(partners)
     .leftJoin(salesChannels, eq(salesChannels.id, partners.defaultChannelId))
+    .where(kinds ? inArray(partners.kind, [...kinds]) : undefined)
     .orderBy(asc(partners.name));
   return rows.map((r) => ({
     id: r.p.id,

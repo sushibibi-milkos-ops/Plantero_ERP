@@ -11,8 +11,8 @@ import { loginAs } from './fixtures/auth';
  */
 const RUN = Date.now().toString(36);
 
-test.describe('Ayarlar — Roller ve Denetim Kaydı', () => {
-  test('admin: yeni rol oluştur → izin matrisinden kaydet → denetim kaydında görünür', async ({ page }) => {
+test.describe('Ayarlar — Roller ve İşlem Geçmişi', () => {
+  test('admin: yeni rol oluştur → izin matrisinden kaydet → işlem geçmişinde görünür', async ({ page }) => {
     await loginAs(page, 'admin');
     await page.goto('/ayarlar/roller');
     await expect(page.getByRole('heading', { level: 1, name: 'Roller ve İzinler' })).toBeVisible();
@@ -43,9 +43,9 @@ test.describe('Ayarlar — Roller ve Denetim Kaydı', () => {
     await saveBtn.click();
     await expect(page.getByText(/İzinler kaydedildi/)).toBeVisible();
 
-    // Denetim kaydı: role_permissions tablosuna filtrelenince yeni satır görünür
+    // İşlem geçmişi: role_permissions tablosuna filtrelenince yeni satır görünür
     await page.goto('/ayarlar/audit?table=role_permissions');
-    await expect(page.getByRole('heading', { level: 1, name: 'Denetim Kaydı' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'İşlem Geçmişi' })).toBeVisible();
     const auditRow = page.locator('table tbody tr').first();
     await expect(auditRow).toBeVisible();
 
@@ -64,7 +64,7 @@ test.describe('Ayarlar — Roller ve Denetim Kaydı', () => {
 
     await page.goto('/ayarlar/audit');
     await expect(page.getByText('Bu sayfa için yetkiniz yok')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: 'Denetim Kaydı' })).not.toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'İşlem Geçmişi' })).not.toBeVisible();
 
     // Ayarlar grubu depo kullanıcısının kenar çubuğunda hiç görünmez (grup izni yok)
     const nav = page.getByRole('navigation', { name: 'Ana menü' });

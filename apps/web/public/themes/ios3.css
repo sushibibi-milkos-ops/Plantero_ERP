@@ -934,24 +934,28 @@ tr[data-row-id][tabindex="0"] > td:last-child::after {
 .dark .ios-row-sub {
   background: #141416;
 }
-.ios-row[aria-current="page"],
-.ios-row-sub[aria-current="page"] {
+/* `[aria-current]`: "page" ya da "true" seçili görünür. `:has`: açılır başlık satırında işaret içteki
+   bağlantıdadır, boyanan satırın tamamıdır. */
+.ios-row[aria-current],
+.ios-row-sub[aria-current],
+.ios-row:has(> [aria-current]) {
   color: #fff;
   background: linear-gradient(to bottom, #5fbda4 0%, #3a9a84 49%, #2f8a76 50%, #2a8370 100%);
   text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
   border-bottom-color: #1f6a5a;
 }
-.ios-row[aria-current="page"] .ios-chevron,
-.ios-row-sub[aria-current="page"] .ios-chevron {
+.ios-row[aria-current] .ios-chevron,
+.ios-row-sub[aria-current] .ios-chevron,
+.ios-row:has(> [aria-current]) .ios-chevron {
   color: #fff;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ios-row:hover:not([aria-current="page"]),
-  .ios-row-sub:hover:not([aria-current="page"]) {
+  .ios-row:hover:not([aria-current]):not(:has(> [aria-current])),
+  .ios-row-sub:hover:not([aria-current]) {
     background: #e7f2ef;
   }
-  .dark .ios-row:hover:not([aria-current="page"]),
-  .dark .ios-row-sub:hover:not([aria-current="page"]) {
+  .dark .ios-row:hover:not([aria-current]):not(:has(> [aria-current])),
+  .dark .ios-row-sub:hover:not([aria-current]) {
     background: #1f2f2b;
   }
 }

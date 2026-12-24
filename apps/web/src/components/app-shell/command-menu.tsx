@@ -112,7 +112,8 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
             <CommandItem key={p.href} value={`${p.group} ${p.label} ${(p.keywords ?? []).join(' ')}`} onSelect={() => go(p.href)}>
               <p.icon className="size-4 text-muted-foreground" />
               <span>{p.label}</span>
-              <span className="ml-auto text-xs text-muted-foreground">{p.group}</span>
+              {/* "Ana Sayfa · Ana Sayfa" gibi tekrarlar yazılmaz */}
+              {p.group !== p.label ? <span className="ml-auto text-xs text-muted-foreground">{p.group}</span> : null}
             </CommandItem>
           ))}
         </CommandGroup>

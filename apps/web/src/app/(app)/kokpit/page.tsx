@@ -11,7 +11,7 @@ import { SalesDashboardView } from '@/modules/kokpit/components/sales-dashboard'
 import { QualityDashboardView } from '@/modules/kokpit/components/quality-dashboard';
 import { MaintenanceDashboardView } from '@/modules/kokpit/components/maintenance-dashboard';
 
-export const metadata: Metadata = { title: 'Kokpit' };
+export const metadata: Metadata = { title: 'Ana Sayfa' };
 export const dynamic = 'force-dynamic';
 
 /** Saate göre selamlama — akşam saatlerinde "Günaydın" göstermemek için (Europe/Istanbul). */
@@ -56,7 +56,7 @@ export default async function CockpitPage() {
 
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title="Kokpit" description={`${formatDateLong(new Date())} · Tire tesisi · ${ROLE_DESCRIPTION[dashboard.role]}`} />
+      <PageHeader eyebrow={eyebrow} title="Ana Sayfa" description={`${formatDateLong(new Date())} · Tire tesisi · ${ROLE_DESCRIPTION[dashboard.role]}`} />
 
       {dashboard.role === 'gm' ? <GmDashboardView data={dashboard.data} today={today.slice(0, 8)} /> : null}
       {dashboard.role === 'depo' ? <DepoDashboardView data={dashboard.data} today={today.filter((t) => t.k === 'receipt' || t.k === 'delivery').slice(0, 10)} /> : null}

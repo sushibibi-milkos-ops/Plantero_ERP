@@ -1161,7 +1161,7 @@ test.describe('Kokpit KPI doğrulama (phase4)', () => {
     );
 
     await loginAs(page, 'admin', '/kokpit');
-    await expect(page.getByRole('heading', { name: 'Kokpit' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ana Sayfa' })).toBeVisible();
     // `KpiCard` (variant=strip) başlık + değer aynı köke (`<a>`) kardeş `<div>` olarak render eder
     // (bkz. `kpi-card.tsx`) — başlığın DOĞRUDAN üst elemanı köktür; "içinde bu metin geçen herhangi
     // bir div/a" filtresi TÜM KPI şeridini (veya daha üstünü) eşleştirip yanlış satırı okuyabilirdi.
@@ -1223,7 +1223,7 @@ test.describe('Kokpit KPI doğrulama (phase4)', () => {
 
   test('depo@: farklı bir kart seti gösterir (GM kartları yok, depo kartları var); mobil tek kolon', async ({ page, browser }) => {
     await loginAs(page, 'depo', '/kokpit');
-    await expect(page.getByRole('heading', { name: 'Kokpit' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ana Sayfa' })).toBeVisible();
     await expect(page.getByText('Kritik stok kalemi', { exact: true })).toHaveCount(0);
     await expect(page.getByText(/mal kabul/i).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/sevk/i).first()).toBeVisible();

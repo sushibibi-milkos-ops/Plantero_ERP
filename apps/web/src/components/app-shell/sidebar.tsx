@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isActivePath, matchNav, type NavGroup } from '@/lib/nav';
+import { isActivePath, matchNav, type MenuGroup, type NavGroup } from '@/lib/nav';
 import { Logotype } from '@/components/logotype';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
@@ -17,17 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useShell } from './app-shell';
-
-const OPEN_GROUPS_KEY = 'plantero_nav_open';
-
-function readOpenGroups(): string[] | null {
-  try {
-    const raw = localStorage.getItem(OPEN_GROUPS_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : null;
-  } catch {
-    return null;
-  }
-}
+import { navCurrent, useNavGroups } from './use-nav-groups';
 
 /** Sol kenar çubuğu (md ve üstü). Daraltılmışsa yalnızca grup ikonları + açılır menü. */
 export function Sidebar() {
@@ -75,27 +64,9 @@ export function Sidebar() {
   );
 }
 
-function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
+function ExpandedGroups({ nav, pathname }: { nav: MenuGroup[]; pathname: string }) {
   // Menüde olmayan sayfada da (ör. /depo/stok) başlığı seçili kalsın
-  const activeGroupId = matchNav(pathname)?.group.id;
-  const [open, setOpen] = useState<string[] | null>(null);
-
-  useEffect(() => {
-    setOpen(readOpenGroups());
-  }, []);
-
-  const isOpen = (g: NavGroup) => (open === null ? g.id === activeGroupId : open.includes(g.id) || g.id === activeGroupId);
-
-  const toggle = (id: string) => {
-    const base = open ?? nav.filter(isOpen).map((g) => g.id);
-    const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
-    setOpen(next);
-    try {
-      localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(next));
-    } catch {
-      /* depolama kapalı olabilir */
-    }
-  };
+  const { activeGroupId, isOpen, toggle } = useNavGroups(nav, pathname);
 
   return (
     <ul className="space-y-0.5">
@@ -104,39 +75,47 @@ function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }
           const item = group.items[0]!;
           return (
             <li key={group.id}>
-              <NavLink href={item.href} icon={group.icon} label={item.label} active={group.id === activeGroupId} />
+              <NavLink href={item.href} icon={group.icon} label={item.label} current={navCurrent(pathname, item.href, group.id === activeGroupId)} />
             </li>
           );
         }
-        const opened = isOpen(group);
+        const opened = isOpen(group.id);
         const groupActive = group.id === activeGroupId;
+        const listId = `nav-group-${group.id}`;
         return (
           <li key={group.id} className="pt-0.5">
-            <button
-              type="button"
-              onClick={() => toggle(group.id)}
-              aria-expanded={opened}
-              className={cn(
-                'flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-[15px] font-medium',
-                'hover:bg-fill hover:text-foreground',
-                groupActive ? 'text-foreground' : 'text-sidebar-foreground',
-              )}
-            >
-              <group.icon className="size-[18px] shrink-0 text-muted-foreground" strokeWidth={1.75} />
-              <span className="flex-1 truncate text-left">{group.label}</span>
-              <ChevronDown
-                className={cn('size-3.5 text-muted-foreground/70 transition-transform duration-150 ease-out', opened ? 'rotate-0' : '-rotate-90')}
+            {/* Bağlantı ve ok kardeş: iç içe etkileşimli öğe olmaz */}
+            <div className="flex items-center gap-0.5">
+              <NavLink
+                href={group.href}
+                icon={group.icon}
+                label={group.label}
+                // Açıkken seçili görünüm alt sayfadadır; kapalıyken yerini başlık taşır
+                current={groupActive && !opened ? navCurrent(pathname, group.href, true) : undefined}
+                className={cn('min-w-0 flex-1', groupActive && opened && 'text-foreground')}
               />
-            </button>
-            {opened ? (
-              <ul className="mt-0.5 mb-1.5 space-y-0.5">
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <NavLink href={item.href} label={item.label} active={isActivePath(pathname, item.href)} nested />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+              <button
+                type="button"
+                onClick={() => toggle(group.id)}
+                aria-expanded={opened}
+                aria-controls={listId}
+                aria-label={`${group.label} alt sayfalarını ${opened ? 'gizle' : 'göster'}`}
+                className="grid size-9 shrink-0 place-items-center rounded-[10px] text-muted-foreground outline-none hover:bg-fill hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <ChevronDown
+                  className={cn('size-3.5 text-muted-foreground/70 transition-transform duration-150 ease-out', opened ? 'rotate-0' : '-rotate-90')}
+                  aria-hidden
+                />
+              </button>
+            </div>
+            {/* `aria-controls` hedefi kapalıyken de DOM'da kalsın diye `hidden` */}
+            <ul id={listId} hidden={!opened} className="mt-0.5 mb-1.5 space-y-0.5">
+              {group.items.map((item) => (
+                <li key={item.href}>
+                  <NavLink href={item.href} label={item.label} current={opened ? navCurrent(pathname, item.href, false) : undefined} nested />
+                </li>
+              ))}
+            </ul>
           </li>
         );
       })}
@@ -148,24 +127,29 @@ function NavLink({
   href,
   icon: Icon,
   label,
-  active,
+  current,
   nested,
+  className,
 }: {
   href: string;
   icon?: NavGroup['icon'];
   label: string;
-  active: boolean;
+  /** Verilirse satır seçili görünür; değeri `aria-current` olur */
+  current: 'page' | 'true' | undefined;
   nested?: boolean;
+  className?: string;
 }) {
+  const active = current !== undefined;
   return (
     <Link
       href={href}
-      aria-current={active ? 'page' : undefined}
+      aria-current={current}
       className={cn(
         // Seçili öğe: 10px yuvarlak, tint %15 zemin + tint metin (iPadOS kenar çubuğu)
-        'relative flex items-center gap-2.5 rounded-[10px] text-[15px]',
+        'relative flex items-center gap-2.5 rounded-[10px] text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
         nested ? 'h-9 pr-2.5 pl-[38px]' : 'h-9 px-2.5 font-medium',
         active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-fill hover:text-foreground',
+        className,
       )}
     >
       {Icon ? <Icon className={cn('size-[18px] shrink-0', active ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.75} /> : null}
@@ -199,7 +183,7 @@ function CollapsedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string 
             <li key={group.id}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Link href={item.href} aria-label={item.label} aria-current={active ? 'page' : undefined}>
+                  <Link href={item.href} aria-label={item.label} aria-current={navCurrent(pathname, item.href, active)}>
                     {trigger}
                   </Link>
                 </TooltipTrigger>

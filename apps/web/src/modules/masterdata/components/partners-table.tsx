@@ -6,11 +6,19 @@ import { StatusBadge } from '@/components/status-badge';
 import { MoneyCell } from '@/components/money-cell';
 import { EmptyCell } from '@/components/empty-cell';
 import type { PartnerListRow } from '../queries';
+import { PARTNER_TAB_KINDS, PARTNER_TAB_NOUNS, type PartnerTab } from '../partner-tabs';
 import { PARTNER_KIND_LABELS } from '../product-labels';
 
-export function PartnersTable({ partners }: { partners: PartnerListRow[] }) {
-  const columns = useMemo<ColumnDef<PartnerListRow, unknown>[]>(
-    () => [
+/** Kanal yalnızca müşteride, kalite skoru yalnızca tedarikçide anlamlı */
+const IRRELEVANT_COLUMNS: Record<PartnerTab, string[]> = {
+  musteri: ['supplierQualityScore'],
+  tedarikci: ['channelName'],
+  diger: ['supplierQualityScore', 'channelName'],
+};
+
+export function PartnersTable({ partners, tab }: { partners: PartnerListRow[]; tab: PartnerTab }) {
+  const columns = useMemo<ColumnDef<PartnerListRow, unknown>[]>(() => {
+    const all: ColumnDef<PartnerListRow, unknown>[] = [
       {
         accessorKey: 'code',
         header: 'Kod',
@@ -89,13 +97,14 @@ export function PartnersTable({ partners }: { partners: PartnerListRow[] }) {
             <StatusBadge status="inactive" />
           ),
       },
-    ],
-    [],
-  );
+    ];
+    return all.filter((c) => !('accessorKey' in c && IRRELEVANT_COLUMNS[tab].includes(String(c.accessorKey))));
+  }, [tab]);
 
   const filters: DataTableFilter[] = [
-    { columnId: 'kind', title: 'Tip', options: Object.entries(PARTNER_KIND_LABELS).map(([value, label]) => ({ value, label })) },
+    { columnId: 'kind', title: 'Tip', options: PARTNER_TAB_KINDS[tab].map((value) => ({ value, label: PARTNER_KIND_LABELS[value]! })) },
   ];
+  const noun = PARTNER_TAB_NOUNS[tab];
 
   return (
     <DataTable
@@ -107,8 +116,8 @@ export function PartnersTable({ partners }: { partners: PartnerListRow[] }) {
       initialSorting={[{ id: 'name', desc: false }]}
       rowHref={(p) => `/ana-veri/cariler/${p.id}`}
       rowClassName={(p) => (!p.isActive ? 'opacity-60' : undefined)}
-      emptyTitle="Henüz cari yok"
-      emptyDescription="Yeni bir müşteri ya da tedarikçi ekleyin."
+      emptyTitle={`Henüz ${noun} yok`}
+      emptyDescription={tab === 'diger' ? 'Banka ve diğer türdeki cariler burada listelenir.' : `Yeni bir ${noun} ekleyin.`}
     />
   );
 }

@@ -10,7 +10,7 @@ export default function DeliveriesLoading() {
   return (
     <div aria-busy>
       <PageHeader
-        title="Sevkiyat"
+        title="Çıkış Fişleri"
         description={<Skeleton className="h-4 w-32" />}
         actions={
           <Button disabled className="pointer-events-none opacity-60">

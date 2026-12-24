@@ -210,7 +210,7 @@ export function SalesDocsTable({ rows, docType }: { rows: SalesDocRow[]; docType
       filters={filters}
       initialSorting={[{ id: 'orderDate', desc: true }]}
       emptyTitle={docType === 'quotation' ? 'Henüz teklif yok' : 'Henüz sipariş yok'}
-      emptyDescription={docType === 'quotation' ? 'Fırsatlar ekranından ya da doğrudan yeni teklif oluşturun.' : 'Onaylı bir teklifi siparişe dönüştürün ya da doğrudan yeni sipariş açın.'}
+      emptyDescription={docType === 'quotation' ? 'B2B Talepleri ekranından ya da doğrudan yeni teklif oluşturun.' : 'Onaylı bir teklifi siparişe dönüştürün ya da doğrudan yeni sipariş açın.'}
       renderMobileCard={(row) => <DocCard row={row} docType={docType} />}
     />
   );

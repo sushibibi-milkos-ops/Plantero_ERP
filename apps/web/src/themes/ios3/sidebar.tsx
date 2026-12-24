@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isActivePath, matchNav, type NavGroup } from '@/lib/nav';
+import { isActivePath, matchNav, type MenuGroup, type NavGroup } from '@/lib/nav';
 import { Logotype } from '@/components/logotype';
 import { NavBadge } from './nav-badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -18,17 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useShell } from '@/components/app-shell/app-shell';
-
-const OPEN_GROUPS_KEY = 'plantero_nav_open';
-
-function readOpenGroups(): string[] | null {
-  try {
-    const raw = localStorage.getItem(OPEN_GROUPS_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : null;
-  } catch {
-    return null;
-  }
-}
+import { navCurrent, useNavGroups } from '@/components/app-shell/use-nav-groups';
 
 /** Sol kenar çubuğu (md ve üstü). Daraltılmışsa yalnızca grup ikonları + açılır menü. */
 export function Sidebar() {
@@ -76,27 +65,9 @@ export function Sidebar() {
   );
 }
 
-function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }) {
+function ExpandedGroups({ nav, pathname }: { nav: MenuGroup[]; pathname: string }) {
   // Menüde olmayan sayfada da (ör. /depo/stok) başlığı seçili kalsın
-  const activeGroupId = matchNav(pathname)?.group.id;
-  const [open, setOpen] = useState<string[] | null>(null);
-
-  useEffect(() => {
-    setOpen(readOpenGroups());
-  }, []);
-
-  const isOpen = (g: NavGroup) => (open === null ? g.id === activeGroupId : open.includes(g.id) || g.id === activeGroupId);
-
-  const toggle = (id: string) => {
-    const base = open ?? nav.filter(isOpen).map((g) => g.id);
-    const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
-    setOpen(next);
-    try {
-      localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(next));
-    } catch {
-      /* depolama kapalı olabilir */
-    }
-  };
+  const { activeGroupId, isOpen, toggle } = useNavGroups(nav, pathname);
 
   return (
     <ul className="ios-list">
@@ -105,27 +76,45 @@ function ExpandedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string }
           const item = group.items[0]!;
           return (
             <li key={group.id}>
-              <NavLink groupId={group.id} href={item.href} icon={group.icon} label={item.label} active={group.id === activeGroupId} />
+              <NavLink groupId={group.id} href={item.href} icon={group.icon} label={item.label} current={navCurrent(pathname, item.href, group.id === activeGroupId)} />
             </li>
           );
         }
-        const opened = isOpen(group);
+        const opened = isOpen(group.id);
+        const listId = `nav-group-${group.id}`;
         return (
           <li key={group.id}>
-            <button type="button" onClick={() => toggle(group.id)} aria-expanded={opened} className="ios-row">
-              <NavBadge groupId={group.id} icon={group.icon} />
-              <span className="flex-1 truncate text-left">{group.label}</span>
-              <ChevronRight className={cn('ios-chevron size-[18px]', opened && 'rotate-90')} strokeWidth={2.5} aria-hidden />
-            </button>
-            {opened ? (
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <NavLink groupId={group.id} href={item.href} label={item.label} active={isActivePath(pathname, item.href)} nested />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {/* Satır tek görünür; içinde bağlantı ve ok kardeştir, iç içe etkileşimli öğe olmaz */}
+            <div className={cn('ios-row gap-0! px-0!', !opened && 'ios-row-last')}>
+              <Link
+                href={group.href}
+                // Açıkken seçili görünüm alt sayfadadır; kapalıyken yerini başlık taşır (ios3.css `:has`)
+                aria-current={group.id === activeGroupId && !opened ? navCurrent(pathname, group.href, true) : undefined}
+                className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch pl-2.5 focus-visible:-outline-offset-2"
+              >
+                <NavBadge groupId={group.id} icon={group.icon} />
+                <span className="flex-1 truncate">{group.label}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => toggle(group.id)}
+                aria-expanded={opened}
+                aria-controls={listId}
+                aria-label={`${group.label} alt sayfalarını ${opened ? 'gizle' : 'göster'}`}
+                // Ok, diğer satırlardaki oklarla aynı hizada kalsın: sağdan 10px
+                className="flex w-11 shrink-0 items-center justify-end self-stretch pr-2.5 focus-visible:-outline-offset-2"
+              >
+                <ChevronRight className={cn('ios-chevron size-[18px]', opened && 'rotate-90')} strokeWidth={2.5} aria-hidden />
+              </button>
+            </div>
+            {/* `aria-controls` hedefi kapalıyken de DOM'da kalsın diye `hidden` */}
+            <ul id={listId} hidden={!opened}>
+              {group.items.map((item) => (
+                <li key={item.href}>
+                  <NavLink groupId={group.id} href={item.href} label={item.label} current={opened ? navCurrent(pathname, item.href, false) : undefined} nested />
+                </li>
+              ))}
+            </ul>
           </li>
         );
       })}
@@ -138,18 +127,19 @@ function NavLink({
   href,
   icon: Icon,
   label,
-  active,
+  current,
   nested,
 }: {
   groupId: string;
   href: string;
   icon?: NavGroup['icon'];
   label: string;
-  active: boolean;
+  /** Verilirse satır seçili görünür (ios3.css `[aria-current]`) */
+  current: 'page' | 'true' | undefined;
   nested?: boolean;
 }) {
   return (
-    <Link href={href} aria-current={active ? 'page' : undefined} className={nested ? 'ios-row-sub' : 'ios-row'}>
+    <Link href={href} aria-current={current} className={nested ? 'ios-row-sub' : 'ios-row'}>
       {Icon ? <NavBadge groupId={groupId} icon={Icon} /> : null}
       <span className="flex-1 truncate">{label}</span>
       <ChevronRight className="ios-chevron size-[18px]" strokeWidth={2.5} aria-hidden />
@@ -181,7 +171,7 @@ function CollapsedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string 
             <li key={group.id}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Link href={item.href} aria-label={item.label} aria-current={active ? 'page' : undefined}>
+                  <Link href={item.href} aria-label={item.label} aria-current={navCurrent(pathname, item.href, active)}>
                     {trigger}
                   </Link>
                 </TooltipTrigger>

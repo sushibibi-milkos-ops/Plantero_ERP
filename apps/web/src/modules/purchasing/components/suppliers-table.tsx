@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { Switch as SwitchPrimitive } from 'radix-ui';
 import { MoneyCell } from '@/components/money-cell';
@@ -96,7 +97,17 @@ export function SuppliersTable({ suppliers, canManageWhitelist }: { suppliers: S
       filters={filters}
       initialSorting={[{ id: 'name', desc: false }]}
       emptyTitle="Tedarikçi yok"
-      emptyDescription="Ana veri'den tedarikçi tanımlayın."
+      // Ekleme yetkisi herkeste yok, o yüzden "ekleyin" denmez. Bağlantı gerekli: Satın Alma'nın
+      // menüsünde Müşteriler sayfası yok.
+      emptyDescription={
+        <>
+          Tedarikçi kayıtları{' '}
+          <Link href="/ana-veri/cariler?tip=tedarikci" className="underline underline-offset-2 hover:text-foreground max-md:inline-flex max-md:min-h-11 max-md:items-center">
+            Müşteriler sayfasının Tedarikçiler sekmesinde
+          </Link>{' '}
+          tutulur.
+        </>
+      }
       // Tur 5 P1 tedarik-tedarikciler-12/14 kök neden: DataTable'ın GENERİK mobil kart kalıbı (kolon
       // meta.mobile'a göre title/subtitle/badge/meta/rest) bu tabloda İKİ yapısal soruna çarpıyordu —
       // (1) 'badge'/'meta' yuvalarının ikisi de kendi `overflow-hidden`/`leading-4` sabit yüksekliğiyle

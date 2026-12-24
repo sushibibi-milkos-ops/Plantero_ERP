@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Logotype } from '@/components/logotype';
 import { logout } from '@/modules/auth/actions';
 import { useShell } from './app-shell';
+import { navCurrent } from './use-nav-groups';
 import { roleLabel } from './user-menu';
 
 /** Mobil: alt sekme çubuğu + tam menü sheet'i (md altı) */
@@ -68,9 +69,12 @@ export function MobileNav() {
             </div>
           </SheetHeader>
           <div className="scrollbar-thin flex-1 overflow-y-auto px-3 py-2">
-            {nav.map((group) => (
-              <div key={group.id} className="mb-2">
-                <div className="px-3 pt-3 pb-1 text-[12px] font-medium tracking-[0.2px] text-muted-foreground uppercase">{group.label}</div>
+            {nav.map((group, index) => (
+              // Tek sayfalı bölüm başlıksızdır; üstteki listeye yapışmasın diye aynı boşluk bırakılır
+              <div key={group.id} className={cn('mb-2', group.items.length === 1 && (nav[index - 1]?.items.length ?? 0) > 1 && 'pt-3')}>
+                {group.items.length > 1 ? (
+                  <div className="px-3 pt-3 pb-1 text-[12px] font-medium tracking-[0.2px] text-muted-foreground uppercase">{group.label}</div>
+                ) : null}
                 <ul>
                   {group.items.map((item) => {
                     const active = isActivePath(pathname, item.href);
@@ -79,6 +83,7 @@ export function MobileNav() {
                         <Link
                           href={item.href}
                           data-pressable
+                          aria-current={navCurrent(pathname, item.href, active)}
                           className={cn(
                             'flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px]',
                             active ? 'bg-primary/15 font-medium text-(--ink-primary) dark:text-primary' : 'text-foreground/85',

@@ -9,7 +9,7 @@ import { StatusBadge } from '@/components/status-badge';
 import { DocumentChain } from '@/components/document-chain';
 import { formatDate, formatDateTime } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Sevkiyat Detayı' };
+export const metadata: Metadata = { title: 'Çıkış Fişi' };
 export const dynamic = 'force-dynamic';
 
 export default async function DeliveryDetailPage({ params }: { params: Promise<{ id: string }> }) {

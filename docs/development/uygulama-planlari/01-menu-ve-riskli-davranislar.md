@@ -27,8 +27,8 @@ Onaylanan [ERP spec'inin](../plantero-erp-spec.md) ilk uygulama adımı. Bugün 
 | 2 | Toplu e-Fatura gönderimini kapat | Kod tamam |
 | 3 | Finans yetkileri | Kod tamam, yerel roller Faz 6'da güncellenecek |
 | 4 | Menü altyapısı | Kod tamam |
-| 5 | Menü görünümü ve adlar | Uygulanıyor |
-| 6 | Doğrulama ve kapanış | Bekliyor |
+| 5 | Menü görünümü ve adlar | Kod tamam |
+| 6 | Doğrulama ve kapanış | Uygulanıyor |
 
 ## Faz 1: KDV kapanışını durdur
 
@@ -180,3 +180,12 @@ Mevcut stil korunur. Klasik ve iOS 3 kabukları birlikte güncellenir: `componen
 - **Plandan fark:** Menü öğesi için hem sayfa izni hem menü koşulu aranır. Böylece özel bir rol, açamayacağı sayfayı menüde görmez.
 - **6. adıma bırakıldı:** Girişten sonra dönülecek adresin kontrolü `/\site` biçimini elemiyor, başka siteye yönlendirme için kullanılabilir. Eski bir açık, giriş yenilenirken kapatılacak.
 - **Aşama 2'ye not:** Üretim altında iki "İş Emirleri" var (üretim ve bakım). Menüye açılmadan önce adları ayrılmalı.
+
+### Faz 5 (24 Aralık 2026)
+
+- Typecheck, lint ve 110 web testi geçti. Kenar çubuğu testleri iki temada da çalışıyor.
+- **Plana eklendi:** Banka ve "diğer" türündeki cariler iki sekmede de görünmüyordu. Üçüncü "Diğer" sekmesi eklendi, tedarikçilerle aynı yetkiyi ister ve kayıt yoksa görünmez.
+- Açık olan başlık da okla kapatılabilir. Başka bir sayfaya geçilince yeniden açılır.
+- Operatör ekranının üst çubuğunda ürün adı kaldırıldı. Logonun yanında "plantero Plantero ERP" gibi okunuyordu.
+- "Cari", tek kayıt olarak "fırsat" ve iş olarak "sevkiyat" sözcükleri bilerek kaldı. Yetki açıklamaları veri tabanında durduğu için değişmedi.
+- **6. adıma bırakıldı:** Tedarikçi listesini göremeyen satış rolü, adresini bilirse bir tedarikçinin detayını bakiyesiyle açabilir. Detay sayfası yalnızca `masterdata.view` istiyor.

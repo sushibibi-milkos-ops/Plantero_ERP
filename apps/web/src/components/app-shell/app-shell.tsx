@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { filterNav, makeCan, type NavGroup, type PermissionChecker } from '@/lib/nav';
+import { filterNav, makeCan, type MenuGroup, type PermissionChecker } from '@/lib/nav';
 import { useUiStyle } from '@/components/ui-style';
 import { MobileNav as Ios3MobileNav } from '@/themes/ios3/mobile-nav';
 import { Sidebar as Ios3Sidebar } from '@/themes/ios3/sidebar';
@@ -23,7 +23,7 @@ export type ShellUser = {
 type ShellContextValue = {
   user: ShellUser;
   can: PermissionChecker;
-  nav: NavGroup[];
+  nav: MenuGroup[];
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
   commandOpen: boolean;

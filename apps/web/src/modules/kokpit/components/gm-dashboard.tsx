@@ -142,7 +142,7 @@ export function GmDashboardView({ data, today }: { data: GmDashboard; today: Coc
               description="Sistemde bir kayıt oluşturulduğunda veya değiştirildiğinde burada görünür."
               action={
                 <Button asChild variant="outline" size="sm" className="h-11 md:h-8">
-                  <Link href="/ayarlar/audit"><ArrowRight className="size-3.5" /> Denetim kaydını aç</Link>
+                  <Link href="/ayarlar/audit"><ArrowRight className="size-3.5" /> İşlem geçmişini aç</Link>
                 </Button>
               }
             />
