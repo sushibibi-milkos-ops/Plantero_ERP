@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, Settings, Tablet } from 'lucide-react';
+import { LogOut, Paintbrush, Settings, Tablet } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -12,7 +12,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
+import { setUiStyle, useUiStyle } from '@/components/ui-style';
 import { initials } from '@/lib/format';
+import { UI_STYLE_DEBUG } from '@/lib/ui-style';
 import { logout } from '@/modules/auth/actions';
 import { useShell } from './app-shell';
 
@@ -38,6 +40,7 @@ export function roleLabel(code: string): string {
 
 export function UserMenu() {
   const { user, can } = useShell();
+  const uiStyle = useUiStyle();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -80,6 +83,14 @@ export function UserMenu() {
               <Settings className="size-4" /> Ayarlar
             </Link>
           </DropdownMenuItem>
+        ) : null}
+        {UI_STYLE_DEBUG ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setUiStyle(uiStyle === 'ios3' ? 'classic' : 'ios3')} data-testid="toggle-ui-style">
+              <Paintbrush className="size-4" /> iOS 3 teması: {uiStyle === 'ios3' ? 'açık' : 'kapalı'} (debug)
+            </DropdownMenuItem>
+          </>
         ) : null}
         <DropdownMenuSeparator />
         <form action={logout}>

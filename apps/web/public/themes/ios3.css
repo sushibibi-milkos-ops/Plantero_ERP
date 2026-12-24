@@ -3,7 +3,139 @@
 /* Katmansız (layer dışı) yazıldı: Tailwind yardımcı sınıflarını ezer;   */
 /* böylece 111 ekran token + data-slot düzeyinde tek yerden dönüşür.     */
 /* Görsel dosya yok: yalnızca CSS gradyan / gölge / kenarlık.            */
+/* Yalnızca geliştirmede, kullanıcı menüsünden açılınca <link> ile yüklenir. */
 /* ==================================================================== */
+
+/* ------------------------------ Token'lar --------------------------- */
+/* `html:root` / `html.dark`: globals.css'teki `:root` / `.dark` değerlerini yükleme sırasından bağımsız ezer. */
+html:root {
+  --radius: 10px;
+  --background: #c5ccd4;
+  --foreground: #14171c;
+  --card: #ffffff;
+  --card-foreground: #14171c;
+  --popover: #ffffff;
+  --popover-foreground: #14171c;
+  --primary: #1f7a67;
+  --primary-foreground: #ffffff;
+  --secondary: #e6e8ec;
+  --secondary-foreground: #1c1f24;
+  --muted: #e9ecf0;
+  --muted-foreground: #465068;
+  --accent: #e3eeeb;
+  --accent-foreground: #14171c;
+  --destructive: #c4271a;
+  --destructive-foreground: #ffffff;
+  --success: #2a8a4f;
+  --warning: #e0901a;
+  --info: #2b6cb0;
+  --border: #c6c6c9;
+  --input: #b5b5b5;
+  --ring: #3aa08a;
+  --fill: rgb(60 70 90 / 10%);
+  --ink-primary: #186461;
+  --ink-success: #1d6b3b;
+  --ink-info: #1f5a96;
+  --ink-warning: #8a5300;
+  --ink-danger: #b3261e;
+  --chart-1: #2f8a76;
+  --chart-2: #3b82c4;
+  --chart-3: #d99a14;
+  --chart-4: #d9534f;
+  --chart-5: #7a5cb8;
+  --sidebar: #c5ccd4;
+  --sidebar-foreground: #14171c;
+  --sidebar-primary: #1f7a67;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3eeeb;
+  --sidebar-accent-foreground: #186461;
+  --sidebar-border: #a9abae;
+  --sidebar-ring: #3aa08a;
+  --material: #dfe3e8;
+  --material-solid: #dfe3e8;
+  --scrim: rgb(0 0 0 / 42%);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pinstripe: repeating-linear-gradient(90deg, #c5ccd4 0 3px, #cbd2d8 3px 4px, #c5ccd4 4px 7px, #dbe1e7 7px 8px);
+  --chrome: linear-gradient(to bottom, #6fc3ad 0%, #3a9a84 22%, #2f8a76 49%, #267b68 50%, #2a8470 78%, #1d6857 100%);
+  --chrome-border: #14493f;
+  --chrome-hi: rgb(255 255 255 / 30%);
+  --group-border: #a9abae;
+  --group-sep: #d9d9d9;
+  --section-ink: #4c566c;
+}
+
+/* Koyu "siyah parlak" varyant. Aynı set, açık temada da koyu duran popover/dialog yüzeylerinde kullanılır. */
+html.dark,
+html [data-slot="dialog-content"],
+html [data-slot="popover-content"],
+html [data-slot="dropdown-menu-content"],
+html [data-slot="dropdown-menu-sub-content"],
+html [data-slot="select-content"],
+html [data-slot="tooltip-content"] {
+  --background: #000000;
+  --foreground: #f2f2f7;
+  --card: #1c1c1e;
+  --card-foreground: #f2f2f7;
+  --popover: #26282f;
+  --popover-foreground: #f2f2f7;
+  --primary: #5cc4aa;
+  --primary-foreground: #04201a;
+  --secondary: #2c2c2e;
+  --secondary-foreground: #f2f2f7;
+  --muted: #262628;
+  --muted-foreground: #b4bac6;
+  --accent: #2c2c2e;
+  --accent-foreground: #f2f2f7;
+  --destructive: #ff6b5e;
+  --destructive-foreground: #1a0503;
+  --success: #5ad186;
+  --warning: #ffbf47;
+  --info: #6ab0ff;
+  --border: #3a3a3c;
+  --input: #48484a;
+  --ring: #5cc4aa;
+  --fill: rgb(255 255 255 / 12%);
+  --ink-primary: #8ee0c8;
+  --ink-success: #8be0a8;
+  --ink-info: #9fc8ff;
+  --ink-warning: #ffd27a;
+  --ink-danger: #ff9d94;
+  --chart-1: #5cc4aa;
+  --chart-2: #6ab0ff;
+  --chart-3: #ffbf47;
+  --chart-4: #ff7a6e;
+  --chart-5: #b79cff;
+  --sidebar: #000000;
+  --sidebar-foreground: #f2f2f7;
+  --sidebar-primary: #5cc4aa;
+  --sidebar-primary-foreground: #04201a;
+  --sidebar-accent: #2c2c2e;
+  --sidebar-accent-foreground: #8ee0c8;
+  --sidebar-border: #3a3a3c;
+  --sidebar-ring: #5cc4aa;
+  --material: #17181b;
+  --material-solid: #17181b;
+  --scrim: rgb(0 0 0 / 62%);
+}
+html.dark {
+  --pinstripe: repeating-linear-gradient(90deg, #000 0 3px, #0d0d0f 3px 4px, #000 4px 7px, #17171a 7px 8px);
+  --chrome: linear-gradient(to bottom, #3d8f7c 0%, #2a7566 22%, #1f6254 49%, #185548 50%, #1b5c4e 78%, #10413a 100%);
+  --chrome-border: #000000;
+  --chrome-hi: rgb(255 255 255 / 22%);
+  --group-border: #3a3a3c;
+  --group-sep: #38383a;
+  --section-ink: #aeb6c6;
+}
+
+/* iOS 3 yazı yığını ve rozet içindeki beyaz durum noktası */
+html:root,
+html:root body,
+html:root .font-sans {
+  font-family: "Helvetica Neue", Helvetica, Arial, var(--font-inter), sans-serif;
+}
+.ios-pill > [aria-hidden] {
+  background-color: rgb(255 255 255 / 85%);
+}
 
 /* ------------------------------ Zemin ------------------------------- */
 html,

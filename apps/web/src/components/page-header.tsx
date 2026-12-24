@@ -23,7 +23,7 @@ export function PageHeader({
 }) {
   return (
     <div className={cn('mb-5 md:mb-7', className)}>
-      {/* iOS 3: başlık, parlak yeşil gradyanlı şerit (gezinme çubuğu dili); çubuk düğmeleri şeridin içinde */}
+      {/* `ios-bar ios-title-strip` yalnızca iOS 3 teması yüklüyken görsel etki yapar. */}
       <div className="ios-bar ios-title-strip flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           {eyebrow ? <div className="mb-0.5 text-[13px] font-medium text-muted-foreground">{eyebrow}</div> : null}

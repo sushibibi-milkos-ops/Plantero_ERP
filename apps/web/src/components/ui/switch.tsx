@@ -3,7 +3,9 @@
 import * as React from "react"
 import { Switch as SwitchPrimitive } from "radix-ui"
 
+import { useUiStyle } from "@/components/ui-style"
 import { cn } from "@/lib/utils"
+import { Switch as Ios3Switch } from "@/themes/ios3/switch"
 
 function Switch({
   className,
@@ -12,6 +14,10 @@ function Switch({
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & {
   size?: "sm" | "default"
 }) {
+  const uiStyle = useUiStyle()
+  if (uiStyle === "ios3") {
+    return <Ios3Switch className={className} size={size} {...props} />
+  }
   return (
     // Tur 10 P1 shell-form-switch-01 kök neden: ölçüm betiği yalnızca `role=switch` elemanının KENDİ
     // rect'ine bakar (bir sarmalayıcı label/padding'i saymaz) — track her zaman 32×18.4 kaldığı için
@@ -32,22 +38,17 @@ function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          // iOS 3 klasik ON/OFF sürgüsü: 94×27 kapsül (sm: 72×22); açıkken sol yarı yeşil "ON", kapalıyken
-          // sağ yarı gri "OFF"; 39px yuvarlak parlak düğme. Görünüm globals → ios3.css `.ios-switch-track`.
-          "ios-switch-track pointer-events-none flex shrink-0 items-center",
-          "group-data-[size=default]/switch:h-[27px] group-data-[size=default]/switch:w-[94px] group-data-[size=sm]/switch:h-[22px] group-data-[size=sm]/switch:w-[72px]"
+          // iOS anahtarı: 51×31 kapsül, 27px beyaz düğme (2px iç boşluk), açıkken Plantero yeşili.
+          // Yalnızca gerçekten değişen özellikler animasyonlanır (bkz. button.tsx).
+          "pointer-events-none flex shrink-0 items-center rounded-full border border-transparent transition-[background-color] duration-200",
+          "group-data-[size=default]/switch:h-[31px] group-data-[size=default]/switch:w-[51px] group-data-[size=sm]/switch:h-[24px] group-data-[size=sm]/switch:w-[40px]",
+          "group-data-[state=checked]/switch:bg-primary group-data-[state=unchecked]/switch:bg-[oklch(0.9_0.003_286)] dark:group-data-[state=unchecked]/switch:bg-[oklch(0.36_0.004_286)]"
         )}
       >
-        <span className="ios-switch-label group-data-[size=sm]/switch:text-[12px] group-data-[state=unchecked]/switch:hidden" data-side="on">
-          ON
-        </span>
-        <span className="ios-switch-label group-data-[size=sm]/switch:text-[12px] group-data-[state=checked]/switch:hidden" data-side="off">
-          OFF
-        </span>
         <SwitchPrimitive.Thumb
           data-slot="switch-thumb"
           className={cn(
-            "pointer-events-none relative z-[1] block ring-0 transition-transform duration-[250ms] ease-drawer group-data-[size=default]/switch:h-[25px] group-data-[size=default]/switch:w-[39px] group-data-[size=sm]/switch:h-5 group-data-[size=sm]/switch:w-[30px] group-data-[size=default]/switch:data-[state=checked]:translate-x-[53px] group-data-[size=sm]/switch:data-[state=checked]:translate-x-[40px] data-[state=unchecked]:translate-x-0"
+            "pointer-events-none block rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.04)] ring-0 transition-transform duration-[250ms] ease-drawer group-data-[size=default]/switch:size-[27px] group-data-[size=sm]/switch:size-5 group-data-[size=default]/switch:data-[state=checked]:translate-x-[22px] group-data-[size=sm]/switch:data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-white data-[state=unchecked]:translate-x-0.5 group-data-[size=sm]/switch:data-[state=unchecked]:translate-x-0.5"
           )}
         />
       </span>

@@ -3,6 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { filterNav, makeCan, type NavGroup, type PermissionChecker } from '@/lib/nav';
+import { useUiStyle } from '@/components/ui-style';
+import { MobileNav as Ios3MobileNav } from '@/themes/ios3/mobile-nav';
+import { Sidebar as Ios3Sidebar } from '@/themes/ios3/sidebar';
+import { Topbar as Ios3Topbar } from '@/themes/ios3/topbar';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 import { MobileNav } from './mobile-nav';
@@ -56,6 +60,10 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const ios3 = useUiStyle() === 'ios3';
+  const ShellSidebar = ios3 ? Ios3Sidebar : Sidebar;
+  const ShellTopbar = ios3 ? Ios3Topbar : Topbar;
+  const ShellMobileNav = ios3 ? Ios3MobileNav : MobileNav;
   const [collapsed, setCollapsedState] = useState(initialCollapsed);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -120,9 +128,9 @@ export function AppShell({
   return (
     <ShellContext.Provider value={value}>
       <div className="flex min-h-dvh bg-background">
-        <Sidebar />
+        <ShellSidebar />
         <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-          <Topbar />
+          <ShellTopbar />
           {/* pb-32 (128px) mobilde: FormActions (sticky bottom-16, ~52px) + MobileNav (fixed bottom-0,
               h-14=56px) alt 116px'i kaplıyor — eski pb-24 (96px) 20px kısa kalıp formun son alanlarını
               (ör. "Müşteri sipariş no") tab bar'ın altında bırakıyordu (Tur 2 bulgusu).
@@ -132,7 +140,7 @@ export function AppShell({
             <div className="mx-auto w-full max-w-[1400px]">{children}</div>
           </main>
         </div>
-        <MobileNav />
+        <ShellMobileNav />
         <CommandMenu />
       </div>
     </ShellContext.Provider>
