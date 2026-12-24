@@ -1,6 +1,6 @@
 # Plantero ERP — Mimari ve Servis Sözleşmeleri
 
-Bu belge tüm modül agent'larının uyduğu sözleşmedir. Şema `packages/db/src/schema/**` dondurulmuştur; eksik gördüğün şeyi raporla, değiştirme.
+Bu belge mevcut teknik yapıyı ve servis sözleşmelerini anlatır. Hedeflenen menü, ekran, giriş ve iş akışı için [çatı spec](development/plantero-erp-spec.md) önceliklidir. Şema (`packages/db/src/schema/**`) yalnızca açık onayla ve mevcut verinin nasıl taşınacağı belirtilerek değiştirilir.
 
 ## 1. Katmanlar
 ```

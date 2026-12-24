@@ -1,6 +1,6 @@
-# Açık Kalemler (orkestratör takip listesi)
+# Açık Kalemler
 
-Döngüler yeşile ulaştıktan sonra ele alınacak, modül ajanlarının raporlarından toplanan şema/servis talepleri ve bilinen sınırlamalar. Şema dondurulmuş olduğundan yalnızca orkestratör uygular.
+Bilinen şema ve servis eksikleri ile sınırlamalar. İlgili alt spec yazılırken gözden geçirilir. Şema değişikliği açık onay gerektirir.
 
 ## Şema talepleri (eklemeli, geriye uyumlu)
 - `roles.is_active boolean not null default true` — rol pasifleştirme şu an `settings.roles.deactivated_roles` JSON anahtarıyla simüle ediliyor (izinler silinip saklanıyor). Doğru çözüm: kolon + `resolveSession`'ın pasif rolleri es geçmesi. (Ayarlar > Roller)

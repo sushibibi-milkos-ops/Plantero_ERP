@@ -77,9 +77,9 @@ Son commit 2.071 dosyaya dokunmuş. [Güncel örnek veri seti](../../data/debug/
 | [QA test ajanı](../../.claude/agents/qa-tester.md) | 9,5 | Tarayıcıdaki kullanıcı adımlarını ve veritabanı sonucunu birlikte denetliyor. |
 | [Veri denetçisi](../../.claude/agents/veri-critic.md) | 9,5 | Bulunan veri hatalarının kalıcı SQL kontrollerine dönüştürülmesini istiyor. |
 
-**Ajan organizasyonu 9,3/10.** Belgelerden çıkan çalışma düzeninde orkestratör ortak sözleşmeleri yönetiyor. Modül geliştirici uygulamayı hazırlıyor. Görsel, fonksiyonel ve veri denetimleri bulgu üretiyor. Düzeltmelerden sonra kontroller tekrarlanıyor. [Kapanış raporu](../STATUS.md) üçüncü aşamada 12, dördüncü aşamada 16 tur bildiriyor. Depoda 378 adet `probe-*` inceleme betiği bulunması da tekrarlanan incelemeleri destekliyor.
+**Ajan organizasyonu 9,3/10.** Belgelerden çıkan çalışma düzeninde orkestratör ortak sözleşmeleri yönetiyor. Modül geliştirici uygulamayı hazırlıyor. Görsel, fonksiyonel ve veri denetimleri bulgu üretiyor. Düzeltmelerden sonra kontroller tekrarlanıyor. Kapanış raporu üçüncü aşamada 12, dördüncü aşamada 16 tur bildiriyor. Depoda 378 adet `probe-*` inceleme betiği bulunması da tekrarlanan incelemeleri destekliyor.
 
-[Orkestrasyon prompt şablonu](../ORCHESTRATION-PROMPT-TEMPLATE.md) 10 Kasım'da `b2e2ff0` ile eklenmiş. PLANTERO yönteminden türetilip robot tasarımına uyarlanmış bir örnek. Orijinal başlangıç prompt'u ve bütün oturum kayıtları doğrulanamadı.
+Orkestrasyon prompt şablonu 10 Kasım'da `b2e2ff0` ile eklenmiş. PLANTERO yönteminden türetilip robot tasarımına uyarlanmış bir örnek. Orijinal başlangıç prompt'u ve bütün oturum kayıtları doğrulanamadı.
 
 ### Geliştirici için belge haritası
 
@@ -87,13 +87,13 @@ Son commit 2.071 dosyaya dokunmuş. [Güncel örnek veri seti](../../data/debug/
 
 | Alan | Şartnameler |
 |---|---|
-| Malzeme ve üretim | [Ana veri](../modules/ana-veri.md), [Depo](../modules/depo.md), [Üretim](../modules/uretim.md), [Reçete aktarımı](../modules/uretim-bom-import.md) |
+| Malzeme ve üretim | [Ana veri](../modules/ana-veri.md), [Depo](../modules/depo.md), [Üretim](../modules/uretim.md), Reçete aktarımı |
 | Ticari süreçler | [Satış](../modules/satis.md), [Tedarik](../modules/tedarik.md), [İhracat](../modules/ihracat.md) |
 | Finansal süreçler | [Muhasebe](../modules/muhasebe.md), [Finans](../modules/finans.md) |
 | Fabrika ve ürün geliştirme | [Kalite](../modules/kalite.md), [Bakım](../modules/bakim.md), [Ar-Ge](../modules/arge.md) |
 | Ortak işlevler | [Bildirimler](../modules/bildirimler.md), [Kokpit](../modules/kokpit.md), [Ayarlar](../modules/ayarlar.md) |
 
-Arayüz değişikliklerinde [tasarım puan kartı](../DESIGN-SCORECARD.md) ve [mobil denetim](../MOBILE-AUDIT.md), dağıtımda [Railway](../DEPLOY-RAILWAY.md) ve [VPS](../DEPLOY-VPS.md) belgeleri ek kaynak sağlıyor.
+Arayüz değişikliklerinde tasarım puan kartı ve mobil denetim, dağıtımda [Railway](../DEPLOY-RAILWAY.md) ve [VPS](../DEPLOY-VPS.md) belgeleri ek kaynak sağlıyor.
 
 **Belge ile kodun ayrıştığı örnek.** Üretim şartnamesi kapanışta kalan fiziksel malzemenin iadesinden söz ediyor. [Güncel kapanış servisi](../../packages/core/src/production/finish.ts) sanal üretim lokasyonu nedeniyle fiziksel iade yapmıyor ve muhasebe düzeltmesi uyguluyor. Fire, çıktı maliyeti ve devam eden üretim bakiyesi için şartname, I14 ve I15 kuralları ile fiili uygulama üretim ve muhasebe sorumlularıyla birlikte uzlaştırılmalı.
 
@@ -129,7 +129,7 @@ Proje pnpm Workspaces ve Turborepo ile yönetilen bir monorepo. İş kuralları 
 | [FEFO ve son kullanma tarihi](../../packages/core/src/production/consume.ts) | 8,7 | Önce son kullanma tarihi yakın lotun tüketilmesi ve istisna yönetimi |
 | [Üretim ve iş emirleri](../../packages/core/src/production/workOrders.ts) | 8,5 | Planlama, başlatma, duraklatma, devam ve iptal |
 | [Üretim maliyeti](../../packages/core/src/production/finish.ts) | 8,2 | Malzeme, genel gider, fire, yuvarlama ve kapanış kayıtları |
-| [Reçete ve ürün ağacı](../modules/uretim-bom-import.md) | 8,0 | Çok seviyeli reçete aktarımı ve üretilebilir ürünler |
+| Reçete ve ürün ağacı | 8,0 | Çok seviyeli reçete aktarımı ve üretilebilir ürünler |
 | [Kalite kontrol](../../packages/core/src/quality) | 7,8 | Lot kararı var, kısmi kabul ve red sınırlı |
 | [Kritik stok ve ikmal](../../apps/worker/src/jobs/replenishmentEngine.ts) | 8,0 | Stok kuralları, açık siparişler ve tüketim verisinden taslak oluşturma |
 | [Otomatik satın alma](../../packages/core/src/purchasing) | 7,5 | Tedarikçi, kural ve tutar sınırına bağlı onay |
@@ -181,7 +181,7 @@ Ayrıca `einvoice-send` ve `notifications` talep bazlı kuyrukları tanımlı. K
 
 İncelenen sürümde 73 adet `*.test.ts`, 11 adet `*.spec.ts` ve 67 SQL kontrol dosyası bulundu. Bunlar dosya sayılarıdır. [Playwright senaryoları](../../apps/web/e2e) mal kabulden üretime, satıştan finans ve kaliteye uzanan iş akışlarını, kullanıcı yetkilerini ve mobil görünümü kapsıyor.
 
-[7 Eylül 2026 kapanış raporunda](../STATUS.md) 67 bütünlük kontrolünde sıfır ihlal, 511 başarılı Vitest testi, 94/94 Playwright sonucu, temiz tip ve lint kontrolleri ile başarılı üretim derlemesi kayıtlı. **16 Aralık sürümü için aynı sonuçlar henüz doğrulanmadı.** Rapordaki 13 worker işi ifadesi de güncel yapılandırmadaki 10 zamanlanmış ve 2 talep bazlı kuyrukla birebir örtüşmüyor.
+7 Eylül 2026 kapanış raporunda 67 bütünlük kontrolünde sıfır ihlal, 511 başarılı Vitest testi, 94/94 Playwright sonucu, temiz tip ve lint kontrolleri ile başarılı üretim derlemesi kayıtlı. **16 Aralık sürümü için aynı sonuçlar henüz doğrulanmadı.** Rapordaki 13 worker işi ifadesi de güncel yapılandırmadaki 10 zamanlanmış ve 2 talep bazlı kuyrukla birebir örtüşmüyor.
 
 | Seçili SQL kontrolü | Denetlenen ilişki |
 |---|---|

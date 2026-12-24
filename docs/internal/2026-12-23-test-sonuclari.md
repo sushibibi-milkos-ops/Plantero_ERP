@@ -55,7 +55,7 @@ Chromium'da tek çalışanla yaklaşık 5 dakika süren koşuda **106 senaryodan
 - Uygulama geçici kaynak kopyasında, ayrı PostgreSQL 16.16 örneğinde ve sentetik verilerle çalıştırıldı. Sağlanan kilit dosyası korundu. Node.js 22.22.0, pnpm 10.33.0, Next.js 15.5.25 ve Playwright 1.56.1 kullanıldı.
 - Ana makinede `flock` bulunmadığından proje kapı betiği yerine adımlar ayrı çalıştırıldı. Yeni boş veritabanında şema ve seed uygulandı. SQL taraması iki kez `pnpm --filter @plantero/db check` ile yürütüldü.
 - Turbo üzerinden lint, typecheck ve test komutları çalıştırıldı. Vitest paketleri sırayla yürütüldü. Web üretim derlemesi yerel sunucuda açıldı ve Playwright bütün dosyalarda tek çalışanla yürütüldü.
-- Canlı entegrasyon, uzun süreli worker işletimi, yük ve felaket kurtarma testleri kapsam dışı. [Eylül kapanış raporu](../STATUS.md) farklı bir sürümü ve veri setini kapsıyor. Test sayıları arasındaki fark tek başına regresyon kanıtı oluşturmuyor.
+- Canlı entegrasyon, uzun süreli worker işletimi, yük ve felaket kurtarma testleri kapsam dışı. Eylül kapanış raporu farklı bir sürümü ve veri setini kapsıyor. Test sayıları arasındaki fark tek başına regresyon kanıtı oluşturmuyor.
 
 ## Önerilen takip
 

@@ -10,7 +10,7 @@ docker compose up -d           # ya da yerel Postgres 16 + Redis
 pnpm db:reset                  # şema + sentetik seed
 pnpm dev                       # web :3000 + worker
 ```
-Test hesapları: `docs/TEST-ACCOUNTS.md`. Mimari ve servis sözleşmeleri: `docs/ARCHITECTURE.md`. Bütünlük kuralları: `docs/INVARIANTS.md`. Varsayımlar: `docs/ASSUMPTIONS.md`.
+Ürün kararları: `docs/development/plantero-erp-spec.md`. Test hesapları: `docs/TEST-ACCOUNTS.md`. Mimari ve servis sözleşmeleri: `docs/ARCHITECTURE.md`. Bütünlük kuralları: `docs/INVARIANTS.md`. Varsayımlar: `docs/ASSUMPTIONS.md`.
 
 ## Kalite döngüleri
 - `pnpm db:check` — muhasebe/stok/lot bütünlüğü (sıfır tolerans)
