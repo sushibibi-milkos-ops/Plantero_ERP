@@ -1,7 +1,7 @@
 # PLANTERO ERP test sonuçları · 23 Aralık 2026
 
 **İncelenen sürüm** `development` · `f91dbc3`  
-**İlgili belge** [PLANTERO ERP teknik incelemesi](2026-12-23-plantero-erp-incelemesi.md)
+**İlgili belge** [PLANTERO ERP teknik incelemesi](2026-12-23-erp-teknik-inceleme.md)
 
 ## Sonuç
 

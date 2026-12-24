@@ -2,7 +2,7 @@
 
 23 Aralık 2026 · `development` · `f91dbc3` üzerine yerel değişiklikler
 
-[İlk koşu](2026-12-23-test-sonuclari.md) 498/500 Vitest ve 75/106 Playwright sonucu vermişti. Üç tarayıcı hatası sonraki 27 adımı engellemiş, bir senaryo koşullu atlanmıştı. Bu belge önceki ölçümü korumak için ayrı tutuluyor.
+[İlk koşu](2026-12-23-erp-test-sonuclari.md) 498/500 Vitest ve 75/106 Playwright sonucu vermişti. Üç tarayıcı hatası sonraki 27 adımı engellemiş, bir senaryo koşullu atlanmıştı. Bu belge önceki ölçümü korumak için ayrı tutuluyor.
 
 ## Son doğrulama
 
