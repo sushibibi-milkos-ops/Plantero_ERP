@@ -171,11 +171,3 @@ export async function closeVatPeriod(tx: DbOrTx, period: string, ctx: ActorCtx):
 
   return { period, outputVat, inputVat, carriedFromPrev, payable, carriedToNext, journalEntryId };
 }
-
-/** Bugünün (Europe/Istanbul kabaca) bir önceki takvim ayı — worker job'unun kapattığı varsayılan dönem */
-export function currentClosablePeriod(now: Date = new Date()): string {
-  const y = now.getUTCFullYear();
-  const m = now.getUTCMonth() + 1; // 1-12, bir önceki ay
-  const d = new Date(Date.UTC(y, m - 1 - 1, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
-}

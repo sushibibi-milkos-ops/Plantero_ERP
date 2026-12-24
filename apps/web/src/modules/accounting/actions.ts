@@ -7,7 +7,7 @@ import { db, schema } from '@plantero/db';
 import {
   D, recordPayment, unapplyPayment, postJournalEntry, reverseJournalEntry,
   createExpensePurchaseInvoice, createCreditNote, cancelInvoice,
-  closePeriod, openPeriod, closeVatPeriod,
+  closePeriod, openPeriod,
   applyEInvoiceResult, getEInvoiceSendContext, resolveEInvoiceKind,
   approveReconciliationMatch, rejectReconciliationMatch,
   manualReconciliationMatch, ignoreBankTransaction, importStatement,
@@ -320,17 +320,8 @@ export const reverseJournalEntryAction = withAudit('accounting.reverseJournal', 
 });
 
 /* ==================================================================== */
-/* KDV + dönemler                                                       */
+/* Mali dönemler                                                        */
 /* ==================================================================== */
-
-const vatPeriodSchema = z.object({ period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'YYYY-MM biçiminde girin') });
-export const closeVatPeriodAction = withAudit('accounting.closeVatPeriod', async (raw: z.infer<typeof vatPeriodSchema>) => {
-  const user = await requirePermission('accounting.post');
-  const input = vatPeriodSchema.parse(raw);
-  const result = await db.transaction((tx) => closeVatPeriod(tx, input.period, user.actor));
-  revalidatePath('/muhasebe/kdv');
-  return { data: result, audit: result.skipped ? undefined : { action: 'post', tableName: 'vat_periods', recordId: result.period, summary: `${result.period} KDV dönemi hesaplandı` } };
-});
 
 const periodSchema = z.object({ code: z.string().min(1) });
 export const closeFiscalPeriodAction = withAudit('accounting.closePeriod', async (raw: z.infer<typeof periodSchema>) => {

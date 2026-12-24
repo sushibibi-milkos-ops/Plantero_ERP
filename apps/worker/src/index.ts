@@ -2,8 +2,9 @@ import 'dotenv/config';
 import IORedis from 'ioredis';
 import { Queue, Worker } from 'bullmq';
 import { CRON_JOB_HANDLERS, ON_DEMAND_PROCESSORS } from './jobs/index.js';
+import { removeRetiredSchedulers } from './lib/retire.js';
 import { withJobRun } from './lib/run.js';
-import { QUEUES, TZ, type QueueDef } from './queues.js';
+import { QUEUES, RETIRED_SCHEDULERS, TZ, type QueueDef } from './queues.js';
 
 const REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379';
 /** Günlüğe yazılırken kimlik bilgisi gizlenir (redis://default:şifre@host → redis://host). */
@@ -59,6 +60,8 @@ async function runOnDemandJob(queueName: string, data: unknown): Promise<Record<
 
 async function startBullMq(connection: IORedis): Promise<void> {
   const queueDefs = Object.values(QUEUES) as QueueDef[];
+
+  await removeRetiredSchedulers(RETIRED_SCHEDULERS, (name) => new Queue(name, { connection }));
 
   for (const def of queueDefs) {
     const queue = new Queue(def.name, { connection });

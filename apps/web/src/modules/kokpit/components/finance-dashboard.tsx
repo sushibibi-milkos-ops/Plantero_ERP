@@ -64,10 +64,10 @@ export function FinanceDashboardView({ data, paymentsToday }: { data: FinanceCar
               <EmptyState
                 compact
                 title="Henüz KDV dönemi hesaplanmadı"
-                description="Dönem kapatıldığında KDV pozisyonu burada görünür."
+                description="Resmî KDV hesabı mali müşavirde."
                 action={
                   <Button asChild variant="outline" size="sm" className="h-11 md:h-8">
-                    <Link href="/muhasebe/kdv"><ArrowRight className="size-3.5" /> KDV dönemini hesapla</Link>
+                    <Link href="/muhasebe/kdv"><ArrowRight className="size-3.5" /> KDV dönemlerini gör</Link>
                   </Button>
                 }
               />

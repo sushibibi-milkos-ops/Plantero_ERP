@@ -444,17 +444,6 @@ export async function getVatCarryforwardSeries(): Promise<Array<{ period: string
   return rows.map((r) => ({ period: r.period, carriedToNext: r.carriedToNext, outputVat: r.outputVat, inputVat: r.inputVat }));
 }
 
-/** Bu ay ve önceki 2 ayı — "Dönemi hesapla" seçici için (henüz hesaplanmamışlar dahil) */
-export async function listComputableVatPeriods(): Promise<string[]> {
-  const now = new Date();
-  const out: string[] = [];
-  for (let i = 0; i < 3; i++) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`);
-  }
-  return out;
-}
-
 /* ==================================================================== */
 /* /muhasebe/donemler                                                   */
 /* ==================================================================== */
