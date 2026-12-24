@@ -22,7 +22,7 @@ import { bizimhesap } from '@plantero/integrations/einvoice/bizimhesap';
 import { parseCsv } from '@plantero/integrations/bank/csv';
 import { parseMt940 } from '@plantero/integrations/bank/mt940';
 import { requirePermission } from '@/lib/auth';
-import { withAudit, type AuditInfo } from '@/lib/actions';
+import { withAudit } from '@/lib/actions';
 import { listOpenInvoicesForPartner } from './queries';
 
 /* ==================================================================== */
@@ -96,32 +96,6 @@ export const sendEInvoiceAction = withAudit('accounting.sendEInvoice', async (ra
     data: { eInvoiceStatus: updated.eInvoiceStatus, uuid: updated.eInvoiceUuid, sandbox: sendResult.sandbox },
     audit: { action: 'other', tableName: 'invoices', recordId: invoice.id, summary: `${invoice.docNo}: e-belge (${kind}) gönderildi — ${updated.eInvoiceStatus}` },
   };
-});
-
-const bulkSendEInvoiceSchema = z.object({ invoiceIds: z.array(z.string().uuid()).min(1) });
-export const sendBulkEInvoiceAction = withAudit('accounting.sendBulkEInvoice', async (raw: z.infer<typeof bulkSendEInvoiceSchema>) => {
-  const user = await requirePermission('accounting.einvoice');
-  const input = bulkSendEInvoiceSchema.parse(raw);
-  const { invoiceLines } = schema;
-  let sent = 0;
-  const auditEntries: AuditInfo[] = [];
-  for (const invoiceId of input.invoiceIds) {
-    const { invoice, partner } = await db.transaction((tx) => getEInvoiceSendContext(tx, invoiceId));
-    if (invoice.eInvoiceStatus === 'accepted') continue;
-    const lines = await db.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, invoiceId));
-    const kind = resolveEInvoiceKind(partner, invoice);
-    const sendResult = await bizimhesap.sendInvoice({
-      kind, docNo: invoice.docNo, partnerName: partner.name, partnerTaxNumber: partner.taxNumber ?? undefined, partnerTaxOffice: partner.taxOffice ?? undefined,
-      invoiceDate: invoice.invoiceDate, currency: invoice.currency,
-      lines: lines.map((l) => ({ description: l.description, qty: l.qty, unitPrice: l.unitPrice, vatRate: l.vatRate, lineTotal: l.lineTotal })),
-      subtotal: invoice.subtotal, vatTotal: invoice.vatTotal, grandTotal: invoice.grandTotal,
-    });
-    const updated = await db.transaction((tx) => applyEInvoiceResult(tx, invoiceId, { kind, ok: sendResult.ok, uuid: sendResult.uuid, ettn: sendResult.ettn, status: sendResult.status, error: sendResult.error }, user.actor));
-    auditEntries.push({ action: 'other', tableName: 'invoices', recordId: invoiceId, summary: `${invoice.docNo}: toplu e-belge gönderimi — ${updated.eInvoiceStatus}` });
-    sent++;
-  }
-  revalidatePath('/muhasebe/faturalar');
-  return { data: { sent }, audit: auditEntries };
 });
 
 /* ==================================================================== */

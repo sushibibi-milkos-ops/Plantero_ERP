@@ -4,7 +4,6 @@ import { Plus } from 'lucide-react';
 import { requirePermission, userCan } from '@/lib/auth';
 import { listInvoices } from '@/modules/accounting/queries';
 import { InvoicesTable } from '@/modules/accounting/components/invoices-table';
-import { BulkEInvoiceButton } from '@/modules/accounting/components/bulk-einvoice-button';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { KpiCard } from '@/components/kpi-card';
@@ -26,7 +25,7 @@ export default async function InvoicesPage() {
   const openReceivable = sales.filter((r) => r.status !== 'cancelled').reduce((acc, r) => acc.plus(D(r.residual)), ZERO);
   const openPayable = purchase.filter((r) => r.status !== 'cancelled').reduce((acc, r) => acc.plus(D(r.residual)), ZERO);
   const overdueCount = [...sales, ...purchase].filter((r) => r.daysOverdue > 0).length;
-  const notSentIds = sales.filter((r) => r.status !== 'cancelled' && r.eInvoiceStatus !== 'accepted').map((r) => r.id);
+  const notSentCount = sales.filter((r) => r.status !== 'cancelled' && r.eInvoiceStatus !== 'accepted').length;
 
   return (
     <>
@@ -51,7 +50,7 @@ export default async function InvoicesPage() {
         <KpiCard variant="strip" title="Açık alacak" value={openReceivable.toFixed(4)} format="money" fractionDigits={2} />
         <KpiCard variant="strip" title="Açık borç" value={openPayable.toFixed(4)} format="money" fractionDigits={2} />
         <KpiCard variant="strip" title="Vadesi geçen" value={overdueCount} format="int" />
-        <KpiCard variant="strip" title="Gönderilmemiş e-Fatura" value={notSentIds.length} format="int" />
+        <KpiCard variant="strip" title="Gönderilmemiş e-Fatura" value={notSentCount} format="int" />
       </KpiStripRow>
 
       <Tabs defaultValue="sales">
@@ -61,7 +60,6 @@ export default async function InvoicesPage() {
             <TabsTrigger value="purchase">Alış</TabsTrigger>
             <TabsTrigger value="returns">İadeler</TabsTrigger>
           </TabsList>
-          {userCan(user, 'accounting.einvoice') ? <BulkEInvoiceButton invoiceIds={notSentIds} /> : null}
         </div>
 
         <TabsContent value="sales" className="mt-3">
