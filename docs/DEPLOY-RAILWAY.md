@@ -37,6 +37,7 @@ Depodaki dosyalar:
 | `TCMB_LIVE` | boş | `1` ise TCMB kuru gerçek servisten çekilir. |
 | `PLANTERO_SEED_PROFILE` | boş (`full`) | `clean` ise ilk açılışta tam seed koşar, ardından demo hareket verisi (cari, belge, stok, muhasebe, Ar-Ge) silinir; ürünler/reçeteler/ana veri kalır. Yalnızca BOŞ veritabanında etkilidir. Sonradan: `pnpm db:purge-demo --yes` veya Ayarlar > Veri. |
 | `PLANTERO_BOOTSTRAP` | `1` | `0` yapılırsa açılışta boş veritabanına şema/seed uygulanmaz. |
+| `PLANTERO_RESET_ON_BOOT` | boş | Tek seferlik tam sıfırlama jetonu. Değer yeni (daha önce kullanılmamış) ise açılışta DOLU veritabanı tamamen silinir, şema + seed yeniden yüklenir (profil `PLANTERO_SEED_PROFILE`). Kullanılan jeton `settings` tablosuna yazılır; aynı değerle sonraki açılışlar hiçbir şey yapmaz. Geri alınamaz — yalnızca bilinçli sıfırlama için. |
 
 ## Railway depoyu kendisi algıladıysa (Railpack)
 
