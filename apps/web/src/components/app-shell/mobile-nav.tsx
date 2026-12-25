@@ -24,7 +24,7 @@ export function MobileNav() {
       <nav
         aria-label="Hızlı erişim"
         className={cn(
-          'material fixed inset-x-0 bottom-0 z-30 flex border-t border-border md:hidden',
+          'material fixed inset-x-0 bottom-0 z-30 flex border-t border-border md:hidden print:hidden',
           'pb-[env(safe-area-inset-bottom)]',
         )}
       >

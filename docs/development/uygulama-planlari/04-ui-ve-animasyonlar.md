@@ -43,8 +43,8 @@ Onaylananlar: üç örnek ekran, koyu ana düğme, az animasyon. Kalanlar varsay
 | 1 | Renk, köşe, yazı ve çizgi tanımları | Tamam |
 | 2 | Ortak bileşenler | Tamam |
 | 3 | Uygulama kabuğu (menü, üst çubuk, telefon) | Tamam |
-| 4 | Siparişler | Tamam, yön onayı bekliyor |
-| 5 | Sipariş detayı | Bekliyor |
+| 4 | Siparişler | Tamam, yön onaylandı |
+| 5 | Sipariş detayı | Tamam |
 | 6 | Nakit Akışı | Bekliyor |
 | 7 | Animasyonlar | Bekliyor |
 | 8 | Doğrulama ve kullanıcı onayı | Bekliyor |
@@ -171,6 +171,7 @@ Kural: günde onlarca kez yapılan işte animasyon yok. Projedeki `animate` ve `
 - Kodu Sonnet alt ajanları yazar (Faz 7 medium, diğerleri high). Claude diff'i ve ekran görüntülerini inceler. Codex kullanılmaz.
 - **Ara durak:** Faz 4 bitince Siparişler ekranı kullanıcıya gösterilir. Yön beğenilmezse diğer iki ekrana geçmeden düzeltilir.
 - Onaydan sonra kalan ekranlara yayma, ayrı bir planla ve bölüm bölüm yapılır.
+- **Bu plan bitince ilk iş:** [UI notlarına](<../UI REFERENCE/Plantero ERP UI Notları.md>) uygulama başladıktan sonra eklenen maddeler birlikte incelenir ve değişikliklere oradan devam edilir. Bu planın kapsamına girmezler.
 
 ## Kalan riskler
 

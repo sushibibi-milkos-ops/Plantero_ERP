@@ -28,7 +28,7 @@ export function Topbar() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 flex h-[var(--topbar-h)] items-center gap-2 border-b border-border px-3 pt-[env(safe-area-inset-top)] md:h-12 md:px-6 md:pt-0',
+        'sticky top-0 z-30 flex h-[var(--topbar-h)] items-center gap-2 border-b border-border px-3 pt-[env(safe-area-inset-top)] md:h-12 md:px-6 md:pt-0 print:hidden',
         'material',
       )}
     >

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requirePermission, userCan } from '@/lib/auth';
 import { getSalesDocDetail } from '@/modules/sales/queries';
+import { withChainCurrency } from '@/modules/sales/chain-currency';
+import { DocCard } from '@/modules/sales/components/doc-card';
 import { SalesDocLines } from '@/modules/sales/components/sales-doc-lines';
 import { SalesDocSummary } from '@/modules/sales/components/sales-doc-summary';
 import { QuotationActions } from '@/modules/sales/components/quotation-actions';
@@ -18,7 +20,8 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
   const user = await requirePermission('sales.quote');
   const detail = await getSalesDocDetail(id);
   if (!detail || detail.order.docType !== 'quotation') notFound();
-  const { order, partnerName, channelName, lines, chain } = detail;
+  const { order, partnerName, channelName, lines, invoices, chain } = detail;
+  const prepareChainNode = (n: (typeof chain.upstream)[number]) => withChainCurrency(n, order, invoices);
 
   return (
     <>
@@ -36,22 +39,24 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
       {chain.upstream.length || chain.downstream.length ? (
         <div className="mb-6">
           <DocumentChain
-            upstream={chain.upstream}
-            current={{ type: 'quotation', id: order.id, docNo: order.docNo, status: order.status, date: order.createdAt, amount: order.grandTotal, partnerName }}
-            downstream={chain.downstream}
+            upstream={chain.upstream.map(prepareChainNode)}
+            current={{ type: 'quotation', id: order.id, docNo: order.docNo, status: order.status, date: order.createdAt, amount: order.grandTotal, currency: order.currency, partnerName }}
+            downstream={chain.downstream.map(prepareChainNode)}
           />
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0">
           <SalesDocLines lines={lines} currency={order.currency} showProgress={false} />
         </div>
         <SalesDocSummary order={order} showChannelDeductions={false} />
       </div>
 
       {order.note ? (
-        <div className="mt-4 rounded-xl border border-border/70 bg-card p-4 text-sm whitespace-pre-wrap text-muted-foreground">{order.note}</div>
+        <DocCard title="Not" className="mt-4">
+          <div className="p-4 text-sm break-words whitespace-pre-wrap text-muted-foreground">{order.note}</div>
+        </DocCard>
       ) : null}
     </>
   );

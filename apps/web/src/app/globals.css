@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Koyu tema: next-themes class stratejisi (<html class="dark">) */
-@custom-variant dark (&:is(.dark *));
+/* Koyu tema: next-themes class stratejisi (<html class="dark">). Yalnızca ekranda: çıktı açık basılır. */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 /* `hover:` varsayılan Tailwind davranışını (hover:hover) and (pointer:fine) ile sınırlar —
    dokunmatik cihazlarda dokunuş sonrası "takılı kalan" hover durumunu önler. Tüm `hover:` sınıfları
@@ -162,56 +168,59 @@
   --scrim: oklch(0 0 0 / 32%);
 }
 
-/* Koyu tema — koyu gri zemin; kart ve açılan pencere birer ton açık, aynı düzen */
-.dark {
-  --background: oklch(0.205 0.002 286);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.225 0.002 286);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.255 0.003 286);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.96 0 0);
-  --primary-foreground: oklch(0.21 0.006 286);
-  --brand: oklch(0.74 0.17 152);
-  --brand-foreground: oklch(0.15 0.03 152);
-  --secondary: oklch(0.3 0.003 286);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.285 0.003 286);
-  --muted-foreground: oklch(0.74 0.005 286);
-  --accent: oklch(0.31 0.003 286);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.7 0.19 22.2);
-  --destructive-foreground: oklch(0.15 0 0);
-  --success: oklch(0.76 0.17 152);
-  --warning: oklch(0.82 0.16 75);
-  --info: oklch(0.72 0.14 255);
-  --border: oklch(0.34 0.004 286);
-  --input: oklch(0.4 0.004 286);
-  --ring: oklch(0.7 0.14 255);
-  --fill: oklch(0.29 0.003 286);
-  /* Yarı saydam: sayfa, kart ve pencere üstünde kabından hep bir ton açık kalır */
-  --field: oklch(1 0 0 / 5%);
-  --field-disabled: transparent;
-  --ink-primary: oklch(0.96 0 0);
-  --ink-brand: oklch(0.8 0.15 152);
-  --ink-success: oklch(0.8 0.15 152);
-  --ink-info: oklch(0.78 0.12 255);
-  --ink-warning: oklch(0.84 0.14 80);
-  --ink-danger: oklch(0.76 0.16 22);
-  --chart-1: oklch(0.74 0.17 152);
-  --chart-2: oklch(0.72 0.13 255);
-  --chart-3: oklch(0.82 0.16 75);
-  --chart-4: oklch(0.72 0.18 20);
-  --chart-5: oklch(0.7 0.12 300);
-  --sidebar: oklch(0.185 0.002 286);
-  --sidebar-foreground: oklch(0.88 0.004 286);
-  --sidebar-primary: oklch(0.96 0 0);
-  --sidebar-primary-foreground: oklch(0.21 0.006 286);
-  --sidebar-accent: oklch(0.29 0.003 286);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --scrim: oklch(0 0 0 / 55%);
+/* Koyu tema — koyu gri zemin; kart ve açılan pencere birer ton açık, aynı düzen.
+   Yalnızca ekranda: yazdırmada `:root` açık değerleri geçerli kalır. */
+@media screen {
+  .dark {
+    --background: oklch(0.205 0.002 286);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.225 0.002 286);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.255 0.003 286);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.96 0 0);
+    --primary-foreground: oklch(0.21 0.006 286);
+    --brand: oklch(0.74 0.17 152);
+    --brand-foreground: oklch(0.15 0.03 152);
+    --secondary: oklch(0.3 0.003 286);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.285 0.003 286);
+    --muted-foreground: oklch(0.74 0.005 286);
+    --accent: oklch(0.31 0.003 286);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.7 0.19 22.2);
+    --destructive-foreground: oklch(0.15 0 0);
+    --success: oklch(0.76 0.17 152);
+    --warning: oklch(0.82 0.16 75);
+    --info: oklch(0.72 0.14 255);
+    --border: oklch(0.34 0.004 286);
+    --input: oklch(0.4 0.004 286);
+    --ring: oklch(0.7 0.14 255);
+    --fill: oklch(0.29 0.003 286);
+    /* Yarı saydam: sayfa, kart ve pencere üstünde kabından hep bir ton açık kalır */
+    --field: oklch(1 0 0 / 5%);
+    --field-disabled: transparent;
+    --ink-primary: oklch(0.96 0 0);
+    --ink-brand: oklch(0.8 0.15 152);
+    --ink-success: oklch(0.8 0.15 152);
+    --ink-info: oklch(0.78 0.12 255);
+    --ink-warning: oklch(0.84 0.14 80);
+    --ink-danger: oklch(0.76 0.16 22);
+    --chart-1: oklch(0.74 0.17 152);
+    --chart-2: oklch(0.72 0.13 255);
+    --chart-3: oklch(0.82 0.16 75);
+    --chart-4: oklch(0.72 0.18 20);
+    --chart-5: oklch(0.7 0.12 300);
+    --sidebar: oklch(0.185 0.002 286);
+    --sidebar-foreground: oklch(0.88 0.004 286);
+    --sidebar-primary: oklch(0.96 0 0);
+    --sidebar-primary-foreground: oklch(0.21 0.006 286);
+    --sidebar-accent: oklch(0.29 0.003 286);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --scrim: oklch(0 0 0 / 55%);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -426,6 +435,29 @@
   .dark {
     --border: oklch(0.52 0.005 286);
     --input: oklch(0.6 0.006 286);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Yazdırma                                                            */
+/* ------------------------------------------------------------------ */
+/* Açık renkler koyu tema bloklarının yalnızca ekranda geçerli olmasından gelir; kabuk kendi
+   `print:hidden` sınıflarıyla kalkar. */
+@media print {
+  /* next-themes <html>'e satır içi color-scheme yazar */
+  html {
+    color-scheme: light !important;
+  }
+  /* Alt sekme payı boş ikinci sayfa açmasın */
+  #main {
+    padding: 0;
+  }
+  /* Kaydırma kutusundaki tablo kağıtta kesilmesin */
+  [data-slot="table-container"] {
+    overflow: visible;
+  }
+  [data-sonner-toaster] {
+    display: none !important;
   }
 }
 

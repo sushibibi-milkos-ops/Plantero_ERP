@@ -118,9 +118,9 @@ export function AppShell({
 
   return (
     <ShellContext.Provider value={value}>
-      <div className="flex min-h-dvh bg-background">
+      <div className="flex min-h-dvh bg-background print:min-h-0">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-clip print:overflow-visible">
           <Topbar />
           {/* Mobil alt dolgu: alt sekmeler (--tabbar-h, güvenli alan dahil) + 72px yapışkan eylem şeridi
               payı; formun son alanları örtülmesin (docs/MOBILE-AUDIT.md). */}

@@ -24,7 +24,7 @@ export function DeliveryInvoiceButton({ deliveryId }: { deliveryId: string }) {
   }
 
   return (
-    <Button size="sm" variant="outline" className="h-7" onClick={invoice} disabled={pending}>
+    <Button size="sm" variant="outline" className="print:hidden" onClick={invoice} disabled={pending}>
       {pending ? <Loader2 className="size-3 animate-spin" /> : <ReceiptText className="size-3" />} Fatura oluştur
     </Button>
   );
