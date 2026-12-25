@@ -13,9 +13,10 @@ import { updateAssumptionAction } from '../cashflow-actions';
 import type { AssumptionRow, ChannelAssumptionRow } from '../cashflow-queries';
 import { formatMoney, formatPct } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { formatInputNumber } from '../format';
+import { formatInputNumber, parseAssumptionInput } from '../format';
 
 const PCT_KEYS = new Set(['weighted_margin_pct', 'net_vat_pct', 'corporate_tax_rate', 'monthly_growth_pct', 'fixed_cost_increase_pct']);
+const MONEY_KEYS = new Set(['cash_buffer']);
 
 function AssumptionField({ row }: { row: AssumptionRow }) {
   const router = useRouter();
@@ -42,17 +43,17 @@ function AssumptionField({ row }: { row: AssumptionRow }) {
                 setValue(shown);
                 return;
               }
-              const n = Number(value.replace(',', '.'));
-              if (!Number.isFinite(n)) {
+              const parsed = parseAssumptionInput(value, MONEY_KEYS.has(row.key) ? 'money' : 'rate');
+              if (parsed === null) {
                 toast.error('Geçersiz sayı');
                 setValue(shown);
                 return;
               }
               startTransition(async () => {
-                const res = await updateAssumptionAction({ key: row.key, value: String(n) });
+                const res = await updateAssumptionAction({ key: row.key, value: parsed });
                 if (res.ok) {
                   // "2,50" gibi yazılan metin gösterim biçimine çekilir; kayıtlı değer aynı kalsa da
-                  setValue(formatInputNumber(String(n)));
+                  setValue(formatInputNumber(parsed));
                   toast.success(`${row.label} güncellendi`);
                   router.refresh();
                 } else {

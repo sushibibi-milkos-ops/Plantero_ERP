@@ -1,4 +1,5 @@
 import Decimal from 'decimal.js';
+import { parseMoneyInput } from '@/lib/format';
 
 /**
  * Kriter 6 kök neden düzeltmesi (Tur 2, P1 — finans-krediler-02): paylaşılan `formatPct(v, 4)`
@@ -17,10 +18,20 @@ export function formatPctFixed(v: string | number, digits = 2): string {
 
 /**
  * numeric(18,4) metnini giriş alanı biçimine çevirir: "12000.0000" → "12000", "2.5000" → "2,5".
- * Binlik ayraç bilerek yok: varsayım alanı noktayı ondalık sayar, "12.000" 12 olarak kaydedilirdi.
+ * Binlik ayraç bilerek yok: yüzde ve çarpan alanlarında tek nokta ondalık sayılır.
  */
 export function formatInputNumber(value: string): string {
   return new Decimal(value).toFixed().replace('.', ',');
+}
+
+/**
+ * Varsayım alanına yazılan metni kanonik sayıya çevirir, okunamıyorsa `null` döner.
+ * "15.000" iki anlama gelebilir: tutarda binlik ayraçtır (15000), yüzde ve çarpanda ondalıktır.
+ */
+export function parseAssumptionInput(raw: string, kind: 'money' | 'rate'): string | null {
+  const s = raw.replace(/[\s₺]/g, '');
+  const grouped = kind === 'money' && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s);
+  return parseMoneyInput(grouped ? s.replace(/\./g, '') : s);
 }
 
 /**
