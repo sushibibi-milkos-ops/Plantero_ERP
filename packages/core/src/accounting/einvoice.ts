@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { invoices, partners, type DbOrTx } from '@plantero/db';
 import { writeAudit } from '../audit/index.js';
-import { NotFoundError } from '../auth/errors.js';
+import { NotFoundError, ValidationError } from '../auth/errors.js';
 import type { ActorCtx } from '../types.js';
 
 /**
@@ -23,6 +23,25 @@ export type EInvoiceSendStatus = 'accepted' | 'queued' | 'rejected' | 'error';
 export function resolveEInvoiceKind(partner: { isEInvoiceRegistered: boolean }, invoice: { isExport: boolean }): EInvoiceKind {
   if (invoice.isExport) return 'export';
   return partner.isEInvoiceRegistered ? 'e_fatura' : 'e_arsiv';
+}
+
+type EInvoiceSendable = Pick<typeof invoices.$inferSelect, 'kind' | 'status' | 'eInvoiceStatus'>;
+
+/** Gönderime engel olan nedenin kullanıcı mesajı; engel yoksa `null`. */
+export function eInvoiceSendBlockReason(invoice: EInvoiceSendable): string | null {
+  if (invoice.kind !== 'sales') return 'Yalnızca satış faturaları için e-belge gönderilebilir.';
+  if (invoice.status === 'cancelled') return 'İptal edilmiş fatura için e-belge gönderilemez.';
+  // Taslak fatura yalnızca oluşturma işlemi sürerken vardır; muhasebeleşmeden GİB'e gitmemeli.
+  if (invoice.status === 'draft') return 'Taslak fatura için e-belge gönderilemez.';
+  if (invoice.eInvoiceStatus === 'queued') return 'Bu faturanın e-belgesi zaten gönderim sırasında.';
+  // Aynı belgenin ikinci kez gönderilmesi GİB tarafında mükerrer fatura doğurur.
+  if (invoice.eInvoiceStatus === 'sent' || invoice.eInvoiceStatus === 'accepted') return 'Bu fatura için e-belge zaten gönderildi.';
+  return null;
+}
+
+/** Buton, server action ve worker'ın ortak kuralı. */
+export function canSendEInvoice(invoice: EInvoiceSendable): boolean {
+  return eInvoiceSendBlockReason(invoice) === null;
 }
 
 export type ApplyEInvoiceResultInput = {
@@ -63,6 +82,8 @@ export async function applyEInvoiceResult(tx: DbOrTx, invoiceId: string, result:
 export async function getEInvoiceSendContext(tx: DbOrTx, invoiceId: string) {
   const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
   if (!invoice) throw new NotFoundError('Fatura', invoiceId);
+  const blockReason = eInvoiceSendBlockReason(invoice);
+  if (blockReason) throw new ValidationError(blockReason);
   const [partner] = await tx.select().from(partners).where(eq(partners.id, invoice.partnerId)).limit(1);
   if (!partner) throw new NotFoundError('Cari', invoice.partnerId);
   return { invoice, partner };

@@ -11,6 +11,7 @@ import { MoneyCell } from '@/components/money-cell';
 import { DocumentChain, type ChainNode } from '@/components/document-chain';
 import { formatDate } from '@/lib/format';
 import { getChain } from '@plantero/core/documents/chain';
+import { canSendEInvoice as isEInvoiceSendable } from '@plantero/core/accounting/einvoice';
 import { db } from '@plantero/db';
 
 export const metadata: Metadata = { title: 'Fatura Detayı' };
@@ -30,7 +31,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
   const canCredit = userCan(user, 'accounting.invoice') && ['posted', 'partially_paid', 'paid'].includes(invoice.status) && !['sales_return', 'purchase_return'].includes(invoice.kind) && !detail.linkedCreditNoteId;
   const canCancel = userCan(user, 'accounting.invoice') && invoice.status !== 'cancelled' && Number(invoice.paidAmount) === 0;
-  const canSendEInvoice = userCan(user, 'accounting.einvoice') && invoice.kind === 'sales' && invoice.status !== 'cancelled';
+  const canSendEInvoice = userCan(user, 'accounting.einvoice') && isEInvoiceSendable(invoice);
 
   return (
     <>
