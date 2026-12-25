@@ -71,7 +71,7 @@ describe('finance/cashPosition — getCashPosition', () => {
       expect(await getCashPosition(tx, { today: TODAY })).toEqual({ total: null, asOf: null, staleAccounts: [], missingAccounts: [], foreignAccounts: [] });
       await onlyAccounts(tx, [{ balance: '0', date: null }, { balance: '10', date: '2026-12-19', currency: 'EUR' }]);
       expect((await getCashPosition(tx, { today: TODAY })).total).toBeNull();
-      expect((await getBankSummary(tx)).totalTry).toBe('0.0000');
+      expect((await getBankSummary(tx)).totalTry).toBeNull();
     });
   });
 });

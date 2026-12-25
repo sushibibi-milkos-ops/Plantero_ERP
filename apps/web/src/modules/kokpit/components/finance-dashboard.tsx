@@ -38,7 +38,7 @@ export function FinanceDashboardView({ data, paymentsToday }: { data: FinanceCar
           <Section title="Banka" href="/muhasebe/banka">
             <div className="flex h-11 items-center justify-between border-b border-border/60 px-4 text-[13px]">
               <span className="text-muted-foreground">Toplam (TRY hesaplar)</span>
-              <MoneyCell value={bank.totalTry} className="font-medium" />
+              {bank.totalTry === null ? <span className="text-muted-foreground">—</span> : <MoneyCell value={bank.totalTry} className="font-medium" />}
             </div>
             {bank.accounts.length === 0 ? (
               // Kök neden (Tur 6 P1 kokpit-depo-empty-action-04, aynı desen): boş durum yalnızca
@@ -216,7 +216,7 @@ export function FinanceDashboardView({ data, paymentsToday }: { data: FinanceCar
                   top: periodLabel(c.period),
                   value: formatMoney(c.netCashflow, 'TRY', { digits: 0 }),
                   valueClassName: negative ? 'text-destructive' : undefined,
-                  label: `kapanış ${formatMoney(c.closingCash, 'TRY', { digits: 0 })}`,
+                  label: `kapanış ${c.closingCash === null ? '—' : formatMoney(c.closingCash, 'TRY', { digits: 0 })}`,
                 };
               })}
             />

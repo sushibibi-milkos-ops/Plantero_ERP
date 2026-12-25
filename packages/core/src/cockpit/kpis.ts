@@ -16,7 +16,7 @@ import { businessDate, addDays } from '../dates.js';
 import { getExpiryBuckets, type ExpiryBuckets } from '../stock/expiry.js';
 import { findDueInvoices, type DueInvoiceRow } from '../finance/dunning.js';
 import { summarizeCashPosition } from '../finance/cashPosition.js';
-import { getBreakEven, periodAtOffset, type BreakEvenResult, type Scenario } from '../finance/cashflow.js';
+import { getBreakEven, periodAtOffset, projectCashflow, type BreakEvenResult, type Scenario } from '../finance/cashflow.js';
 import { computeLineOeeForDay } from '../production/yield.js';
 import { getDailyChannelRevenue, sumRevenue, REVENUE_ORDER_STATUSES, type DailyChannelRevenueRow } from '../sales/revenue.js';
 
@@ -87,7 +87,7 @@ export async function getChannelSalesToday(tx: DbOrTx, opts: { date?: string } =
 /* ------------------------------------------------------------------ */
 
 export type BankAccountCard = { id: string; code: string; bankName: string; currency: string; accountCode: string; statementBalance: string; statementBalanceAt: string | null };
-export type BankSummary = { accounts: BankAccountCard[]; totalTry: string };
+export type BankSummary = { accounts: BankAccountCard[]; totalTry: string | null };
 
 /** Banka hesap kartları + toplam — `bank_accounts.statement_balance` (son bilinen ekstre bakiyesi). */
 export async function getBankSummary(tx: DbOrTx): Promise<BankSummary> {
@@ -96,9 +96,9 @@ export async function getBankSummary(tx: DbOrTx): Promise<BankSummary> {
     id: r.id, code: r.code, bankName: r.bankName, currency: r.currency, accountCode: r.accountCode,
     statementBalance: toDb(D(r.statementBalance)), statementBalanceAt: r.statementBalanceAt ? r.statementBalanceAt.toISOString() : null,
   }));
-  // Toplam kuralı (yalnızca TL; döviz için güncel kur gerekir) nakit akışıyla ortaktır. Bu kartın
-  // sözleşmesi metin döndürdüğünden hiç bakiye bilinmiyorsa 0 yazılır.
-  return { accounts, totalTry: summarizeCashPosition(rows).total ?? toDb(0) };
+  // Toplam kuralı (yalnızca TL; döviz için güncel kur gerekir) nakit akışıyla ortaktır. Hiç bakiye
+  // bilinmiyorsa null: ekran 0 yerine "—" gösterir.
+  return { accounts, totalTry: summarizeCashPosition(rows).total };
 }
 
 /* ------------------------------------------------------------------ */
@@ -217,10 +217,10 @@ export type BreakEvenDistance = {
 };
 
 /** `getBreakEven`'ı sarmalar — "bu ay gereken min ciro" vs gerçekleşen + günlük gereken tempo. */
-export async function getBreakEvenDistance(tx: DbOrTx, opts: { period?: string; scenario?: Scenario } = {}): Promise<BreakEvenDistance> {
-  const period = opts.period ?? businessDate(new Date()).slice(0, 7);
+export async function getBreakEvenDistance(tx: DbOrTx, opts: { period?: string; scenario?: Scenario; today?: string } = {}): Promise<BreakEvenDistance> {
+  const period = opts.period ?? (opts.today ?? businessDate(new Date())).slice(0, 7);
   const scenario = opts.scenario ?? 'base';
-  const result: BreakEvenResult = await getBreakEven(tx, period, scenario);
+  const result: BreakEvenResult = await getBreakEven(tx, period, scenario, { today: opts.today });
   const mtd = result.monthToDate;
   return {
     period, scenario, targetRevenue: toDb(result.targetRevenue), actualNetRevenue: toDb(mtd.actualNetRevenue), progressPct: toDb(mtd.progressPct),
@@ -435,7 +435,7 @@ export async function getProductionChiefCards(tx: DbOrTx): Promise<ProductionChi
 /* ------------------------------------------------------------------ */
 
 export type VatPosition = { period: string; outputVat: string; inputVat: string; payable: string; carriedToNext: string } | null;
-export type CashProjectionMonth = { period: string; netCashflow: string; closingCash: string; actualNetCashflow: string | null };
+export type CashProjectionMonth = { period: string; netCashflow: string; closingCash: string | null; actualNetCashflow: string | null };
 
 export type ReconciliationQueueItem = {
   id: string; txDate: string; description: string; counterpartyName: string | null; partnerName: string | null; amount: string; confidence: string;
@@ -452,11 +452,11 @@ export type FinanceCards = {
 };
 
 /** Muhasebe/Finans kart seti — banka, mutabakat kuyruğu (sayaç + bekleyen öneri listesi), vadesi geçen, KDV pozisyonu, 3 aylık nakit projeksiyonu, break-even. */
-export async function getFinanceCards(tx: DbOrTx): Promise<FinanceCards> {
-  const currentPeriod = businessDate(new Date()).slice(0, 7);
-  const periods = [currentPeriod, periodAtOffset(currentPeriod, 1), periodAtOffset(currentPeriod, 2)];
+export async function getFinanceCards(tx: DbOrTx, opts: { today?: string } = {}): Promise<FinanceCards> {
+  const today = opts.today ?? businessDate(new Date());
+  const currentPeriod = today.slice(0, 7);
 
-  const [bank, [reconRow], reconItemRows, overdue, [vat], cashRows, breakEven] = await Promise.all([
+  const [bank, [reconRow], reconItemRows, overdue, [vat], projection, actualRows, breakEven] = await Promise.all([
     getBankSummary(tx),
     tx.select({ n: sql<string>`count(*)` }).from(reconciliationMatches).where(eq(reconciliationMatches.status, 'suggested')),
     tx
@@ -476,15 +476,19 @@ export async function getFinanceCards(tx: DbOrTx): Promise<FinanceCards> {
       .limit(8),
     getOverdueReceivablesSummary(tx),
     tx.select().from(vatPeriods).orderBy(desc(vatPeriods.period)).limit(1),
-    tx.select().from(cashflowLines).where(and(eq(cashflowLines.scenario, 'base'), inArray(cashflowLines.period, periods))).orderBy(asc(cashflowLines.period)),
-    getBreakEvenDistance(tx, { period: currentPeriod }),
+    // Nakit Akışı ekranıyla aynı canlı hesap: kayıtlı satırlar son "yeniden hesapla" anından kalmadır.
+    projectCashflow(tx, 'base', { persist: false, today }),
+    tx.select({ period: cashflowLines.period, actualNetCashflow: cashflowLines.actualNetCashflow }).from(cashflowLines).where(eq(cashflowLines.scenario, 'base')),
+    getBreakEvenDistance(tx, { period: currentPeriod, today }),
   ]);
 
-  const cashByPeriod = new Map(cashRows.map((r) => [r.period, r]));
-  const cashProjection3m: CashProjectionMonth[] = periods.map((p) => {
-    const r = cashByPeriod.get(p);
-    return { period: p, netCashflow: toDb(D(r?.netCashflow ?? '0')), closingCash: toDb(D(r?.closingCash ?? '0')), actualNetCashflow: r?.actualNetCashflow ?? null };
-  });
+  const actualByPeriod = new Map(actualRows.map((r) => [r.period, r.actualNetCashflow]));
+  const cashProjection3m: CashProjectionMonth[] = projection.slice(0, 3).map((l) => ({
+    period: l.period,
+    netCashflow: toDb(l.netCashflow),
+    closingCash: l.closingCash === null ? null : toDb(l.closingCash),
+    actualNetCashflow: actualByPeriod.get(l.period) ?? null,
+  }));
 
   return {
     bank, reconciliationQueue: Number(reconRow?.n ?? 0),

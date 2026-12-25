@@ -184,7 +184,7 @@ export function GmDashboardView({ data, today }: { data: GmDashboard; today: Coc
         <Section title="Banka" href="/muhasebe/banka">
           <div className="flex h-11 items-center justify-between border-b border-border/60 px-4 text-[13px]">
             <span className="text-muted-foreground">Toplam (TRY hesaplar)</span>
-            <MoneyCell value={bank.totalTry} className="font-medium" />
+            {bank.totalTry === null ? <span className="text-muted-foreground">—</span> : <MoneyCell value={bank.totalTry} className="font-medium" />}
           </div>
           {bank.accounts.length === 0 ? (
             // Kök neden (Tur 6 P1 kokpit-depo-empty-action-04, aynı desen).

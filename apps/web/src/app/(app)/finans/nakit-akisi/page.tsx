@@ -4,7 +4,8 @@ import { requirePermission, userCan } from '@/lib/auth';
 import { PageHeader } from '@/components/page-header';
 import { KpiCard } from '@/components/kpi-card';
 import { KpiStripRow } from '@/components/kpi-strip';
-import { formatDate } from '@/lib/format';
+import { D, sum } from '@plantero/core';
+import { formatDate, formatMoney } from '@/lib/format';
 import { getCashflowPage, getAssumptions, getChannelAssumptions } from '@/modules/finance/cashflow-queries';
 import { CashflowChart } from '@/modules/finance/components/cashflow-chart';
 import { CashflowTable } from '@/modules/finance/components/cashflow-table';
@@ -21,20 +22,31 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
   const { senaryo } = await searchParams;
   const scenario: Scenario = senaryo === 'optimistic' || senaryo === 'pessimistic' ? senaryo : 'base';
 
-  const [{ lines, channels, computedAt }, assumptions, channelAssumptions] = await Promise.all([
+  const [{ lines, channels, computedAt, cash, today }, assumptions, channelAssumptions] = await Promise.all([
     getCashflowPage(scenario),
     getAssumptions(),
     getChannelAssumptions(),
   ]);
 
   const first = lines[0];
-  const openingCash = first?.openingCash ?? '0';
+  const hasBalance = cash.total !== null;
   const currentNetCash = first?.netCashflow ?? '0';
-  const first12 = lines.slice(0, 12);
-  const avg12 = first12.length ? first12.reduce((acc, l) => acc + Number(l.netCashflow), 0) / first12.length : 0;
-  const minLine = lines.reduce((min, l) => (Number(l.closingCash) < Number(min.closingCash) ? l : min), lines[0]!);
+  // İçinde bulunulan ay kısmi olduğundan ortalama sonraki 12 tam aydan alınır.
+  const next12 = lines.slice(1, 13);
+  const avg12 = next12.length ? sum(next12.map((l) => l.netCashflow)).div(next12.length).toFixed(2) : null;
+  const minLine = hasBalance ? lines.reduce((min, l) => (D(l.closingCash ?? 0).lt(min.closingCash ?? 0) ? l : min), lines[0]!) : null;
+  const noBalance = 'Banka bakiyesi girilmemiş';
+  const balanceHint = !hasBalance ? noBalance : cash.asOf ? `${formatDate(cash.asOf)} ekstresi` : 'tarihi bilinmiyor';
 
-  const chartPoints = lines.map((l) => ({ period: l.period, closingCash: Number(l.closingCash), netCashflow: Number(l.netCashflow) }));
+  const accountName = (a: { bankName: string; code: string }) => `${a.bankName} (${a.code})`;
+  const notes = [
+    cash.asOf && cash.asOf.slice(0, 7) < today.slice(0, 7) ? `Bakiye geçen aydan (${formatDate(cash.asOf)}); bu ayın tamamı hesaplandı.` : null,
+    cash.staleAccounts.length ? `7 günden eski bakiye: ${cash.staleAccounts.map((a) => `${accountName(a)} ${formatDate(a.balanceDate)}`).join(', ')}.` : null,
+    cash.missingAccounts.length ? `Ekstre tarihi olmayan TL hesapları: ${cash.missingAccounts.map(accountName).join(', ')}.` : null,
+    cash.foreignAccounts.length ? `Dahil edilmeyen dövizli hesaplar: ${cash.foreignAccounts.map((a) => `${accountName(a)} ${formatMoney(a.balance, a.currency)}`).join(', ')}.` : null,
+  ].filter((n): n is string => n !== null);
+
+  const chartPoints = lines.map((l) => ({ period: l.period, closingCash: l.closingCash === null ? null : Number(l.closingCash), netCashflow: Number(l.netCashflow) }));
   const canEdit = userCan(user, 'finance.manage');
 
   return (
@@ -60,18 +72,24 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
         örnek değer TL doğruydu — hesap değil GÖSTERİM eksikti).
       */}
       <KpiStripRow>
-        <KpiCard variant="strip" title="Dönem başı nakit" value={openingCash} format="money" fractionDigits={2} hint={lines[0]?.period ? formatDate(`${lines[0].period}-01`) : undefined} />
-        <KpiCard variant="strip" title="Bu ay net nakit" value={currentNetCash} format="money" fractionDigits={2} />
-        <KpiCard variant="strip" title="12 ay ortalama net nakit" value={avg12.toFixed(2)} format="money" fractionDigits={2} />
+        <KpiCard variant="strip" title="Bankadaki para" value={cash.total} format="money" fractionDigits={2} hint={balanceHint} />
+        <KpiCard variant="strip" title="Ay sonuna kadar net nakit" value={currentNetCash} format="money" fractionDigits={2} />
+        <KpiCard variant="strip" title="Sonraki 12 ay ortalaması" value={avg12} format="money" fractionDigits={2} />
         <KpiCard
           variant="strip"
           title="Minimum nakit ayı"
-          value={minLine?.closingCash ?? '0'}
+          value={minLine?.closingCash ?? null}
           format="money"
           fractionDigits={2}
-          hint={minLine ? `${formatDate(`${minLine.period}-01`)}${Number(minLine.closingCash) < 0 ? ' — negatif!' : ''}` : undefined}
+          hint={minLine ? `${formatDate(`${minLine.period}-01`)}${D(minLine.closingCash ?? 0).lt(0) ? ' — negatif!' : ''}` : noBalance}
         />
       </KpiStripRow>
+
+      {notes.length ? (
+        <ul className="mb-3 space-y-0.5 text-xs text-muted-foreground">
+          {notes.map((n) => <li key={n}>{n}</li>)}
+        </ul>
+      ) : null}
 
       <div className="mb-4 rounded-xl border border-border/70 bg-card p-4">
         <CashflowChart points={chartPoints} />

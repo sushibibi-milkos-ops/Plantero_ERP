@@ -10,7 +10,7 @@ import {
 import { withRollback, seedBase, suffix } from '../__tests__/helpers.js';
 import { D, ZERO, toDb, sum } from '../money.js';
 import { businessDate } from '../dates.js';
-import { periodAtOffset, getBreakEven } from '../finance/cashflow.js';
+import { periodAtOffset, getBreakEven, projectCashflow } from '../finance/cashflow.js';
 import { findDueInvoices } from '../finance/dunning.js';
 import { getExpiryBuckets } from '../stock/expiry.js';
 import {
@@ -347,19 +347,33 @@ describe('cockpit/kpis — getFinanceCards', () => {
     }
   });
 
-  it('3 aylık nakit projeksiyonu cashflow_lines tablosuyla birebir (bu ay + 2 ay)', async () => {
-    const currentPeriod = businessDate(new Date()).slice(0, 7);
-    const periods = [currentPeriod, periodAtOffset(currentPeriod, 1), periodAtOffset(currentPeriod, 2)];
-    const rows = await db.select().from(cashflowLines).where(and(eq(cashflowLines.scenario, 'base'), inArray(cashflowLines.period, periods)));
-    const byPeriod = new Map(rows.map((r) => [r.period, r]));
+  it('3 aylık nakit projeksiyonu Nakit Akışı ekranının canlı hesabıyla birebir; kayıtlı satırdan okunmaz', async () => {
+    await withRollback(async (tx) => {
+      const today = '2027-03-10';
+      // Kayıtlı satır bilerek bozulur: kart bunu okusaydı eşitlik tutmazdı.
+      await tx.insert(cashflowLines)
+        .values({ period: '2027-03', scenario: 'base', netCashflow: '123', closingCash: '456', actualNetCashflow: '789' })
+        .onConflictDoUpdate({ target: [cashflowLines.scenario, cashflowLines.period], set: { netCashflow: '123', closingCash: '456', actualNetCashflow: '789' } });
 
-    const result = await getFinanceCards(db);
-    expect(result.cashProjection3m.map((c) => c.period)).toEqual(periods);
-    for (const c of result.cashProjection3m) {
-      const r = byPeriod.get(c.period);
-      expect(c.netCashflow).toBe(toDb(D(r?.netCashflow ?? '0')));
-      expect(c.closingCash).toBe(toDb(D(r?.closingCash ?? '0')));
-    }
+      const page = await projectCashflow(tx, 'base', { persist: false, today });
+      const result = await getFinanceCards(tx, { today });
+
+      expect(result.cashProjection3m.map((c) => c.period)).toEqual(['2027-03', '2027-04', '2027-05']);
+      expect(result.cashProjection3m.map((c) => [c.netCashflow, c.closingCash])).toEqual(
+        page.slice(0, 3).map((l) => [toDb(l.netCashflow), l.closingCash === null ? null : toDb(l.closingCash)]),
+      );
+      expect(result.cashProjection3m[0]!.actualNetCashflow).toBe('789.0000');
+      expect(result.breakEven.period).toBe('2027-03');
+    });
+  });
+
+  it('banka bakiyesi bilinmiyorsa toplam ve kapanış null döner, 0 değil', async () => {
+    await withRollback(async (tx) => {
+      await tx.update(bankAccounts).set({ isActive: false });
+      const result = await getFinanceCards(tx, { today: '2027-03-10' });
+      expect(result.bank.totalTry).toBeNull();
+      expect(result.cashProjection3m.map((c) => c.closingCash)).toEqual([null, null, null]);
+    });
   });
 });
 

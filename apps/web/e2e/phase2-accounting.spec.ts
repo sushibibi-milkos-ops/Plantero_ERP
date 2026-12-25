@@ -572,14 +572,15 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
   test('Adım 6 — sentetik projeksiyonda minimum ciro hesaplanır', async () => {
     await page.goto('/finans/break-even');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const target = psqlOne(`select break_even_revenue from cashflow_lines where period = '2026-09' and scenario = 'base'`);
+    // Kalıcı satırlar içinde bulunulan aydan başlar; geçmiş bir ay yeni kurulan veritabanında yazılmaz.
+    const target = psqlOne(`select break_even_revenue from cashflow_lines where period = to_char(now() at time zone 'Europe/Istanbul', 'YYYY-MM') and scenario = 'base'`);
     expect(Number(target)).toBeGreaterThan(0);
   });
 
   test('Adım 6b — nakit akışı hücresi düzenlendiğinde kapanış nakdi güncellenir', async () => {
     await page.goto('/finans/nakit-akisi');
     await expect(page.getByRole('heading', { level: 1, name: 'Nakit Akışı' })).toBeVisible();
-    await expect(page.getByText('Bu ay net nakit', { exact: true })).toBeVisible();
+    await expect(page.getByText('Ay sonuna kadar net nakit', { exact: true })).toBeVisible();
 
     // DÜZELTME (bu turda tespit edildi — önceki turun bu adımı YANLIŞ varsayımla "uygulanamaz"
     // diye işaretlemişti): docs/TEST-ACCOUNTS.md'ye göre muhasebe@plantero.local HEM 'muhasebe' HEM
@@ -593,7 +594,11 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     await expect(page.getByRole('button', { name: 'Yeniden hesapla' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Varsayımlar' })).toBeVisible();
 
-    // Düzenlenecek hücre olarak EYLÜL 2026 (başlangıç dönemi)
+    // Pencere her ay kayar: önce yeniden hesaplanır ki kayıtlı son ay ekrandaki son sütun olsun.
+    await page.getByRole('button', { name: 'Yeniden hesapla' }).click();
+    await expect(page.getByText(/Projeksiyon yeniden hesaplandı/)).toBeVisible({ timeout: 15_000 });
+
+    // Düzenlenecek hücre olarak içinde bulunulan ay (başlangıç dönemi)
     // BİLEREK KULLANILMAZ — override kalıcıdır (packages/core/src/finance/cashflow.ts::applyOverride,
     // "null/boş = formüle dön" yalnızca sunucu tarafında bir kavramdır; EditableCell.onBlur'da metin
     // boşaltılırsa onCommit HİÇ tetiklenmiyor — bkz. cashflow-table.tsx satır ~43-47 `trimmed===''`

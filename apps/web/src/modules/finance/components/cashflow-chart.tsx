@@ -1,6 +1,7 @@
 'use client';
 
 import { AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { EmptyState } from '@/components/empty-state';
 import { formatDate, formatMoney } from '@/lib/format';
 
 // Aynı renk sözleşmesi: apps/web/src/modules/sales/components/net-revenue-chart.tsx (--chart-5 tek
@@ -16,7 +17,8 @@ const CLOSING_COLOR = 'var(--chart-5)';
 const NET_FLOW_POSITIVE = 'var(--success)';
 const NET_FLOW_NEGATIVE = 'var(--destructive)';
 
-type Point = { period: string; closingCash: number; netCashflow: number };
+/** `closingCash` null: banka bakiyesi bilinmiyor */
+type Point = { period: string; closingCash: number | null; netCashflow: number };
 
 const xTick = { fontSize: 11, fill: 'var(--muted-foreground)' };
 const tickFmt = (v: string) => formatDate(`${v}-01`).slice(3);
@@ -74,34 +76,40 @@ function NetFlowTooltip({ active, payload, label }: { active?: boolean; payload?
 }
 
 export function CashflowChart({ points }: { points: Point[] }) {
-  const closingTicks = niceTicks(points.map((p) => p.closingCash));
+  const closingValues = points.flatMap((p) => (p.closingCash === null ? [] : [p.closingCash]));
+  const closingTicks = niceTicks(closingValues);
 
   return (
     <div className="space-y-1">
       <div className="mb-1 text-xs font-medium text-muted-foreground">Dönem sonu nakit</div>
-      <ResponsiveContainer width="100%" height={220}>
-        <AreaChart data={points} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="fill-closing-cash" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={CLOSING_COLOR} stopOpacity={0.14} />
-              <stop offset="95%" stopColor={CLOSING_COLOR} stopOpacity={0.01} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="period" tickFormatter={tickFmt} tick={xTick} axisLine={false} tickLine={false} minTickGap={28} />
-          <YAxis
-            tickFormatter={moneyTick}
-            tick={xTick}
-            axisLine={false}
-            tickLine={false}
-            width={64}
-            ticks={closingTicks}
-            domain={[closingTicks[0]!, closingTicks[closingTicks.length - 1]!]}
-          />
-          <Tooltip content={<ClosingTooltip />} isAnimationActive={false} allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ outline: 'none' }} />
-          <Area type="linear" dataKey="closingCash" name="Dönem sonu nakit" stroke={CLOSING_COLOR} strokeWidth={2} fill="url(#fill-closing-cash)" isAnimationActive={false} />
-        </AreaChart>
-      </ResponsiveContainer>
+      {closingValues.length === 0 ? (
+        <EmptyState compact title="Banka bakiyesi girilmemiş" description="Muhasebe altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın." />
+      ) : (
+        <ResponsiveContainer width="100%" height={220}>
+          <AreaChart data={points} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id="fill-closing-cash" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={CLOSING_COLOR} stopOpacity={0.14} />
+                <stop offset="95%" stopColor={CLOSING_COLOR} stopOpacity={0.01} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke="var(--border)" vertical={false} />
+            <XAxis dataKey="period" tickFormatter={tickFmt} tick={xTick} axisLine={false} tickLine={false} minTickGap={28} />
+            <YAxis
+              tickFormatter={moneyTick}
+              tick={xTick}
+              axisLine={false}
+              tickLine={false}
+              width={64}
+              ticks={closingTicks}
+              domain={[closingTicks[0]!, closingTicks[closingTicks.length - 1]!]}
+            />
+            <ReferenceLine y={0} stroke="var(--border)" />
+            <Tooltip content={<ClosingTooltip />} isAnimationActive={false} allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ outline: 'none' }} />
+            <Area type="linear" dataKey="closingCash" name="Dönem sonu nakit" stroke={CLOSING_COLOR} strokeWidth={2} fill="url(#fill-closing-cash)" isAnimationActive={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      )}
 
       <div className="mb-1 pt-2 text-xs font-medium text-muted-foreground">Aylık net nakit akışı</div>
       <ResponsiveContainer width="100%" height={100}>

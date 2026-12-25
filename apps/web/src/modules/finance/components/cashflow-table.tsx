@@ -71,8 +71,9 @@ function EditableCell({ value, onCommit, disabled }: { value: string; onCommit: 
   );
 }
 
-function Cell({ value, muted, bold }: { value: string; muted?: boolean; bold?: boolean }) {
-  return <td className={cn('px-3 py-1.5 text-right font-mono text-[12px] tabular-nums', muted && 'text-muted-foreground', bold && 'font-semibold')}>{formatMoney(value, 'TRY', { digits: 0 })}</td>;
+/** `value` null: hesaplanamıyor ya da o ay için yok — 0 değil "—" */
+function Cell({ value, muted, bold }: { value: string | null; muted?: boolean; bold?: boolean }) {
+  return <td className={cn('px-3 py-1.5 text-right font-mono text-[12px] tabular-nums', muted && 'text-muted-foreground', bold && 'font-semibold')}>{value === null ? '—' : formatMoney(value, 'TRY', { digits: 0 })}</td>;
 }
 
 function RowLabel({ children, indent, className }: { children: React.ReactNode; indent?: boolean; className?: string }) {
@@ -110,6 +111,7 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
   }
 
   return (
+    <>
     <div className="overflow-x-auto rounded-xl border border-border/70 bg-card">
       <table className="w-full border-collapse">
         <thead>
@@ -193,6 +195,11 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
               </td>
             ))}
           </tr>
+          <tr className={rowClass}>
+            <RowLabel>Ay içi düzeltme</RowLabel>
+            {/* İlk sütun içinde bulunulan aydır; sonrakilerde yalnızca önceden ödenen taksit varsa dolar. */}
+            {lines.map((l, i) => <Cell key={l.period} value={i === 0 || Number(l.monthAdjustment) !== 0 ? l.monthAdjustment : null} muted />)}
+          </tr>
           <tr className={cn(sectionRowClass, 'border-t-2 border-t-border')}>
             <RowLabel className="font-semibold">NET NAKİT AKIŞI</RowLabel>
             {lines.map((l) => <Cell key={l.period} value={l.netCashflow} bold />)}
@@ -205,7 +212,7 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
             <RowLabel className="font-semibold">DÖNEM SONU NAKİT</RowLabel>
             {lines.map((l) => (
               <td key={l.period} className={cn('px-3 py-1.5 text-right font-mono text-[12px] font-semibold tabular-nums', Number(l.closingCash) < 0 && 'text-destructive')}>
-                {formatMoney(l.closingCash, 'TRY', { digits: 0 })}
+                {l.closingCash === null ? '—' : formatMoney(l.closingCash, 'TRY', { digits: 0 })}
               </td>
             ))}
           </tr>
@@ -236,5 +243,8 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
         </tbody>
       </table>
     </div>
+    {/* Açıklama dokunmatikte de okunabilsin diye tooltip değil, düz metin. */}
+    <p className="mt-2 text-xs text-muted-foreground">Ay içi düzeltme: bu ayın banka bakiyesine zaten yansımış kısmı çıkarılır, gecikmiş taksitler eklenir. Vadesinden önce ödenen taksit kendi ayında geri eklenir.</p>
+    </>
   );
 }
