@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { cashflowAssumptions, channelAssumptions, salesChannels, fixedExpenses, loanInstallments, cashflowLines, type DbOrTx } from '@plantero/db';
+import { bankAccounts, bankTransactions, cashflowAssumptions, channelAssumptions, salesChannels, fixedExpenses, loanInstallments, cashflowLines, type DbOrTx } from '@plantero/db';
 import { D, ONE, ZERO, max as maxDecimal, round4, toDb, sum, type Decimal } from '../money.js';
 import { businessDate } from '../dates.js';
 import { ValidationError } from '../auth/errors.js';
@@ -89,7 +89,11 @@ export type CashflowAssumptionsInput = {
 /** Dönem (`YYYY-MM`) → düz anahtar/değer override haritası: `revenue.<kanalKodu>`, `otherInflows`, `investments` */
 export type CashflowOverrideMap = Map<string, Record<string, string>>;
 
-export type InstallmentTimingInput = { period: string; interest: Decimal; principal: Decimal; status: string; paidAt: string | null };
+export type InstallmentTimingInput = {
+  period: string; interest: Decimal; principal: Decimal; status: string; paidAt: string | null;
+  /** Ödemenin çıktığı TL hesabının bakiye tarihi; bilinmiyorsa genel bakiye tarihi kullanılır */
+  accountBalanceDate?: string | null;
+};
 
 export type BalanceTimingInput = {
   today: string;
@@ -196,7 +200,8 @@ function balanceAdjuster(timing: BalanceTimingInput | undefined): (period: strin
   const asOf = timing.balanceDate && timing.balanceDate < timing.today ? timing.balanceDate : timing.today;
   // Geçen aydan kalan bakiyede bu ayın tamamı henüz gerçekleşmemiştir.
   const elapsedDays = asOf.startsWith(current) ? Number(asOf.slice(8, 10)) : 0;
-  const isReflected = (i: InstallmentTimingInput) => i.status === 'paid' && (i.paidAt === null || i.paidAt <= asOf);
+  // Hesapların ekstre günleri farklı olabilir: ödeme, ancak çıktığı hesabın bakiyesi o günü kapsıyorsa düşmüştür.
+  const isReflected = (i: InstallmentTimingInput) => i.status === 'paid' && (i.paidAt === null || i.paidAt <= (i.accountBalanceDate ?? asOf));
   const total = (rows: InstallmentTimingInput[]) => sum(rows.map((i) => i.interest.plus(i.principal)));
   const overdue = total(timing.installments.filter((i) => i.period < current && !isReflected(i)));
 
@@ -363,9 +368,14 @@ async function loadFixedExpenseTotal(tx: DbOrTx): Promise<Decimal> {
 
 async function loadInstallments(tx: DbOrTx): Promise<InstallmentTimingInput[]> {
   const rows = await tx
-    .select({ period: loanInstallments.period, interest: loanInstallments.interest, principal: loanInstallments.principal, status: loanInstallments.status, paidAt: loanInstallments.paidAt })
-    .from(loanInstallments);
-  return rows.map((r) => ({ ...r, interest: D(r.interest), principal: D(r.principal) }));
+    .select({ period: loanInstallments.period, interest: loanInstallments.interest, principal: loanInstallments.principal, status: loanInstallments.status, paidAt: loanInstallments.paidAt, statementBalanceAt: bankAccounts.statementBalanceAt })
+    .from(loanInstallments)
+    .leftJoin(bankTransactions, eq(bankTransactions.id, loanInstallments.bankTransactionId))
+    // Yalnızca açılış toplamına giren hesaplar (bkz. getCashPosition)
+    .leftJoin(bankAccounts, and(eq(bankAccounts.id, bankTransactions.bankAccountId), eq(bankAccounts.isActive, true), eq(bankAccounts.currency, 'TRY')));
+  return rows.map(({ statementBalanceAt, ...r }) => ({
+    ...r, interest: D(r.interest), principal: D(r.principal), accountBalanceDate: statementBalanceAt ? businessDate(statementBalanceAt) : null,
+  }));
 }
 
 function loanTotalsByPeriod(rows: InstallmentTimingInput[]): Map<string, { interest: Decimal; principal: Decimal }> {

@@ -347,7 +347,7 @@ export function ForecastPanels({ data }: { data: ForecastPageData }) {
             compact
             icon={TrendingUp}
             title={balanceMissing ? 'Banka bakiyesi girilmemiş' : 'Nakit tahmini üretilmedi'}
-            description={balanceMissing ? 'Muhasebe altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın.' : 'Önce Bütçe ekranından “Gerçekleşenleri yenile”yi çalıştırın, sonra nakit tahminini üretin.'}
+            description={balanceMissing ? 'Finans altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın.' : 'Önce Bütçe ekranından “Gerçekleşenleri yenile”yi çalıştırın, sonra nakit tahminini üretin.'}
             action={balanceMissing ? undefined : <GenerateCashForecastButton />}
           />
         )}

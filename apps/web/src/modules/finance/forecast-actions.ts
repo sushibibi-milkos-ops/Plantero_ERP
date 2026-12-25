@@ -52,7 +52,7 @@ export const generateCashForecastAction = withAudit('finance.generateCashForecas
   if (history.length < 2) throw new Error('Nakit tahmini için en az 2 aylık gerçekleşen nakit akışı verisi gerekir — önce Bütçe ekranından "Gerçekleşenleri yenile"yi çalıştırın.');
 
   const { total: currentBalance } = await getCashPosition(db);
-  if (currentBalance === null) throw new Error('Banka bakiyesi girilmemiş. Muhasebe altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın.');
+  if (currentBalance === null) throw new Error('Banka bakiyesi girilmemiş. Finans altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın.');
 
   const activeExpenses = await db.select({ monthlyAmount: fixedExpenses.monthlyAmount }).from(fixedExpenses).where(eq(fixedExpenses.isActive, true));
   const fixedMonthlyExpenses = toDb(sum(activeExpenses.map((e) => e.monthlyAmount)));

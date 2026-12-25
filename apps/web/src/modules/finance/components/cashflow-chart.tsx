@@ -83,7 +83,7 @@ export function CashflowChart({ points }: { points: Point[] }) {
     <div className="space-y-1">
       <div className="mb-1 text-xs font-medium text-muted-foreground">Dönem sonu nakit</div>
       {closingValues.length === 0 ? (
-        <EmptyState compact title="Banka bakiyesi girilmemiş" description="Muhasebe altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın." />
+        <EmptyState compact title="Banka bakiyesi girilmemiş" description="Finans altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın." />
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={points} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>

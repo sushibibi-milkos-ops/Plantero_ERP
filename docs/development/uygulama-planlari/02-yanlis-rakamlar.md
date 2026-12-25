@@ -1,6 +1,6 @@
 # 02 Yanlış rakamlar: net ciro ve nakit akışı
 
-**Durum:** Uygulanıyor. 25 Aralık 2026'da onaylandı.
+**Durum:** Denemede. 25 Aralık 2026'da onaylandı ve uygulandı, kullanıcının tarayıcı ve telefon denemesini bekliyor.
 
 ## Amaç
 
@@ -23,6 +23,7 @@
 - **Bu ay** yalnızca kalan günler için hesaplanır. Geçen günlerin parası zaten bakiyededir.
 - "Gerçekleşen ciro" satırı ve bütçe muhasebeden gelmeye devam eder (I45). Karışmaması için adı Nakit Akışı'nda "Gerçekleşen ciro (faturalanan)", Bütçe'de "Faturalanan ciro" olur.
 - Vadesinden önce ödenen taksit, kendi ayında "Ay içi düzeltme" satırında geri eklenir. Kredi satırları takvimdeki gibi kalır.
+- Ödenen taksidin bakiyeden düşüp düşmediğine, ödemenin çıktığı hesabın ekstre tarihiyle karar verilir. Ekstre, kapanış gününün tamamını kapsar.
 - Net cirodaki "Bu ay" her ekranda ayın 1'inden bugüne kadardır. İleri tarihli sipariş, günü gelince sayılır.
 
 ## Faz 1: Tek net ciro hesabı
@@ -67,7 +68,7 @@ Nakit akışı bu bakiyeye dayanacağı için önce kaynağı düzeltilir.
 
 Ekranlar:
 
-- Nakit Akışı: "Dönem başı nakit" → "Bankadaki para" (altında tarihi), "Bu ay net nakit" → "Ay sonuna kadar net nakit". Tabloya düzeltme satırı eklenir. Eski bakiye ve dahil edilmeyen döviz kısa notla belirtilir.
+- Nakit Akışı: "Dönem başı nakit" → "Bankadaki para" (altında tarihi), "Bu ay net nakit" altında "ay sonuna kadar" yazar (uzun başlık telefonda kesiliyordu). Tutarlar kuruşsuzdur. Tabloya düzeltme satırı eklenir. Eski bakiye ve dahil edilmeyen döviz kısa notla belirtilir.
 - Finans Ana Sayfası'ndaki 3 aylık kart (`getFinanceCards`) kayıtlı satır yerine aynı canlı hesabı kullanır.
 
 **Edge case'ler**
@@ -100,6 +101,16 @@ Ekranlar:
 
 Fazlar sırayla ilerler. Kullanıcı, 1. adımın denemesi sürerken bu adıma başlanmasını istedi. Her fazı bir Sonnet alt ajanı yazar (Faz 4 medium, diğerleri high). Claude diff'i okur ve kontrolleri çalıştırır. Her faz, kontrol sonucu görüldükten sonra `development` dalına ayrı commit edilir. Codex kullanılmaz, push yapılmaz.
 
+## Kontrol sonuçları (25 Aralık 2026)
+
+- **Net ciro:** Net Ciro, Başabaş ve Ana Sayfa hesabı üç veri tabanında da aynı ve elle yazılan SQL ile uyumlu. Yerel veride aralık 619.781,18 ₺.
+- **Nakit akışı ve taksitler:** Açılış, düzeltme, net ve kapanış SQL ile uyumlu. Gecikmiş taksit, eski bakiye ve bakiyesiz durum tarayıcıda denendi.
+- **Tarayıcı testleri:** 133 testin 127'si ilk çalıştırmada geçti. 1 test, test verisi 4 saat beklediği için kaldı ve ona bağlı 5 test çalışmadı. O dosyanın 17 testi taze veriyle geçti. Son düzeltmelerden sonra ilgili 52 test yeniden geçti.
+- **Diğer testler:** Web 115/115, core 375/376. Kalan test yereldeki 23 Aralık tarihli sterlin kuruna takılıyor, bu işle ilgisiz.
+- **Veri kontrolü:** Test veri tabanlarında ihlal yok. Yerelde yalnızca baştan beri var olan 3 ihlal var (I33 ×2, I11 ×1).
+- **Denetimde bulunup düzeltilenler:** Ödenen taksidin yanlış hesabın tarihiyle karşılaştırılması, telefonda kesilen tutar ve başlıklar, Ana Sayfa'da euro tutarların ₺ görünmesi ("Son siparişler") ve TL'ye çevrilmeden toplanması ("En çok satan 5").
+- `qa-tester` ayrıca çalıştırılmadı. Finans, satış ve genel müdür ekranlarına Claude masaüstü ve 375px'te baktı.
+
 ## Kalan riskler
 
 - Başabaş hedefi, varsayımlardaki kanal marjlarıyla hesaplanıyor. Bu marjlar komisyon düşülmeden önceki ciroya göre girildiyse hedef, net ciroyla tam kıyaslanamaz. Finans sorumlusuna sorulacak: "Kanal marjları komisyon düşülmüş ciroya göre mi?"
@@ -108,5 +119,9 @@ Fazlar sırayla ilerler. Kullanıcı, 1. adımın denemesi sürerken bu adıma b
 - Kalan ay günlere eşit bölünür. Kira gibi ayın belli gününde ödenen giderlerde ay içi rakam yaklaşıktır.
 - Banka bakiyesi elle yüklenen ekstreye bağlıdır. Ekstre yüklenmezse rakam eskir, ekran bunu tarihle belirtir.
 - Taksit yalnızca banka mutabakatıyla "ödendi" olur, ekranda bunun için düğme yok. Bankadan ödenip eşleştirilmeyen taksit nakit akışında ikinci kez düşer. Nakit Akışı ve Krediler ekranlarındaki not bunu hatırlatır.
+- Hesapların ekstre tarihleri farklıysa geçen günlerin payı en yeni tarihe göre hesaplanır. Eski ekstreli hesabın aradaki hareketleri yaklaşık kalır.
+- **Satış tahmini dövizi çevirmiyor.** `finance/forecast.ts` geçmiş ciroyu KDV dahil, kur çevirmeden ve taslak ile iptal faturaları ayırmadan topluyor. Eskiden beri böyle, düzeltilmesi ayrıca onaylanacak.
+- Açık alacak ve borç toplamları para birimini ayırmıyor (`modules/accounting/queries.ts`, `modules/finance/queries.ts`). Açık satış faturalarının hepsi TL olduğu için alacak tarafı bugün doğru, borç tarafı denetlenmedi.
+- Ana Sayfa rakamları önbellekten gelir. Uzun süre açılmadıysa ilk açılış eski değeri gösterir, sayfa yenilenince düzelir. Eskiden beri böyle, 3. adımda çözülecek.
 - Geçmiş ayların gerçekleşen tutarları kayıtlı durur ama 36 aylık pencere bu aydan başladığı için Nakit Akışı'nda görünmez.
 - Geri alma: şema ve veri taşıma olmadığından her commit tek başına geri alınabilir.

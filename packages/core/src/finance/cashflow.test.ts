@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { bankAccounts, cashflowLines, loanInstallments, loans, type Tx } from '@plantero/db';
+import { bankAccounts, bankTransactions, cashflowLines, loanInstallments, loans, type Tx } from '@plantero/db';
 import { readDebugFixture } from '../../../db/src/seed/_helpers.js';
 import { withRollback, suffix } from '../__tests__/helpers.js';
 import { D, sum } from '../money.js';
@@ -272,6 +272,33 @@ describe('finance/cashflow — veritabanı katmanı', () => {
       const flows = sum([dec!.collections, dec!.variableCosts, dec!.fixedExpenses, dec!.corporateTax, dec!.netVat]);
       expect(dec!.monthAdjustment.toFixed(2)).toBe(D(41).minus(110).minus(flows.mul(10).div(31)).toFixed(2));
       expect(feb!.monthAdjustment.toFixed(4)).toBe('63.0000');
+    });
+  });
+
+  it('ödeme, çıktığı hesabın bakiyesi o günü kapsamıyorsa geri eklenmez', async () => {
+    await withRollback(async (tx) => {
+      await onlyBalance(tx, '1000', '2026-12-25');
+      await tx.delete(loanInstallments);
+      const [loan] = await tx.insert(loans).values({
+        code: `L-${suffix()}`, bankName: 'Test Banka', productName: 'Test', principal: '1000', openedAt: '2026-09-01', termMonths: 12,
+        monthlyRatePct: '2', monthlyInstallment: '100', paymentDay: 5, remainingPrincipal: '1000', remainingInstallments: 4,
+      }).returning();
+      const payFrom = async (seq: number, currency: string, balanceDate: string, amount: string) => {
+        const [account] = await tx.insert(bankAccounts).values({
+          code: `CF-${suffix()}`, bankName: 'Test Banka', accountCode: '102', currency, statementBalance: '0', statementBalanceAt: new Date(`${balanceDate}T12:00:00+03:00`),
+        }).returning();
+        const [payment] = await tx.insert(bankTransactions).values({ bankAccountId: account!.id, externalRef: `CF-${suffix()}`, txDate: '2026-12-20', amount: `-${amount}`, description: 'Taksit' }).returning();
+        await tx.insert(loanInstallments).values({
+          loanId: loan!.id, seq, dueDate: '2026-12-20', period: '2026-12', installment: amount, interest: '0', principal: amount, remainingAfter: '0', status: 'paid', paidAt: '2026-12-20', bankTransactionId: payment!.id,
+        });
+      };
+      await payFrom(1, 'TRY', '2026-12-10', '41'); // ekstresi ödemeden eski: para bakiyeden henüz düşmedi
+      await payFrom(2, 'TRY', '2026-12-20', '52');
+      await payFrom(3, 'EUR', '2026-12-10', '13'); // açılışa girmeyen hesap genel tarihe göre değerlendirilir
+
+      const [dec] = await projectCashflow(tx, 'base', { persist: false, today: '2026-12-25' });
+      const flows = sum([dec!.collections, dec!.variableCosts, dec!.fixedExpenses, dec!.corporateTax, dec!.netVat]);
+      expect(dec!.monthAdjustment.toFixed(2)).toBe(D(52).plus(13).minus(flows.mul(25).div(31)).toFixed(2));
     });
   });
 

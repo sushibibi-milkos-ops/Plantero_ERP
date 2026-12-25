@@ -41,7 +41,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
   const accountName = (a: { bankName: string; code: string }) => `${a.bankName} (${a.code})`;
   const notes = [
     hasBalance && unpaidByBalanceDate.count > 0
-      ? `Vadesi bakiye tarihine kadar gelen ${unpaidByBalanceDate.count} taksit (${formatMoney(unpaidByBalanceDate.total, 'TRY', { digits: 0 })}) ödenecek sayıldı; bankadan ödendiyse iki kez düşülmemesi için Muhasebe altındaki Banka ekranından eşleştirin.`
+      ? `Vadesi gelen ${unpaidByBalanceDate.count} taksit (${formatMoney(unpaidByBalanceDate.total, 'TRY', { digits: 0 })}) henüz ödenmemiş sayıldı. Ödendiyse Finans altındaki Banka ekranından eşleştirin, yoksa iki kez düşer.`
       : null,
     cash.asOf && cash.asOf.slice(0, 7) < today.slice(0, 7) ? `Bakiye geçen aydan (${formatDate(cash.asOf)}); bu ayın tamamı hesaplandı.` : null,
     cash.staleAccounts.length ? `7 günden eski bakiye: ${cash.staleAccounts.map((a) => `${accountName(a)} ${formatDate(a.balanceDate)}`).join(', ')}.` : null,
@@ -66,24 +66,16 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
         }
       />
 
-      {/*
-        `fractionDigits={2}`: CLAUDE.md kuralı 8 — para ekranda ₺1.234,56 (2 ondalık) gösterilir.
-        Alttaki 36 kolonluk tablo yoğunluk için kasıtlı olarak 0 ondalık kullanır (`Td`, cashflow-table.tsx)
-        ama bu şeritteki KPI'lar bu sayfanın TEK kuruş-hassasiyetli gösterimidir — `KpiCard`'ın kendi
-        yorumu ("bir KPI şeridindeki tüm kartlara aynı değer geçilmeli") gereği 4 kart da aynı hassasiyeti
-        paylaşır (P0 e2e bulgusu: "Bu ay net nakit" 0 ondalıkla basılıyordu, DB'deki net_cashflow
-        örnek değer TL doğruydu — hesap değil GÖSTERİM eksikti).
-      */}
+      {/* Kuruşsuz: altı haneli eksi bakiye kuruşla telefondaki karta sığmayıp kesiliyordu. Kuruşlu bakiye Banka ekranında. */}
       <KpiStripRow>
-        <KpiCard variant="strip" title="Bankadaki para" value={cash.total} format="money" fractionDigits={2} hint={balanceHint} />
-        <KpiCard variant="strip" title="Ay sonuna kadar net nakit" value={currentNetCash} format="money" fractionDigits={2} />
-        <KpiCard variant="strip" title="Sonraki 12 ay ortalaması" value={avg12} format="money" fractionDigits={2} />
+        <KpiCard variant="strip" title="Bankadaki para" value={cash.total} format="money" hint={balanceHint} />
+        <KpiCard variant="strip" title="Bu ay net nakit" value={currentNetCash} format="money" hint="ay sonuna kadar" />
+        <KpiCard variant="strip" title="12 ay ortalaması" value={avg12} format="money" hint="gelecek aydan itibaren" />
         <KpiCard
           variant="strip"
           title="Minimum nakit ayı"
           value={minLine?.closingCash ?? null}
           format="money"
-          fractionDigits={2}
           hint={minLine ? `${formatDate(`${minLine.period}-01`)}${D(minLine.closingCash ?? 0).lt(0) ? ' — negatif!' : ''}` : noBalance}
         />
       </KpiStripRow>

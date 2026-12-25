@@ -38,7 +38,7 @@ export default async function LoansPage() {
 
       {month.pastDue.count > 0 ? (
         <p className="mb-3 text-xs text-muted-foreground">
-          Vadesi geçmiş {month.pastDue.count} taksit ödendi olarak işlenmemiş: {formatMoney(month.pastDue.total, 'TRY', { digits: 0 })}. Ödendiyse Muhasebe altındaki Banka ekranından eşleştirin.
+          Vadesi geçmiş {month.pastDue.count} taksit ödendi olarak işlenmemiş: {formatMoney(month.pastDue.total, 'TRY', { digits: 0 })}. Ödendiyse Finans altındaki Banka ekranından eşleştirin.
         </p>
       ) : null}
 

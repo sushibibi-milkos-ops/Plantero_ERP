@@ -216,7 +216,12 @@ export function FinanceDashboardView({ data, paymentsToday }: { data: FinanceCar
                   top: periodLabel(c.period),
                   value: formatMoney(c.netCashflow, 'TRY', { digits: 0 }),
                   valueClassName: negative ? 'text-destructive' : undefined,
-                  label: `kapanış ${c.closingCash === null ? '—' : formatMoney(c.closingCash, 'TRY', { digits: 0 })}`,
+                  // Telefonda tutar kesilmesin diye etiketin altına iner.
+                  label: (
+                    <span className="block whitespace-normal">
+                      kapanış <span className="whitespace-nowrap">{c.closingCash === null ? '—' : formatMoney(c.closingCash, 'TRY', { digits: 0 })}</span>
+                    </span>
+                  ),
                 };
               })}
             />

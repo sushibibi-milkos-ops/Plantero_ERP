@@ -580,7 +580,7 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
   test('Adım 6b — nakit akışı hücresi düzenlendiğinde kapanış nakdi güncellenir', async () => {
     await page.goto('/finans/nakit-akisi');
     await expect(page.getByRole('heading', { level: 1, name: 'Nakit Akışı' })).toBeVisible();
-    await expect(page.getByText('Ay sonuna kadar net nakit', { exact: true })).toBeVisible();
+    await expect(page.getByText('Bu ay net nakit', { exact: true })).toBeVisible();
 
     // DÜZELTME (bu turda tespit edildi — önceki turun bu adımı YANLIŞ varsayımla "uygulanamaz"
     // diye işaretlemişti): docs/TEST-ACCOUNTS.md'ye göre muhasebe@plantero.local HEM 'muhasebe' HEM
