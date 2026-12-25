@@ -1,0 +1,33 @@
+# Kararlar
+
+Ortak çalışmayı etkileyen kararların kısa kaydı. Yeni bir işe başlamadan önce buraya bakılır.
+
+## Nasıl yazılır?
+
+- İki tarafı da etkileyen veya sonradan "neden böyle yaptık?" dedirtecek kararlar yazılır. Tek bir işin ayrıntısı o işin planında kalır.
+- En yeni karar en üsttedir. Her kayıt tarih, karar ve nedenden oluşur, birkaç satırı geçmez. Kişi adı yazılmaz.
+- Karar, ilgili değişiklikle aynı pull request'te eklenir.
+- Değişen karar silinmez. Yenisi eklenir, eskisinin başına **Geçersiz** yazılır.
+- Ürün kararlarının tamamı [ERP spec'indedir](../development/plantero-erp-spec.md). Spec'i değiştiren bir karar alınırsa spec de güncellenir.
+
+İşlerin sırası ve durumu [uygulama takibindedir](../development/uygulama-planlari/00-uygulama-takibi.md).
+
+## Kayıtlar
+
+### 25 Aralık 2026: Dallar ve pull request
+
+`development` ortak çatı daldır. Geliştirme iş başına açılan kısa dallarda yapılır ve pull request ile `development`'a alınır. Kurallar [AGENTS.md](../../AGENTS.md) dosyasındadır.
+
+**Neden:** Aynı anda birden fazla kişi çalışıyor. Kısa dallar daha az çakışır ve daha kolay incelenir.
+
+### 25 Aralık 2026: UI, Ana Sayfa ve B2B'den önce
+
+Görsel yön ve animasyonlar önce ele alınır. Kaynak [UI notlarıdır](<../development/UI REFERENCE/Plantero ERP UI Notları.md>).
+
+**Neden:** Yeni ekranlar eski görünümle yapılıp sonra yeniden düzenlenmesin.
+
+### 25 Aralık 2026: Tek net ciro tanımı
+
+Net ciro = KDV hariç sipariş tutarı − iade − komisyon − kargo − diğer kesinti. Her ekran aynı ortak hesabı kullanır. Ayrıntılar [2. adımın planındadır](../development/uygulama-planlari/02-yanlis-rakamlar.md).
+
+**Neden:** Aynı ad farklı ekranlarda farklı rakam gösteriyordu.

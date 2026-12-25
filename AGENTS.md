@@ -12,6 +12,7 @@
 - Keep changes focused on the request.
 - Start with the affected files and nearby implementations. Read the relevant sections of [CLAUDE.md](CLAUDE.md), [architecture](docs/ARCHITECTURE.md), [module specifications](docs/modules/) and [invariants](docs/INVARIANTS.md) before changing business logic. Expand only as dependencies require.
 - Distinguish approved requirements from [assumptions](docs/ASSUMPTIONS.md), [open items](docs/FOLLOW-UPS.md) and dated reports in `docs/internal/`. Verify current behavior against code and tests. Flag conflicting requirements and update affected documentation when an approved contract changes.
+- Read [shared decisions](docs/WORK/DECISIONS.md) before starting new work. Record a decision there when it affects everyone working on the repository.
 - Approved product decisions are in the [ERP spec](docs/development/plantero-erp-spec.md). When documents conflict, follow this order: this file, the ERP spec and its sub-specs, invariants, then the rest. Module specifications describe the current implementation, not the target screens or menu.
 - Evaluate proposed changes against usability, feasibility and maintenance costs. Explain material trade-offs briefly.
 
@@ -50,6 +51,14 @@ Use Node.js 22+, pnpm 10.33.0, PostgreSQL 16 and Redis. Check root and package s
 - Never retrieve or expose secret values. Exclude identifiers, raw payloads and full production log entries from reports. Do not query production logs by user identifier.
 - Keep demo accounts, synthetic data and debug controls isolated from production. Distinguish sandbox responses from confirmed live transactions.
 - Publish or deploy only when explicitly requested. Verify target runtime, build steps, schema changes and release safeguards. Never bypass release guards.
+
+## Branches and Pull Requests
+
+- `development` is the shared integration branch. Do not commit to it directly; merge changes through pull requests that target `development`.
+- Create one short-lived branch per task from the latest `development`. Name it `<area>/<task>` in English, such as `ui/visual-direction` or `finance/return-flow`. Never use a person's name.
+- Open a draft pull request early so ongoing work is visible. Before starting, check open pull requests for work on the same files or screens.
+- Merge the latest `development` into the branch and rerun the relevant checks before requesting a merge. Keep pull requests small and delete merged branches.
+- Get a review from another contributor for stock, accounting, permission and schema changes. Announce schema changes before starting; only one may be in progress at a time.
 
 ## Git and Handoff
 
