@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Check, Copy, Loader2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ import { RoleChecklist, type RoleOption } from './role-checklist';
 type Created = { email: string; fullName: string; password: string };
 
 export function NewUserDialog({ roles }: { roles: RoleOption[] }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [pending, setPending] = useState(false);
@@ -53,7 +51,8 @@ export function NewUserDialog({ roles }: { roles: RoleOption[] }) {
     if (res.ok) {
       toast.success(res.message ?? 'Kullanıcı oluşturuldu');
       setCreated({ email: res.data.email, fullName: res.data.fullName, password });
-      router.refresh();
+      // router.refresh() YOK: createUserAction zaten revalidatePath ile listeyi günceller; buradaki ikinci
+      // (gecikmeli) yenileme, "Tamam" sonrası hemen açılan yeni diyaloğu kapatıyordu (e2e settings-users).
     } else {
       toast.error(res.error);
     }
