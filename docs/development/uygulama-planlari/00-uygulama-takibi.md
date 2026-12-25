@@ -8,13 +8,15 @@
 | --- | --- | --- | --- | --- |
 | 1 | Menü ve riskli davranışlar | Denemede | Yok | [Plan](01-menu-ve-riskli-davranislar.md) |
 | 2 | Yanlış rakamlar (nakit akışı, net ciro) | Denemede | Yok | [Plan](02-yanlis-rakamlar.md) |
-| 3 | Ana Sayfa | Bekliyor | 1 ve 2. adımlar | Yazılmadı |
-| 4 | Görsel yön (üç örnek ekran) | Bekliyor | 1. adım | Yazılmadı |
+| 4 | UI ve animasyonlar (görsel yön) | Sırada | Birlikte konuşulacak, [referanslar](<../UI REFERENCE/Plantero ERP UI Notları.md>) hazır | Yazılmadı |
+| 3 | Ana Sayfa | Bekliyor | 1 ve 2. adımlar, görsel yön | Yazılmadı |
 | 5 | B2B ve numune | Bekliyor | B2B ve numune spec'i, görsel yön | Yazılmadı |
 | 6 | Giriş, davet ve yetkiler | Bekliyor | Veri tabanı değişikliği onayı, e-posta bağlantısı | Yazılmadı |
 | 7 | Kanal siparişleri (Shopify ile başlar) | Bekliyor | Shopify erişimi | Yazılmadı |
 | 8 | Üretim, lot ve stok | Bekliyor | Üretim ekibinin yanıtları | Yazılmadı |
 | 9 | Satın alma, mal kabul ve onaylar | Bekliyor | Mal kabul ve fatura kuralının onayı | Yazılmadı |
+
+Satırlar uygulama sırasındadır. UI adımı 25 Aralık 2026'da öne alındı, planlar numaralara atıf yaptığı için numaralar değişmedi.
 
 Finansın kalan kısmı (faturalar, tahsilat ve ödemeler) BizimHesap'ın yanıtına bağlıdır. Yanıt gelince sıraya eklenir.
 
