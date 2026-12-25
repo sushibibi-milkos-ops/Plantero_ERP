@@ -21,7 +21,7 @@ describe('auth', () => {
     const codes = new Set(PERMISSIONS.map((p) => p.code));
     expect(codes.size).toBe(PERMISSIONS.length);
     for (const p of PERMISSIONS) expect(p.code).toMatch(/^[a-z]+\.[a-z_]+$/);
-    expect(ROLE_CODES).toHaveLength(13);
+    expect(ROLE_CODES).toHaveLength(14); // 13 işlevsel rol + gelistirici (admin ile aynı izin seti)
     for (const role of ROLE_CODES) {
       expect(ROLE_PRESETS[role].length).toBeGreaterThan(0);
       for (const c of ROLE_PRESETS[role]) expect(codes.has(c)).toBe(true);
