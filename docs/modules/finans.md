@@ -8,7 +8,7 @@ Route kökü `/finans`, izinler `finance.*`, core `packages/core/src/finance/**`
 3. `/finans/butce` — bütçe vs gerçekleşen: ay/kanal/hesap kırılımı, plan/gerçek/sapma (renkli), grafik; `refreshActuals` (muhasebeden: 600/601 satış, 7XX giderler, 102 tahsilat).
 4. `/finans/krediler` — kredi kartları, ödeme takvimi ve faiz düzenleme.
 5. `/finans/tahsilat-takibi` — **kademeli hatırlatma**: yaşlandırma (0-30/31-60/61-90/90+) KPI, vadesi geçen faturalar tablosu (müşteri, fatura, gecikme, tutar, son hatırlatma, seviye), "Taslak oluştur" → AI (`draftDunningMessage`) e-posta + WhatsApp metni (ton seviyeye göre) → düzenle → **Onayla ve gönder** (`sendDunning` → integrations; dunning_actions sent; invoices.dunningLevel++), onay kuyruğu entegrasyonu (kind 'dunning_message'), geçmiş. Kural tablosu düzenleme (seviye/gün/kanal/ton).
-6. `/finans/tahmin` — AI satış/nakit tahmini: son 12 ay kanal satışları + tahmin 6 ay (bant), nakit tahmini; "Yeniden üret" (`forecastSales`/`forecastCash`; fallback mevsimsel); tahminler nakit akışı senaryosuna "uygula" opsiyonu.
+6. `/finans/tahmin` — AI satış/nakit tahmini: son 12 ay kanal satışları (faturalanan, KDV hariç, faturanın kuruyla TL, iadeler düşülmüş) + tahmin 6 ay (bant), nakit tahmini; "Yeniden üret" (`forecastSales`/`forecastCash`; fallback mevsimsel); tahminler nakit akışı senaryosuna "uygula" opsiyonu.
 
 ## Core servisleri
 `finance/cashflow.ts` (`projectCashflow`, `applyOverride`, `getBreakEven(period)`, `getMonthToDate`), `finance/loans.ts` (`buildSchedule`, `recomputeVariableLoan(rate)`, `markInstallmentPaid(bankTxId)`), `finance/budget.ts` (`refreshActuals`), `finance/dunning.ts` (`findDueInvoices`, `createDrafts`, `approveAndSend`), `finance/forecast.ts`.

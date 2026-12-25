@@ -109,18 +109,27 @@ Fazlar sırayla ilerler. Kullanıcı, 1. adımın denemesi sürerken bu adıma b
 - **Diğer testler:** Web 115/115, core 375/376. Kalan test yereldeki 23 Aralık tarihli sterlin kuruna takılıyor, bu işle ilgisiz.
 - **Veri kontrolü:** Test veri tabanlarında ihlal yok. Yerelde yalnızca baştan beri var olan 3 ihlal var (I33 ×2, I11 ×1).
 - **Denetimde bulunup düzeltilenler:** Ödenen taksidin yanlış hesabın tarihiyle karşılaştırılması, telefonda kesilen tutar ve başlıklar, Ana Sayfa'da euro tutarların ₺ görünmesi ("Son siparişler") ve TL'ye çevrilmeden toplanması ("En çok satan 5").
+- **Bu adımda bulunan üç eski hata, kullanıcı onayıyla düzeltildi:**
+  - Dövizli satışta iade faturası kesilebiliyor. Muhasebe kaydı asıl faturanın kuruyla TL tutulur ve satışı kuruşuna kapatır.
+  - Geçerli iadesi olan fatura iptal edilemiyor, "İptal et" düğmesi de görünmüyor.
+  - Satış tahmini geçmişi KDV hariç ve TL toplanıyor. Taslak ve iptal faturalar sayılmıyor.
 - `qa-tester` ayrıca çalıştırılmadı. Finans, satış ve genel müdür ekranlarına Claude masaüstü ve 375px'te baktı.
 
 ## Kalan riskler
 
 - Başabaş hedefi, varsayımlardaki kanal marjlarıyla hesaplanıyor. Bu marjlar komisyon düşülmeden önceki ciroya göre girildiyse hedef, net ciroyla tam kıyaslanamaz. Finans sorumlusuna sorulacak: "Kanal marjları komisyon düşülmüş ciroya göre mi?"
-- **Dövizli satışta iade faturası kesilemiyor.** Faz 1 testinde bulundu, eskiden beri var: fiş döviz ve TL tutarlarını karıştırdığı için sistem kaydı reddediyor. Yanlış kayıt oluşmuyor. Düzeltilmesi muhasebe değişikliği olduğundan ayrıca onaylanacak.
-- **İadesi kesilmiş fatura sonradan iptal edilebiliyor.** Aynı mal muhasebeden iki kez düşer. Engellenmesi aynı onaya bağlı.
 - Kalan ay günlere eşit bölünür. Kira gibi ayın belli gününde ödenen giderlerde ay içi rakam yaklaşıktır.
 - Banka bakiyesi elle yüklenen ekstreye bağlıdır. Ekstre yüklenmezse rakam eskir, ekran bunu tarihle belirtir.
 - Taksit yalnızca banka mutabakatıyla "ödendi" olur, ekranda bunun için düğme yok. Bankadan ödenip eşleştirilmeyen taksit nakit akışında ikinci kez düşer. Nakit Akışı ve Krediler ekranlarındaki not bunu hatırlatır.
 - Hesapların ekstre tarihleri farklıysa geçen günlerin payı en yeni tarihe göre hesaplanır. Eski ekstreli hesabın aradaki hareketleri yaklaşık kalır.
-- **Satış tahmini dövizi çevirmiyor.** `finance/forecast.ts` geçmiş ciroyu KDV dahil, kur çevirmeden ve taslak ile iptal faturaları ayırmadan topluyor. Eskiden beri böyle, düzeltilmesi ayrıca onaylanacak.
+- Daha önce üretilmiş satış tahminleri eski hesapla kayıtlıdır. Tahmin ekranında "Satış tahminini yeniden üret" denince düzelir. Nakit akışına uygulanmış eski bir tahmin varsa o da yeniden uygulanmalı.
+- **İade akışında kalan eski eksikler.** Son denetimde bulundu, düzeltilmedi. Finans adımında ele alınacak:
+  - İade faturası iptal edilince satış geri gelir ama stoğa dönen mal ve maliyeti geri alınmaz.
+  - Faturanın fişi Yevmiye ekranındaki "Ters kayıt" ile, iadesi veya tahsilatı olsa da ters çevrilebilir.
+  - İadesi kesilen fatura açık alacak listesinde kalır ve vadesi geçince hatırlatma üretebilir. Müşterinin bakiyesi ise doğrudur.
+  - Parası alınmış bir satış iade edilince müşteriye para iadesi kaydedilemez.
+  - Bütçedeki kanal bazlı gerçekleşen ciro iadeyi düşmez, satış tahmini düşer.
+- KDV dönemi hesabı (`closeVatPeriod`) iade faturalarının KDV'sini düşmüyor. Ekrandan dönem kapatılamadığı için bugün etkisi yok, dönem kapatma geri gelirse önce düzeltilmeli.
 - Açık alacak ve borç toplamları para birimini ayırmıyor (`modules/accounting/queries.ts`, `modules/finance/queries.ts`). Açık satış faturalarının hepsi TL olduğu için alacak tarafı bugün doğru, borç tarafı denetlenmedi.
 - Ana Sayfa rakamları önbellekten gelir. Uzun süre açılmadıysa ilk açılış eski değeri gösterir, sayfa yenilenince düzelir. Eskiden beri böyle, 3. adımda çözülecek.
 - Geçmiş ayların gerçekleşen tutarları kayıtlı durur ama 36 aylık pencere bu aydan başladığı için Nakit Akışı'nda görünmez.
