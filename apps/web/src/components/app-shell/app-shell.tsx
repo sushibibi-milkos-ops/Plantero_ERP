@@ -11,6 +11,7 @@ import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 import { MobileNav } from './mobile-nav';
 import { CommandMenu } from './command-menu';
+import { SIDEBAR_COOKIE } from './sidebar-cookie';
 
 export type ShellUser = {
   userId: string;
@@ -43,8 +44,6 @@ export function useShell(): ShellContextValue {
   if (!ctx) throw new Error('useShell yalnızca AppShell içinde kullanılabilir');
   return ctx;
 }
-
-export const SIDEBAR_COOKIE = 'plantero_sidebar';
 
 /**
  * Uygulama kabuğu: sol kenar çubuğu + üst bar + mobil alt sekmeler + ⌘K.

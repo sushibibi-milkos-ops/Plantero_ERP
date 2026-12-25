@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { requireUser } from '@/lib/auth';
-import { AppShell, SIDEBAR_COOKIE } from '@/components/app-shell/app-shell';
+import { AppShell } from '@/components/app-shell/app-shell';
+import { SIDEBAR_COOKIE } from '@/components/app-shell/sidebar-cookie';
 
 /** Uygulama düzeni: oturum zorunlu; kenar çubuğu + üst bar kabuğu */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

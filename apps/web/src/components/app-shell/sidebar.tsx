@@ -82,6 +82,8 @@ function ExpandedGroups({ nav, pathname }: { nav: MenuGroup[]; pathname: string 
         const opened = isOpen(group.id);
         const groupActive = group.id === activeGroupId;
         const listId = `nav-group-${group.id}`;
+        // Seçili görünüm alt sayfadadır; kapalıyken ya da sayfa menüde yokken yerini başlık taşır
+        const headingSelected = groupActive && (!opened || !group.items.some((item) => navCurrent(pathname, item.href, false)));
         return (
           <li key={group.id} className="pt-0.5">
             {/* Bağlantı ve ok kardeş: iç içe etkileşimli öğe olmaz */}
@@ -90,9 +92,8 @@ function ExpandedGroups({ nav, pathname }: { nav: MenuGroup[]; pathname: string 
                 href={group.href}
                 icon={group.icon}
                 label={group.label}
-                // Açıkken seçili görünüm alt sayfadadır; kapalıyken yerini başlık taşır
-                current={groupActive && !opened ? navCurrent(pathname, group.href, true) : undefined}
-                className={cn('min-w-0 flex-1', groupActive && opened && 'text-foreground')}
+                current={headingSelected ? navCurrent(pathname, group.href, true) : undefined}
+                className={cn('min-w-0 flex-1', groupActive && !headingSelected && 'text-foreground')}
               />
               <button
                 type="button"

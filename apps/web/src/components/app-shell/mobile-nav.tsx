@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LayoutGrid, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isActivePath, mobileTabs } from '@/lib/nav';
+import { isActivePath, matchNav, mobileTabs } from '@/lib/nav';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Logotype } from '@/components/logotype';
 import { logout } from '@/modules/auth/actions';
@@ -17,6 +17,7 @@ export function MobileNav() {
   const pathname = usePathname();
   const { can, nav, user, mobileMenuOpen, setMobileMenuOpen } = useShell();
   const tabs = mobileTabs(can);
+  const activeGroupId = matchNav(pathname)?.group.id;
 
   return (
     <>
@@ -77,12 +78,15 @@ export function MobileNav() {
                 ) : null}
                 <ul>
                   {group.items.map((item) => {
-                    const active = isActivePath(pathname, item.href);
+                    // Tek sayfalı bölüm, menüde olmayan sayfalarında da seçili kalır (masaüstü gibi)
+                    const active = isActivePath(pathname, item.href) || (group.items.length === 1 && group.id === activeGroupId);
                     return (
                       <li key={item.href}>
                         <Link
                           href={item.href}
                           data-pressable
+                          // Bulunulan sayfaya dokununca yol değişmez; menü burada kapatılır
+                          onClick={() => setMobileMenuOpen(false)}
                           aria-current={navCurrent(pathname, item.href, active)}
                           className={cn(
                             'flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px]',
