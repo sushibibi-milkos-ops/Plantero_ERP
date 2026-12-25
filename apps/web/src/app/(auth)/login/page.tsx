@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getCurrentUser()) redirect('/');
   const { next } = await searchParams;
   return (
-    <div className="enter-up w-full max-w-[380px]">
+    <div className="w-full max-w-[380px]">
       {/* login-01 (Tur 13 P1, kriter 1/11): "Demo Üretim · ..." ve kart açıklaması
           uygulamanın geri kalanındaki baskın gövde ölçeğiyle (13px) hizalandı — önceden text-sm
           (14px) idi, hiçbir yerde 13px kullanılmıyordu. */}

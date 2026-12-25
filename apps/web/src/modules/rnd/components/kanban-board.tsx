@@ -8,7 +8,7 @@ import {
   type DragEndEvent, type DragOverEvent, type DragStartEvent,
 } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, horizontalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { EmptyState } from '@/components/empty-state';
 import { BoardColumn } from './board-column';
 import { BoardCard } from './board-card';
@@ -39,6 +39,7 @@ export function KanbanBoard({
   recipeVersionOptions: Array<{ id: string; label: string }>;
 }) {
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const cardsById = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
   const [columnOrder, setColumnOrder] = useState(columns.map((c) => c.id));
   const [columnCards, setColumnCards] = useState<ColumnCards>(() => buildColumnCards(columns, cards));
@@ -245,7 +246,7 @@ export function KanbanBoard({
           <div className="scrollbar-thin scroll-fade-x flex h-[calc(100dvh-28.5rem)] min-h-[320px] snap-x snap-mandatory items-stretch gap-3 overflow-x-auto pb-2 md:h-[calc(100dvh-19rem)] md:min-h-[520px]">
             <AnimatePresence initial={false}>
               {orderedColumns.map((col) => (
-                <motion.div key={col.id} ref={columnRef(col.id)} layout="position" transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }} className="flex">
+                <motion.div key={col.id} ref={columnRef(col.id)} layout={reduceMotion ? false : 'position'} transition={{ type: 'spring', duration: 0.3, bounce: 0.15 }} className="flex">
                   <BoardColumn
                     column={col}
                     projectId={projectId}
@@ -260,13 +261,13 @@ export function KanbanBoard({
           </div>
         </SortableContext>
 
-        <DragOverlay dropAnimation={{ duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }}>
+        <DragOverlay dropAnimation={reduceMotion ? null : { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }}>
           {activeCard ? (
-            <motion.div initial={{ scale: 1 }} animate={{ scale: 1.04 }} transition={{ type: 'spring', stiffness: 380, damping: 24 }} className="w-64">
+            <motion.div initial={{ scale: 1 }} animate={{ scale: reduceMotion ? 1 : 1.04 }} transition={{ type: 'spring', stiffness: 380, damping: 24 }} className="w-64">
               <BoardCard card={activeCard} onOpen={() => {}} dragging />
             </motion.div>
           ) : activeColumn ? (
-            <motion.div initial={{ scale: 1 }} animate={{ scale: 1.02 }} transition={{ type: 'spring', stiffness: 380, damping: 24 }} className="w-64 rounded-xl border border-primary/40 bg-card px-3 py-2 shadow-lg">
+            <motion.div initial={{ scale: 1 }} animate={{ scale: reduceMotion ? 1 : 1.02 }} transition={{ type: 'spring', stiffness: 380, damping: 24 }} className="w-64 rounded-xl border border-primary/40 bg-card px-3 py-2 shadow-lg">
               {activeColumn.name}
             </motion.div>
           ) : null}

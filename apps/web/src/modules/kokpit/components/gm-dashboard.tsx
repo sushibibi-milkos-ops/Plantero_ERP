@@ -41,7 +41,7 @@ export function GmDashboardView({ data, today }: { data: GmDashboard; today: Coc
           {/* Kök neden (Tur 1 P0 kokpit-kpi-clip-01 + P1 kokpit-nested-card-01 + kokpit-numeric-scale-01):
               bu iki değer önceden çerçeveli+gölgeli `variant="card"` (22px değer) olarak basılıyordu —
               zaten çerçeveli Section'ın İÇİNE ikinci bir kutu (kutu içinde kutu) koyuyordu VE sparkline'lı
-              kartta 262px'lik dar alanda değer kutusuna 119px kalıp NumberFlow kırpılıyordu.
+              kartta 262px'lik dar alanda değer kutusuna 119px kalıp tutar kırpılıyordu.
               Kök neden (Tur 2 P2 kokpit-kpi-dupe-01): "Net (bugün)" burada üstteki KPI şeridindeki
               "Bugünkü net ciro" ile BİREBİR aynı değer+delta çiftini tekrar ediyordu — yalnızca
               şeritte YER ALMAYAN "Brüt" kalmıştı.

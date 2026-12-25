@@ -46,7 +46,7 @@ Onaylananlar: üç örnek ekran, koyu ana düğme, az animasyon. Kalanlar varsay
 | 4 | Siparişler | Tamam, yön onaylandı |
 | 5 | Sipariş detayı | Tamam |
 | 6 | Nakit Akışı | Tamam |
-| 7 | Animasyonlar | Bekliyor |
+| 7 | Animasyonlar | Tamam |
 | 8 | Doğrulama ve kullanıcı onayı | Bekliyor |
 
 ## Faz 0: Dökümanlar

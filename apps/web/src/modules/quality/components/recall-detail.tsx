@@ -46,7 +46,7 @@ function readImpact(impact: unknown) {
 }
 
 /**
- * Karışık birimde TEK bir KpiCard (`NumberFlow`, tek sayı) YETERSİZ — Tur 2 P1 kök nedeni buydu.
+ * Karışık birimde TEK bir KpiCard (tek sayı) YETERSİZ — Tur 2 P1 kök nedeni buydu.
  * Tek birim varsa normal `KpiCard` (suffix=birim); birden fazla birim varsa `KpiCard variant="strip"`
  * ile BİT BİT AYNI sınıflarla yerel bir hücre (birim bazında " · " ile ayrılmış metin) basılır —
  * paylaşılan bileşen değiştirilmez, yalnızca bu modüle özgü görüntüleme kuralı eklenir.

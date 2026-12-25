@@ -36,7 +36,7 @@ export default async function CountsPage() {
       />
 
       {/* Kardeş ekranlarla aynı KPI anatomisi (Tur 2 bulgusu: tek kayıtlı sayfa hiç yönlendirici sinyal
-          taşımıyordu). "Son sayım tarihi" yerine "Toplam sayım": KpiCard/NumberFlow sayısal değer
+          taşımıyordu). "Son sayım tarihi" yerine "Toplam sayım": KpiCard sayısal değer
           bekler, ham tarih metnini bu bileşende göstermenin temiz bir yolu yok — sayım tarihi zaten
           tablonun kendi sütununda görünür. */}
       <KpiStripRow>

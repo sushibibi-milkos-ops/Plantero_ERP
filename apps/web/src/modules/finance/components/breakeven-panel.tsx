@@ -1,12 +1,9 @@
 'use client';
 
-import NumberFlow from '@number-flow/react';
 import { Progress } from '@/components/ui/progress';
 import { formatMoney, formatPct } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { BreakEvenDto, SensitivityDto } from '../cashflow-queries';
-
-const MONEY_FMT = { style: 'currency' as const, currency: 'TRY', maximumFractionDigits: 0, minimumFractionDigits: 0 };
 
 export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sensitivity: SensitivityDto }) {
   const mtd = data.monthToDate;
@@ -19,7 +16,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
       <div className="rounded-xl border border-border/70 bg-card p-6">
         <div className="text-[13px] font-medium text-muted-foreground">Bu ay gereken minimum ciro</div>
         <div className="mt-1.5 font-mono text-3xl font-semibold tracking-tight tabular-nums">
-          <NumberFlow value={Number(data.targetRevenue)} locales="tr-TR" format={MONEY_FMT} />
+          {formatMoney(data.targetRevenue, 'TRY', { digits: 0 })}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/60 pt-4 text-[13px] sm:grid-cols-4">
           <div>

@@ -258,10 +258,14 @@
   /* :not(:focus-visible) — Enter/Boşluk ile klavyeden tetiklenen aktivasyon Chromium'da :active'i de
      tetikler; bu ölçek animasyonu yalnızca işaretleyici (fare/dokunma) basışında oynamalı, klavye
      odaklı aktivasyonda değil (Tur 4 P2 bulgusu — Linear'ın klavye akışı kesintisiz kalmalı). */
-  button:active:not(:disabled):not(:focus-visible),
-  [role="button"]:not([aria-disabled="true"]):active:not(:focus-visible),
-  a[data-pressable]:active:not(:focus-visible) {
-    transform: scale(0.97);
+  /* Hareket azaltıldığında hiç uygulanmaz: `transform: none` ile ezmek sürüklenen öğelerin
+     satır içi konumunu da bozardı. */
+  @media (prefers-reduced-motion: no-preference) {
+    button:active:not(:disabled):not(:focus-visible),
+    [role="button"]:not([aria-disabled="true"]):active:not(:focus-visible),
+    a[data-pressable]:active:not(:focus-visible) {
+      transform: scale(0.97);
+    }
   }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
@@ -392,18 +396,28 @@
     10px 100%;
   background-attachment: local, local, scroll, scroll;
 }
-/* Liste girişi: hafif yukarıdan belirme (sadece transform/opacity) */
-@utility enter-up {
-  animation: enter-up 220ms var(--ease-out) both;
-}
-@keyframes enter-up {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+/* Hazır paketler (vaul, sonner) kendi stillerini katmansız ve 400-500ms ile ekler; UI hareketi
+   300ms'yi aşmasın. Hareket azaltma bloğunu ezmesinler diye `no-preference` içinde. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-vaul-drawer],
+  [data-vaul-overlay] {
+    transition-duration: 250ms !important;
+  }
+  [data-vaul-drawer][data-state="open"],
+  [data-vaul-overlay][data-state="open"] {
+    animation-duration: 250ms !important;
+  }
+  [data-vaul-drawer][data-state="closed"],
+  [data-vaul-overlay][data-state="closed"] {
+    animation-duration: 200ms !important;
+  }
+  [data-sonner-toast],
+  [data-sonner-toast] > * {
+    transition-duration: 250ms !important;
   }
 }
 
-/* Azaltılmış hareket: konum animasyonlarını kaldır, opaklık geçişlerini koru */
+/* Azaltılmış hareket: kayma ve büyümeyi kaldır, kısa belirme ve renk geçişlerini koru */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -411,9 +425,29 @@
     animation-duration: 120ms !important;
     transition-property: opacity, color, background-color, border-color, box-shadow !important;
     transition-duration: 120ms !important;
+    /* tw-animate-css'in giriş/çıkış kareleri konum ve ölçeği bu değişkenlerden okur */
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
   }
-  .enter-up {
-    animation-name: none;
+  /* Yan panelde yalnızca kayma tanımlı; kayma kalkınca yerine belirme/solma gelir */
+  [data-slot="sheet-content"] {
+    --tw-enter-opacity: 0 !important;
+    --tw-exit-opacity: 0 !important;
+  }
+  /* vaul'un kayan kareleri yerine kendi solma kareleri */
+  [data-vaul-drawer][data-state="open"] {
+    animation-name: fadeIn !important;
+  }
+  [data-vaul-drawer][data-state="closed"] {
+    animation-name: fadeOut !important;
+  }
+  /* `active:scale-*` sınıfları (`scale` özelliği) */
+  :active {
+    scale: none !important;
   }
   /* İstisna: yukarıdaki 120ms genel kısaltma, süregiden "işleniyor" göstergelerini de
      yakalayıp saniyede ~8 tur döndürüyordu — bu, hareket azaltma isteğinin amacının
