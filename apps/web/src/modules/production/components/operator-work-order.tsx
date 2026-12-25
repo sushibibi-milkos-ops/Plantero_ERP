@@ -172,7 +172,7 @@ function ElapsedTile({ startedAt, status }: { startedAt: Date | null; status: st
   return (
     <div className="rounded-xl border border-border/70 bg-card p-3 text-center">
       <div className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{status === 'paused' ? 'Duraklatıldı' : 'Süre'}</div>
-      <div className={cn('num mt-1 text-lg tabular-nums', status === 'paused' && 'text-warning')}>{text}</div>
+      <div className={cn('num mt-1 text-lg tabular-nums', status === 'paused' && 'text-(--ink-warning)')}>{text}</div>
     </div>
   );
 }

@@ -461,7 +461,7 @@ const DOCUMENT_HREF_MAP: Record<string, { base: string; hasDetail: boolean }> = 
   maintenance_order: { base: '/bakim/is-emirleri', hasDetail: true },
   journal_entry: { base: '/muhasebe/yevmiye', hasDetail: true },
   bank_transaction: { base: '/finans/banka', hasDetail: false },
-  opportunity: { base: '/satis/firsatlar', hasDetail: true },
+  opportunity: { base: '/satis/firsatlar', hasDetail: false },
 };
 
 /** Belge tipi → detay sayfası yolu (yalnızca liste sayfası olan tipler için id eklenmez). */

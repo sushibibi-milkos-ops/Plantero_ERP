@@ -49,7 +49,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             <Link href={`/muhasebe/cariler/${partner.id}/ekstre`} className="inline-flex min-h-11 items-center underline decoration-dotted underline-offset-2 hover:text-foreground md:min-h-0">{partner.name}</Link>
             <span className="ml-3 border-l border-border/60 pl-3">{formatDate(invoice.invoiceDate)}</span>
             <span className="ml-3 border-l border-border/60 pl-3">vade {formatDate(invoice.dueDate)}</span>
-            {invoice.origin === 'manual' ? <span className="ml-3 border-l border-border/60 pl-3 text-muted-foreground/70">(manuel)</span> : null}
+            {invoice.origin === 'manual' ? <span className="ml-3 border-l border-border/60 pl-3 text-muted-foreground">(manuel)</span> : null}
           </span>
         }
         actions={<InvoiceDetailActions invoiceId={invoice.id} canCredit={canCredit} canCancel={canCancel} canSendEInvoice={canSendEInvoice} />}

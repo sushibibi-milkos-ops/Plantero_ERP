@@ -25,7 +25,7 @@ function ProgressDot({ pct, label }: { pct: number; label: string }) {
         'grid size-[18px] shrink-0 place-items-center rounded-full text-[11px] font-semibold tabular-nums',
         state === 'full' && 'bg-brand text-brand-foreground',
         state === 'partial' && 'border border-brand text-brand',
-        state === 'empty' && 'border border-border text-muted-foreground/40',
+        state === 'empty' && 'border border-border text-muted-foreground',
       )}
     >
       {label}

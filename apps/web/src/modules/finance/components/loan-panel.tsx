@@ -287,7 +287,7 @@ export function LoanInstallmentsTable({ installments }: { installments: Array<{ 
           {installments.map((i) => (
             <tr key={i.id} className="border-b border-border/40 last:border-0 hover:bg-muted/30">
               <td className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-1.5 shadow-[1px_0_0_0_var(--border)]">
-                <span className="mr-1.5 font-mono text-[11px] tabular-nums text-muted-foreground/60">{i.seq}</span>
+                <span className="mr-1.5 font-mono text-[11px] tabular-nums text-muted-foreground">{i.seq}</span>
                 {formatDate(i.dueDate)}
               </td>
               <td className="px-3 py-1.5 text-right font-mono whitespace-nowrap tabular-nums">{formatMoney(i.installment, 'TRY', { digits: 0 })}</td>

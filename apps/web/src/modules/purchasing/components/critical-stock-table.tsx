@@ -21,7 +21,7 @@ const RISK_CLASS: Record<CriticalStockRow['risk'], string> = {
   critical: 'bg-destructive/10 text-destructive',
   warning: 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning',
   none: 'bg-muted/60 text-muted-foreground',
-  unknown: 'bg-muted/40 text-muted-foreground/70',
+  unknown: 'bg-muted/40 text-muted-foreground',
 };
 
 export function CriticalStockTable({

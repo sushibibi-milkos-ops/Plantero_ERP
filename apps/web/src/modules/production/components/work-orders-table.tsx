@@ -42,7 +42,7 @@ function WorkOrderMobileCard({ wo }: { wo: WorkOrderRow }) {
         <StatusBadge status={wo.status} kind="work_order" />
       </div>
       <div className="mt-1 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-muted-foreground/70">
+        <div className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
           <span className="shrink-0">{wo.docNo}</span>
           <span aria-hidden className="shrink-0">·</span>
           <span className="shrink-0">{wo.lineCode}</span>

@@ -13,7 +13,7 @@ import type { ChannelCardRow } from '../queries';
 // Önceki `MoneyOrDash` (sıfırı '—' ile basıyordu) kaldırıldı: em dash "bilinmiyor/uygulanamaz"
 // anlamına gelir, "bugün satış yok" ise BİLİNEN bir sıfırdır — /satis/net-ciro tablosu aynı sıfırı
 // soluk "₺0" olarak basıyordu, aynı veri iki ekranda iki farklı anlam taşıyordu (Tur 4 P2 bulgusu).
-// `MoneyCell` zaten gerçek sıfırı kendi başına `text-muted-foreground/70` ile soluklaştırıyor —
+// `MoneyCell` zaten gerçek sıfırı kendi başına `text-muted-foreground` ile soluklaştırıyor —
 // doğrudan kullanmak her iki ekranda da tek bir kural sağlıyor: '—' yalnızca null/undefined için.
 
 export function ChannelsTable({ rows }: { rows: ChannelCardRow[] }) {
@@ -46,7 +46,7 @@ export function ChannelsTable({ rows }: { rows: ChannelCardRow[] }) {
       },
       {
         id: 'orderCount', accessorFn: (r) => r.orderCount, header: 'Sipariş/ay', meta: { align: 'right', width: 75, mobile: 'hidden' },
-        cell: ({ row }) => <span className={`num tabular-nums ${row.original.orderCount === 0 ? 'text-muted-foreground/70' : ''}`}>{row.original.orderCount}</span>,
+        cell: ({ row }) => <span className={`num tabular-nums ${row.original.orderCount === 0 ? 'text-muted-foreground' : ''}`}>{row.original.orderCount}</span>,
       },
       {
         // Mobilde artık gizli değil (Tur 4 P2 bulgusu): komisyon oranı bu ekranın varlık sebebi,
@@ -95,7 +95,7 @@ export function ChannelsTable({ rows }: { rows: ChannelCardRow[] }) {
               ) : syncSupported ? (
                 <StatusBadge status="pending" label="Henüz yapılmadı" tone="warning" size="sm" />
               ) : (
-                <span className="text-muted-foreground/50">senkron yok</span>
+                <span className="text-muted-foreground">senkron yok</span>
               )}
               {pendingErrors > 0 ? <StatusBadge status="error" label={`${pendingErrors} hata`} tone="danger" /> : null}
             </span>

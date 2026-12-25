@@ -40,7 +40,7 @@ export function MoneyCell({
         'num inline-block text-right whitespace-nowrap',
         neg && 'text-destructive',
         positiveSigned && 'text-(--ink-warning)',
-        (zero || muted) && 'text-muted-foreground/70',
+        (zero || muted) && 'text-muted-foreground',
         className,
       )}
     >

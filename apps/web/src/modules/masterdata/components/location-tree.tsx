@@ -335,7 +335,7 @@ export function LocationTree({ warehouseId, tree, canManage }: { warehouseId: st
           (2 depo × 22 satır = 44 etiket). Sütun ipucu artık ağaç başına yalnızca BİR KEZ, sağ üstte —
           satırlarda (bkz. `Node`) çıplak değerler kalır. */}
       {tree.length > 0 ? (
-        <div className="mb-1 px-2 text-right text-[11px] font-medium tracking-wide text-muted-foreground/80 uppercase sm:hidden">Miktar · Değer</div>
+        <div className="mb-1 px-2 text-right text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:hidden">Miktar · Değer</div>
       ) : null}
       {filtered.length === 0 ? (
         <EmptyState compact title="Eşleşen lokasyon yok" description="Aramayı ya da yazımı değiştirmeyi deneyin." />

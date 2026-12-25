@@ -61,7 +61,7 @@ export function DataTableToolbar<TData>({
   });
 
   return (
-    <div className="mb-3">
+    <div data-slot="table-toolbar" className="mb-3">
       <div className="flex flex-wrap items-center gap-2">
         {searchable ? (
           // Tek filtrede arama ve düğme telefonda da aynı satırda; birden çoğunda arama tam satır
@@ -101,6 +101,7 @@ export function DataTableToolbar<TData>({
                 <Button
                   variant="outline"
                   size="sm"
+                  data-filter={f.columnId}
                   className={cn('h-11 text-[14px] md:h-9', selected.size && 'border-primary/40 bg-primary/10 text-(--ink-primary)')}
                 >
                   <ListFilter className="size-3.5" />
@@ -190,9 +191,11 @@ export function DataTableToolbar<TData>({
                 aria-label={`${chip.text} filtresini kaldır`}
                 className="group/chip flex h-11 items-center outline-none md:h-7"
                 onClick={(e) => {
-                  // Çip kaldırılınca odak sayfanın başına düşmesin
+                  // Çip kaldırılınca odak sayfanın başına düşmesin: komşu çipe, yoksa filtre düğmesine
                   const li = e.currentTarget.closest('li');
-                  (li?.nextElementSibling ?? li?.previousElementSibling)?.querySelector('button')?.focus();
+                  const neighbor = (li?.nextElementSibling ?? li?.previousElementSibling)?.querySelector('button');
+                  const filterButton = e.currentTarget.closest('[data-slot=table-toolbar]')?.querySelector<HTMLElement>('[data-filter]');
+                  (neighbor ?? filterButton)?.focus();
                   table.getColumn(chip.columnId)?.setFilterValue(chip.rest.length ? chip.rest : undefined);
                 }}
               >

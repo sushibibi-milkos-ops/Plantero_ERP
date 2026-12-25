@@ -56,6 +56,12 @@ describe('uygulanan filtre çipleri', () => {
     expect(shownIds()).toEqual(['2']);
   });
 
+  it('son çip kaldırılınca odak filtre düğmesine geçer', () => {
+    view([{ id: 'status', value: ['draft'] }]);
+    fireEvent.click(chip('Durum: Taslak')!);
+    expect(document.activeElement?.getAttribute('data-filter')).toBe('status');
+  });
+
   it('"Tümünü temizle" adresten gelen ön filtreyi de kaldırır', () => {
     view([{ id: 'status', value: ['draft', 'confirmed'] }]);
     fireEvent.click(clearAll()!);

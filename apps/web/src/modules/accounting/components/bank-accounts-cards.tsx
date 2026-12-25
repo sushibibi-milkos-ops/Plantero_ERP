@@ -11,7 +11,7 @@ import type { BankAccountSummary } from '../queries';
  */
 function NeutralBalance({ value, currency }: { value: string; currency: string }) {
   const zero = Math.abs(Number(value)) < 0.005;
-  return <span className={cn('num inline-block text-right whitespace-nowrap', zero && 'text-muted-foreground/70')}>{formatMoney(value, currency)}</span>;
+  return <span className={cn('num inline-block text-right whitespace-nowrap', zero && 'text-muted-foreground')}>{formatMoney(value, currency)}</span>;
 }
 
 export function BankAccountsCards({ accounts }: { accounts: BankAccountSummary[] }) {
@@ -44,8 +44,8 @@ export function BankAccountsCards({ accounts }: { accounts: BankAccountSummary[]
                   fark) iki farklı renkte görünüyordu. `MoneyCell`'in işaret renklendirmesi burada da
                   uygunsuz olduğundan `formatMoney` ile düz basılır. */}
               <div className="flex items-center justify-between border-t border-border/50 pt-1.5">
-                <dt className={cn('font-medium', diffZero ? 'text-muted-foreground' : 'text-warning')}>Fark</dt>
-                <dd className={cn('num inline-block text-right whitespace-nowrap', diffZero ? 'text-muted-foreground/70' : 'text-warning')}>
+                <dt className={cn('font-medium', diffZero ? 'text-muted-foreground' : 'text-(--ink-warning)')}>Fark</dt>
+                <dd className={cn('num inline-block text-right whitespace-nowrap', diffZero ? 'text-muted-foreground' : 'text-(--ink-warning)')}>
                   {formatMoney(a.diff, a.currency)}
                 </dd>
               </div>

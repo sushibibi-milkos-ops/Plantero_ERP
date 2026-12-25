@@ -36,7 +36,7 @@ export function DeliveryLinesTable({ lines }: { lines: DeliveryLineRow[] }) {
       { id: 'qty', accessorFn: (r) => r.line.qty, header: 'Talep', meta: { align: 'right', width: 100, mobile: 'hidden' }, cell: ({ row }) => <QtyCell value={row.original.line.qty} uom={row.original.uomCode} /> },
       // Toplanan/talep oranı tek hücrede: "10/10 ADET". Mobil kartta tek metrik bu sütun olacağı için
       // (bkz. aşağıdaki not) yalnızca toplanan miktarı değil, tamamlanma oranını da taşır — operatörün
-      // detay sayfasına girmeden göreceği tek sayı budur. Eksik toplama (picked < qty) `text-warning`
+      // detay sayfasına girmeden göreceği tek sayı budur. Eksik toplama (picked < qty) `text-(--ink-warning)`
       // ile işaretlenir; tam toplama nötr.
       {
         id: 'pickedQty',
@@ -48,7 +48,7 @@ export function DeliveryLinesTable({ lines }: { lines: DeliveryLineRow[] }) {
           const requested = row.original.line.qty;
           const incomplete = D(picked).lt(D(requested));
           return (
-            <span className={cn('num inline-flex items-baseline justify-end gap-1 whitespace-nowrap', incomplete && 'text-warning')}>
+            <span className={cn('num inline-flex items-baseline justify-end gap-1 whitespace-nowrap', incomplete && 'text-(--ink-warning)')}>
               <span className="tabular-nums">
                 {formatQty(picked, undefined, { maxDigits: 3 })}/{formatQty(requested, undefined, { maxDigits: 3 })}
               </span>

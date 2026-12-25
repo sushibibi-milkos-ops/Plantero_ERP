@@ -348,7 +348,7 @@ function NodeCard({
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] leading-4 text-muted-foreground">
           <span className="num text-foreground/80">{formatQty(node.qty, node.qtyUom, { maxDigits: 4 })}</span>
           {fire ? (
-            <span className="num text-warning" title={`Fire ${formatPct(node.scrapPct, 1)}`}>
+            <span className="num text-(--ink-warning)" title={`Fire ${formatPct(node.scrapPct, 1)}`}>
               +{formatPct(node.scrapPct, 1)} fire
             </span>
           ) : null}

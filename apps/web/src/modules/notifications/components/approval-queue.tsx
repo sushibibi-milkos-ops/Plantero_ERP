@@ -31,7 +31,7 @@ function kindMeta(kind: string) {
 /** Güven eşiği: yeşil YALNIZCA yüksek güveni işaretler — düşük güveni de aynı yeşille göstermek
  *  rengi anlamsızlaştırır (Tur 1 P0 onaylar-02). Nötr/uyarı/başarı — StatusBadge ile aynı token'lar. */
 function confidenceBadgeClass(c: number): string {
-  if (c >= 0.8) return 'bg-success/12 text-success';
+  if (c >= 0.8) return 'bg-success/12 text-(--ink-success)';
   if (c >= 0.5) return 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning';
   return 'bg-muted text-muted-foreground';
 }

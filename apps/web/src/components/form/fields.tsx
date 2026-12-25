@@ -207,11 +207,13 @@ export function FormCheckbox<TFieldValues extends FieldValues>({
       control={control}
       name={name}
       render={({ field }) => (
-        <FormItem className={cn('flex flex-row items-start gap-2.5 space-y-0', className)}>
+        // Telefonda 44px'lik dokunma alanının içinde görünen kutu 22px: 11px geri çekilir ve etiket
+        // kutunun ortasına iner, yoksa kutu içeride, etiket yukarıda kalıyor.
+        <FormItem className={cn('flex flex-row items-start gap-2.5 space-y-0 max-md:gap-0', className)}>
           <FormControl>
-            <Checkbox checked={Boolean(field.value)} onCheckedChange={field.onChange} disabled={disabled} className="mt-0.5" />
+            <Checkbox checked={Boolean(field.value)} onCheckedChange={field.onChange} disabled={disabled} className="max-md:-ml-[11px] md:mt-0.5" />
           </FormControl>
-          <div className="space-y-0.5 leading-none">
+          <div className="space-y-0.5 leading-none max-md:pt-[15px]">
             {label ? <FormLabel className="text-[13px] font-normal">{label}</FormLabel> : null}
             {description ? <FormDescription className="text-xs">{description}</FormDescription> : null}
             <FormMessage className="text-xs" />

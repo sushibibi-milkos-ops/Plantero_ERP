@@ -61,11 +61,11 @@ function QtyByUomStripCell({ title, list }: { title: string; list: QtyByUom[] })
     // kalite-geri-cagirma-id-08 (tur 3, P1, kriter 6/9): mobilde sabit `w-[152px]` + `truncate`,
     // çok birimli değeri ("75 ADET · 22,12 KG") hiçbir kaydırma konumunda görünmez şekilde
     // kırpıyordu. Şerit zaten yatay kayıyor (snap-x) — hücre artık içeriğine göre genişliyor
-    // (`w-auto min-w-[152px] max-w-[260px]`), `truncate` yerine `whitespace-nowrap` ile değer
+    // (`w-auto min-w-[172px] max-w-[260px]`), `truncate` yerine `whitespace-nowrap` ile değer
     // sığdığı sürece tam basılır.
-    <div className="h-[72px] w-auto min-w-[152px] max-w-[260px] shrink-0 snap-start rounded-lg border border-border/70 bg-card px-3 py-2 md:h-20 md:w-auto md:max-w-none md:flex-1 md:shrink md:snap-align-none md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:border-border/60 md:first:border-l-0 md:bg-transparent md:px-4 md:py-3">
-      <div className="truncate text-xs font-medium text-muted-foreground">{title}</div>
-      <div className="mt-1 whitespace-nowrap text-[19px] leading-none font-semibold tracking-tight tabular-nums">{text}</div>
+    <div className="min-h-[88px] w-auto min-w-[172px] max-w-[260px] shrink-0 snap-start rounded-lg border border-border bg-card px-3.5 py-3 md:min-h-24 md:max-w-none md:min-w-max md:flex-1 md:snap-align-none md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:border-border/60 md:first:border-l-0 md:bg-transparent md:px-5 md:py-3.5">
+      <div className="truncate text-[13px] font-medium text-muted-foreground">{title}</div>
+      <div className="mt-1 text-[22px] leading-normal font-semibold tracking-[-0.4px] whitespace-nowrap tabular-nums">{text}</div>
       <div className="mt-1 h-[15px]" aria-hidden />
     </div>
   );

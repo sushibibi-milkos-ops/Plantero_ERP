@@ -21,7 +21,7 @@ export function OpportunitiesListView({ rows, stages, onOpen }: { rows: Opportun
         // (kanban kartı) ile AYNI ifade: "— cari bağlı değil". Mobil kart ile masaüstü kanban artık
         // aynı yer tutucu dilini konuşuyor.
         id: 'partnerName', accessorFn: (r) => r.partnerName ?? '', header: 'Cari', meta: { mobile: 'subtitle' },
-        cell: ({ row }) => row.original.partnerName || <span className="text-muted-foreground/40">— cari bağlı değil</span>,
+        cell: ({ row }) => row.original.partnerName || <span className="text-muted-foreground">— cari bağlı değil</span>,
       },
       { id: 'stageId', accessorFn: (r) => stageById.get(r.stageId)?.name ?? r.stageId, header: 'Aşama', meta: { width: 140, mobile: 'badge' }, cell: ({ row }) => {
         const stage = stageById.get(row.original.stageId);
@@ -47,7 +47,7 @@ export function OpportunitiesListView({ rows, stages, onOpen }: { rows: Opportun
             return (
               <span
                 title={`Sonraki aktivite: ${formatDate(nextActivityDate)} (gecikti)`}
-                className="inline-flex h-4 items-center gap-1 rounded bg-destructive/10 px-1 text-[10px] font-medium whitespace-nowrap text-destructive tabular-nums"
+                className="inline-flex h-4 items-center gap-1 rounded bg-destructive/10 px-1 text-[10px] font-medium whitespace-nowrap text-(--ink-danger) tabular-nums"
               >
                 <CalendarClock className="size-2.5" /> gecikti · {formatDate(nextActivityDate).slice(0, 5)}
               </span>
@@ -120,14 +120,14 @@ export function OpportunitiesMobileGroupedList({ rows, stages, onOpen }: { rows:
                 <button type="button" onClick={() => onOpen(r.id)} className="w-full text-left">
                   <div className="rounded-lg border border-border/70 bg-card p-2 active:bg-accent/50">
                     <div className="line-clamp-1 text-[13px] leading-tight font-medium">{r.title}</div>
-                    <div className="mt-0.5 truncate text-xs leading-tight text-muted-foreground">{r.partnerName || <span className="text-muted-foreground/40">— cari bağlı değil</span>}</div>
+                    <div className="mt-0.5 truncate text-xs leading-tight text-muted-foreground">{r.partnerName || <span className="text-muted-foreground">— cari bağlı değil</span>}</div>
                     <div className="mt-1 flex items-center justify-between gap-2 leading-tight">
                       <span className="flex items-baseline gap-1.5">
                         <MoneyCell value={r.expectedAmount} currency={r.currency} digits={0} className="text-[13px] font-semibold text-foreground" />
                         <span className="font-mono text-[11px] text-muted-foreground">%{r.probability}</span>
                       </span>
                       {r.nextActivityDate && r.isOverdue ? (
-                        <span className="inline-flex h-4 shrink-0 items-center gap-1 rounded bg-destructive/10 px-1 text-[10px] font-medium whitespace-nowrap text-destructive tabular-nums">
+                        <span className="inline-flex h-4 shrink-0 items-center gap-1 rounded bg-destructive/10 px-1 text-[10px] font-medium whitespace-nowrap text-(--ink-danger) tabular-nums">
                           <CalendarClock className="size-2.5" /> gecikti · {formatDate(r.nextActivityDate).slice(0, 5)}
                         </span>
                       ) : null}

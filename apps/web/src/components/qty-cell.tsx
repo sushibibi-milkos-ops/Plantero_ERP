@@ -31,7 +31,7 @@ export function QtyCell({
       className={cn(
         'num inline-flex items-baseline justify-end whitespace-nowrap',
         neg && 'text-destructive',
-        zero && 'text-muted-foreground/70',
+        zero && 'text-muted-foreground',
         className,
       )}
     >

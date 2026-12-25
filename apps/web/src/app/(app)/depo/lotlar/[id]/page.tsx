@@ -123,9 +123,9 @@ export default async function LotDetailPage({ params }: { params: Promise<{ id: 
                 const anomalous = pct.gt(100) || pct.lt(0);
                 // Kök neden (Tur 5 P2): tek bir olgu (tutarsızlık) için üç ayrı işaret üst üste
                 // biniyordu — uyarı ikonu + turuncu renk + yüzde. Tek sinyal yeterli: rengin kendisi
-                // (text-warning); ikon kaldırıldı, açıklama `title` tooltip'inde kalır.
+                // (text-(--ink-warning)); ikon kaldırıldı, açıklama `title` tooltip'inde kalır.
                 return anomalous ? (
-                  <span className="ml-1 text-warning" title="Kalan miktar ilk girişten fazla — transfer/düzeltme hareketlerini kontrol edin">
+                  <span className="ml-1 text-(--ink-warning)" title="Kalan miktar ilk girişten fazla — transfer/düzeltme hareketlerini kontrol edin">
                     (%{pct.toString()})
                   </span>
                 ) : (

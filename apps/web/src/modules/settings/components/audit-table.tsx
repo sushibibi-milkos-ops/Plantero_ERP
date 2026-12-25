@@ -73,7 +73,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
             );
           }
           const id = row.original.recordId;
-          return id ? <span className="code text-[12px] text-muted-foreground/70">{id.slice(0, 8)}</span> : <span className="text-muted-foreground/40">—</span>;
+          return id ? <span className="code text-[12px] text-muted-foreground">{id.slice(0, 8)}</span> : <span className="text-muted-foreground/40">—</span>;
         },
       },
       {

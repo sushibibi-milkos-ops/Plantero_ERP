@@ -33,7 +33,7 @@ export function OpportunityCard({ row, onOpen }: { row: OpportunityCardRow; onOp
       <div className="line-clamp-2 text-[13px] font-medium">{row.title}</div>
       {/* Cari adı yoksa satır boş bırakılmaz — soluk "cari bağlı değil" ile aynı yükseklik korunur,
           aksi halde kart kart yükseklikleri zıplayıp eksik veri hata gibi okunuyordu. */}
-      <div className="truncate text-xs text-muted-foreground">{row.partnerName || <span className="text-muted-foreground/40">— cari bağlı değil</span>}</div>
+      <div className="truncate text-xs text-muted-foreground">{row.partnerName || <span className="text-muted-foreground">— cari bağlı değil</span>}</div>
       {/* Tur 5 P1 bulgusu: para+olasılık satırı ile tarih+sahip satırı ayrı ayrı 2×20px alan
           kaplıyordu (kart ~116px, sütun başına 1440px'te yalnızca 3 kart) — tek 20px'lik meta
           satırında birleştirildi: sol tutar+olasılık, sağ gecikti rozeti (yalnızca varsa) + sahip
@@ -51,7 +51,7 @@ export function OpportunityCard({ row, onOpen }: { row: OpportunityCardRow; onOp
             // rozet + "gecikti" etiketi nedenini açıklıyor.
             <span
               title={`Sonraki aktivite: ${formatDate(row.nextActivityDate)} (gecikti)`}
-              className="inline-flex h-4 items-center gap-1 rounded bg-destructive/10 px-1 text-[10px] font-medium whitespace-nowrap text-destructive tabular-nums"
+              className="inline-flex h-4 items-center gap-1 rounded bg-destructive/10 px-1 text-[10px] font-medium whitespace-nowrap text-(--ink-danger) tabular-nums"
             >
               <CalendarClock className="size-2.5" /> gecikti · {formatDate(row.nextActivityDate).slice(0, 5)}
             </span>

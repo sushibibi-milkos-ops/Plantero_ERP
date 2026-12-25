@@ -105,7 +105,7 @@ export function ExpiryBadge({
     >
       {DOT_CLASS[level] ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT_CLASS[level])} /> : null}
       {text}
-      {showDate && date && level !== 'none' ? <span className="opacity-70">· {formatDate(date)}</span> : null}
+      {showDate && date && level !== 'none' ? <span className="font-normal">· {formatDate(date)}</span> : null}
     </span>
   );
 }

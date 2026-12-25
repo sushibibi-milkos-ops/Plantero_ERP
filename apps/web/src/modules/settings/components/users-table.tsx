@@ -75,7 +75,7 @@ export function UsersTable({ users, roles }: { users: UserRow[]; roles: RoleOpti
               {relativeTime(v)}
             </span>
           ) : (
-            <span className="text-muted-foreground/60">Hiç girmedi</span>
+            <span className="text-muted-foreground">Hiç girmedi</span>
           );
         },
       },

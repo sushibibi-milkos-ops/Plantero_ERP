@@ -84,7 +84,7 @@ export function ProjectList({
           const p = row.original;
           const overTarget = p.targetUnitCost && p.currentUnitCost && Number(p.currentUnitCost) > Number(p.targetUnitCost);
           if (!p.currentUnitCost) return <span className="text-muted-foreground">—</span>;
-          return <MoneyCell value={p.currentUnitCost} digits={2} className={cn(overTarget && 'text-warning')} />;
+          return <MoneyCell value={p.currentUnitCost} digits={2} className={cn(overTarget && 'text-(--ink-warning)')} />;
         },
       },
       { id: 'ownerName', accessorFn: (r) => r.ownerName ?? '', header: 'Sahibi', meta: { width: 130, mobile: 'hidden' }, cell: ({ row }) => row.original.ownerName ?? <span className="text-muted-foreground">Sahipsiz</span> },
@@ -168,7 +168,7 @@ export function ProjectList({
                 <div className="flex items-center justify-between border-t border-border/60 pt-3 text-[11px]">
                   <span className="text-muted-foreground">Birim maliyet</span>
                   <div className="flex items-center gap-1.5">
-                    {p.currentUnitCost ? <MoneyCell value={p.currentUnitCost} digits={2} className={cn('text-[13px] font-medium', overTarget && 'text-warning')} /> : <span className="text-muted-foreground">—</span>}
+                    {p.currentUnitCost ? <MoneyCell value={p.currentUnitCost} digits={2} className={cn('text-[13px] font-medium', overTarget && 'text-(--ink-warning)')} /> : <span className="text-muted-foreground">—</span>}
                     {p.targetUnitCost ? <span className="text-muted-foreground">/ hedef <MoneyCell value={p.targetUnitCost} digits={2} className="text-muted-foreground" /></span> : null}
                   </div>
                 </div>

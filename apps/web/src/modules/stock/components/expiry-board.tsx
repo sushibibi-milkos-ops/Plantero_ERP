@@ -116,11 +116,9 @@ export function ExpiryBoard({ buckets, canScrap }: { buckets: ExpiryBuckets; can
               hint={t.count === 0 ? '—' : formatMoney(t.qtyValue, 'TRY', { digits: 0 })}
               active={active}
               onClick={() => setActiveBucket(active ? null : b)}
-              // Değeri 0 olan kova (ör. "60-90 gün: 0") tam kontrastla basılıyordu — sayfadaki tek
-              // gerçekten boş dilim, dolu dilimlerle aynı ağırlığı taşıyordu (Tur 4 P2 bulgusu).
-              // Kendi sol ayracı (md:border-l) de kaldırılır — boş bir dilimin şeride tam bir bölüm
-              // gibi bir sınır çizmesi, dolu dilimlerle aynı ritmi taşıması yanlış sinyal verirdi.
-              className={t.count === 0 ? 'opacity-60 md:border-l-0' : undefined}
+              // Sıfır değeri KpiCard soluk basar; boş kovanın sol ayracı da kaldırılır — şeride tam bir
+              // bölüm gibi sınır çizmesi, dolu dilimlerle aynı ritmi taşıması yanlış sinyal verirdi.
+              className={t.count === 0 ? 'md:border-l-0' : undefined}
             />
           );
         })}

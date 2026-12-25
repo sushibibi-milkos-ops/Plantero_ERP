@@ -65,9 +65,10 @@ function ChainCard({ node, current }: { node: ChainNode; current: boolean }) {
   );
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        {/* İki satırlık sabit yükseklik: uzun etiket sarınca yan kartların belge numarası kaymasın */}
-        <span className="line-clamp-2 min-h-8 text-[11px] leading-4 font-medium text-muted-foreground">
+      {/* Ad ve durum yan yana sığmazsa durum alta iner. İki satırlık sabit yükseklik: yan kartların
+          belge numarası aynı hizada kalsın. */}
+      <div className="flex min-h-[34px] flex-wrap content-start items-start justify-between gap-x-2 gap-y-0.5">
+        <span className="text-[11px] leading-4 font-medium text-muted-foreground">
           {DOCUMENT_TYPE_LABELS[node.type] ?? node.type}
         </span>
         {node.status ? <StatusBadge status={node.status} kind={TYPE_TO_KIND[node.type]} dot={false} className="h-4 px-1.5 text-[11px]" /> : null}

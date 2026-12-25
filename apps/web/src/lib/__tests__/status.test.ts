@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { getStatusInfo, statusOptions, type StatusKind } from '../status';
+import { DOCUMENT_TYPE_LABELS, documentHref, getStatusInfo, statusOptions, type StatusKind } from '../status';
 
 // Bir kind içinde muted/neutral hariç hiçbir ton tekrar etmemeli — aksi halde bir tablo sütununda
 // iki farklı durum aynı renkte görünür ve durum bilgisi taşımaz (Tur 1 bulgusu: sales_order'da
@@ -16,6 +18,14 @@ function assertNoToneCollision(kind: StatusKind) {
     seen.set(o.tone, o.value);
   }
 }
+
+describe('lib/status — belge bağlantıları', () => {
+  // Fırsat kartı, olmayan bir detay sayfasına bağlanıp "Sayfa bulunamadı" açıyordu
+  it.each(Object.keys(DOCUMENT_TYPE_LABELS))('%s: bağlantı var olan bir sayfaya gider', (type) => {
+    const route = documentHref(type, '[id]');
+    expect(existsSync(join(__dirname, '../../app/(app)', route, 'page.tsx')), route).toBe(true);
+  });
+});
 
 describe('lib/status — ton çakışması yok', () => {
   it('sales_order: muted/neutral hariç her ton en fazla bir durumda kullanılır', () => {

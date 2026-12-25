@@ -29,7 +29,7 @@ export function FormActions({
       data-slot="form-actions"
       className={cn(
         'flex items-center justify-end gap-2 border-t border-border/60 pt-4',
-        // Mobilde alt tab bar'ın üstünde yapışkan (bottom-16) — "Kaydet" hep görünür kalır (Tur 1
+        // Mobilde alt tab bar'a bitişik yapışkan (aralıktan form alanları görünmesin) — "Kaydet" hep görünür kalır (Tur 1
         // bulgusu: md:static'te uzun formlarda düğme gözden kayboluyordu). Masaüstünde ise md:static:
         // Tur 2-4 P0 bulgusu — md:bottom-0 sticky, kısa/orta boy formlarda (form içeriği toplam
         // sayfa yüksekliğine göre erken "yapışıyor") kendi doğal konumundan önce görsel olarak
@@ -39,7 +39,7 @@ export function FormActions({
         // z-20 + tam opak arka plan + üst çizgi: mobildeki yapışkan halde altındaki içerik hiçbir
         // zaman sızmasın (Tur 2 bulgusu — önceki `/95` yarı saydamdı, z-index de tanımsızdı).
         sticky &&
-          'sticky bottom-[calc(var(--tabbar-h)+0.5rem)] -mx-4 z-20 bg-background px-4 pb-3 md:static md:bottom-auto md:z-auto md:mx-0 md:px-0 md:pb-0',
+          'sticky bottom-(--tabbar-h) -mx-4 z-20 bg-background px-4 pb-3 md:static md:bottom-auto md:z-auto md:mx-0 md:px-0 md:pb-0',
         className,
       )}
     >

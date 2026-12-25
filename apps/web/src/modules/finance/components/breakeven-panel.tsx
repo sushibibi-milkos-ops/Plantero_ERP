@@ -64,7 +64,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
           </div>
           <div>
             <div className="text-muted-foreground">Gereken günlük tempo</div>
-            <div className={cn('mt-0.5 font-mono text-base font-medium tabular-nums', Number(mtd.dailyPaceNeeded) > Number(mtd.dailyPaceActual) && !ahead && 'text-warning')}>
+            <div className={cn('mt-0.5 font-mono text-base font-medium tabular-nums', Number(mtd.dailyPaceNeeded) > Number(mtd.dailyPaceActual) && !ahead && 'text-(--ink-warning)')}>
               {formatMoney(mtd.dailyPaceNeeded, 'TRY', { digits: 0 })}
             </div>
           </div>

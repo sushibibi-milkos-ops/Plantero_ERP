@@ -218,7 +218,7 @@ export function StatStrip({ items, className, divider = true }: { items: StatStr
                 2026") — altındaki `label` yuvası aynı sınıf sorunu için Tur 3'te düzeltilmişti
                 (yukarıdaki yorum), `top` gözden kaçmıştı. Rakam içermeyen üst etiketlerde etkisiz. */}
             {it.top ? <div className="truncate text-[10px] text-muted-foreground tabular-nums">{it.top}</div> : null}
-            <div className={cn('text-[15px] font-semibold tabular-nums', it.top && 'mt-0.5', zero && 'text-muted-foreground/70', it.valueClassName)}>{it.value}</div>
+            <div className={cn('text-[15px] font-semibold tabular-nums', it.top && 'mt-0.5', zero && 'text-muted-foreground', it.valueClassName)}>{it.value}</div>
             {/* Kök neden (Tur 3 P2 kokpit-fin-strip-label-tabular-01): alttaki `label` yuvası düz metin
                 ("0-30 gün") taşıyabildiği gibi Nakit projeksiyonu'nda para metni de taşıyor
                 ("kapanış ₺örnek değer") — bu durumda `tabular-nums` eksikti, 4px üstündeki 15px değer
