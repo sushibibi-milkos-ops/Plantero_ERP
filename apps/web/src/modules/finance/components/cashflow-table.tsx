@@ -38,6 +38,8 @@ function EditableCell({ value, label, onCommit, disabled }: { value: string; lab
   const [pending, startTransition] = useTransition();
   // Escape'teki blur aynı olay içinde çalışır: state henüz eski, vazgeçildiğini yalnızca ref söyler
   const cancelled = useRef(false);
+  // Tıklayarak odaklanmada tarayıcı mouseup'ta seçimi kaldırır: ilk mouseup yutulur (NumberInput gibi)
+  const keepSelection = useRef(false);
 
   return (
     <input
@@ -47,11 +49,20 @@ function EditableCell({ value, label, onCommit, disabled }: { value: string; lab
       onFocus={(e: FocusEvent<HTMLInputElement>) => {
         setFocused(true);
         setDraft(rounded);
+        // Metin React'in çizimi beklenmeden yazılıp seçilir. Yoksa çizim seçimi siliyor, yazılan
+        // eski değere ekleniyor ("15.000" → "15.0000") ve 1000 kat küçük kaydediliyordu.
+        e.currentTarget.value = rounded;
         e.currentTarget.select();
+        keepSelection.current = true;
+      }}
+      onMouseUp={(e) => {
+        if (keepSelection.current) e.preventDefault();
+        keepSelection.current = false;
       }}
       onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value)}
       onBlur={() => {
         setFocused(false);
+        keepSelection.current = false;
         const trimmed = draft.trim();
         if (cancelled.current || trimmed === '' || trimmed === rounded) {
           cancelled.current = false;
@@ -74,9 +85,8 @@ function EditableCell({ value, label, onCommit, disabled }: { value: string; lab
         }
       }}
       className={cn(
-        // Telefonda 44px dokunma hedefi. globals.css telefonda alanları 16px yapar (iOS yakınlaştırmasın):
-        // yalnızca odaktayken geçerli kalsın, tabloda rakamlar aynı boyda dursun.
-        'num h-11 w-[94px] rounded-md border border-transparent bg-transparent px-px text-right text-[13px] outline-none not-focus:text-[13px]! md:h-7 md:w-28 md:px-[7px]',
+        // Telefonda 44px dokunma hedefi. Yazı orada globals.css ile 16px'e çıkar (iOS yakınlaştırmasın)
+        'num h-11 w-[94px] rounded-md border border-transparent bg-transparent px-px text-right text-[13px] outline-none md:h-7 md:w-28 md:px-[7px]',
         // Çizgi rakama yakın durmalı: 3px ve fazlasında tarayıcı onu input içinde kırpıyor
         'leading-6 underline decoration-muted-foreground decoration-dashed decoration-1 underline-offset-2',
         'hover:bg-accent focus:border-ring focus:no-underline focus:ring-1 focus:ring-ring',
@@ -219,7 +229,8 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
             <tr className={TOTAL_ROW}>
               <RowLabel className="font-semibold">Dönem sonu nakit</RowLabel>
               {lines.map((l) => (
-                <td key={l.period} className={cn(CELL, Number(l.closingCash) < 0 && 'text-destructive')}>
+                // Gri dolgu üstünde text-destructive okunaklılık sınırının altında kalıyor
+                <td key={l.period} className={cn(CELL, Number(l.closingCash) < 0 && 'text-(--ink-danger)')}>
                   {money(l.closingCash)}
                 </td>
               ))}

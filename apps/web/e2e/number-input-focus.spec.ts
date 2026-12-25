@@ -65,6 +65,42 @@ test('/depo/mal-kabul/yeni — Birim maliyet: odak + "1.020,00" yazma → 1.020,
   await expect(qty).toHaveValue('12,5');
 });
 
+test('/finans/nakit-akisi — tablo hücresi: tıkla ya da Tab ile gel + "15.000" yaz → 15.000 kaydedilir', async ({ page }) => {
+  await loginAs(page, 'genel_mudur');
+  await page.goto('/finans/nakit-akisi');
+  // Hücre ortak NumberInput değildir, aynı yarış burada 1000 kat küçük kayda yol açıyordu.
+  // Son aylar: diğer testlerin okuduğu yakın dönemler değişmesin.
+  const cells = page.getByLabel(/^Diğer girişler, /);
+  const cell = cells.last();
+  const previous = cells.nth(-2);
+  const allSelected = () => cell.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd, el.value.length]);
+
+  const save = async (text: string, shown: string) => {
+    await page.keyboard.type(text, { delay: 20 });
+    await expect(cell).toHaveValue(text);
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Güncellendi', { exact: false }).first()).toBeVisible();
+    await expect(cell).toHaveValue(shown);
+    await expect(cell).toBeEnabled();
+  };
+
+  // Rakamın soluna, dolu hücrede sağına tıklama ve klavyeyle gelme
+  await cell.click({ position: { x: 4, y: 10 } });
+  expect(await allSelected()).toEqual([0, 1, 1]);
+  await save('15.000', '₺15.000');
+
+  const box = (await cell.boundingBox())!;
+  await cell.click({ position: { x: box.width - 4, y: 10 } });
+  expect(await allSelected()).toEqual([0, 5, 5]);
+  await save('27.500', '₺27.500');
+
+  await previous.focus();
+  await page.keyboard.press('Tab');
+  await expect(cell).toBeFocused();
+  expect(await allSelected()).toEqual([0, 5, 5]);
+  await save('0', '₺0');
+});
+
 test('/finans/tahsilat/yeni — Tutar ve satır tahsisi: odak + "1.020,00" yazma → doğru ayrışır', async ({ page }) => {
   await loginAs(page, 'admin');
   await page.goto('/finans/tahsilat/yeni');
