@@ -92,7 +92,7 @@ export function RowLink({ href, children, className }: { href: string; children:
  *  ProductionLineRow'un masaüstü 2 satırlık anatomisi `h-1.5`'i `sm:h-1`'e indirerek ≤56px hedefine iner). */
 export function ProgressBar({ pct, tone = 'primary', className }: { pct: number; tone?: 'primary' | 'success' | 'warning' | 'danger'; className?: string }) {
   const clamped = Math.max(0, Math.min(100, pct));
-  const toneClass = { primary: 'bg-primary', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive' }[tone];
+  const toneClass = { primary: 'bg-brand', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive' }[tone];
   return (
     <div className={cn('h-1.5 overflow-hidden rounded-full bg-muted', className)}>
       <div className={cn('h-full rounded-full', toneClass)} style={{ width: `${clamped}%` }} />
@@ -112,7 +112,7 @@ export function RankBar({ pct, strong = false }: { pct: number; strong?: boolean
   const clamped = Math.max(2, Math.min(100, pct));
   return (
     <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-      <div className={cn('h-full rounded-full', strong ? 'bg-primary' : 'bg-primary/45')} style={{ width: `${clamped}%` }} />
+      <div className={cn('h-full rounded-full', strong ? 'bg-brand' : 'bg-brand/45')} style={{ width: `${clamped}%` }} />
     </div>
   );
 }

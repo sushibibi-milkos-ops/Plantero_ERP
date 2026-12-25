@@ -83,7 +83,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                         {/* Tur 10 P1 satis-siparis-detay-01: mobilde belge zincirine geçmenin TEK yolu
                             bu bağlantıydı, 16px yükseklikte 44px eşiğinin altındaydı. */}
                         {canOpenDelivery ? (
-                          <Link href={`/depo/sevkiyat/${d.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{d.docNo}</Link>
+                          <Link href={`/depo/sevkiyat/${d.id}`} className="link inline-flex h-11 items-center font-mono text-xs md:h-auto">{d.docNo}</Link>
                         ) : (
                           <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{d.docNo}</span>
                         )}
@@ -120,7 +120,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                         <TableRow key={d.id}>
                           <TableCell>
                             {canOpenDelivery ? (
-                              <Link href={`/depo/sevkiyat/${d.id}`} className="font-mono text-xs text-primary hover:underline">{d.docNo}</Link>
+                              <Link href={`/depo/sevkiyat/${d.id}`} className="link font-mono text-xs">{d.docNo}</Link>
                             ) : (
                               <span className="font-mono text-xs">{d.docNo}</span>
                             )}
@@ -151,7 +151,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                     <div className="flex items-center justify-between gap-2">
                       {/* Tur 10 P1 satis-siparis-detay-01: aynı 44px dokunma düzeltmesi. */}
                       {canOpenInvoice ? (
-                        <Link href={`/muhasebe/faturalar/${inv.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{inv.docNo}</Link>
+                        <Link href={`/muhasebe/faturalar/${inv.id}`} className="link inline-flex h-11 items-center font-mono text-xs md:h-auto">{inv.docNo}</Link>
                       ) : (
                         <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{inv.docNo}</span>
                       )}
@@ -182,7 +182,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                       <TableRow key={inv.id}>
                         <TableCell>
                           {canOpenInvoice ? (
-                            <Link href={`/muhasebe/faturalar/${inv.id}`} className="font-mono text-xs text-primary hover:underline">{inv.docNo}</Link>
+                            <Link href={`/muhasebe/faturalar/${inv.id}`} className="link font-mono text-xs">{inv.docNo}</Link>
                           ) : (
                             <span className="font-mono text-xs">{inv.docNo}</span>
                           )}

@@ -175,8 +175,8 @@ export function DocumentChain({
     // (fade/snap/peek yok) — kanban-board.tsx aynı sorunu bu ikisiyle çözmüştü (Tur 3 P1).
     // --scroll-fade-bg: var(--background) — DocumentChain'in tüm kullanım yerleri (sipariş/teklif/
     // mal kabul/sevkiyat/iş emri detayı) bu şeridi kart içinde değil doğrudan sayfa zemininde
-    // render eder; scroll-fade-x'in varsayılanı var(--card) (beyaz) olduğundan açık temada zeminle
-    // (var(--background), #fafafa) eşleşmiyor ve soldurma pratikte görünmüyordu (Tur 4 P2 bulgusu).
+    // render eder; scroll-fade-x'in varsayılanı var(--card) olduğundan, zemin ile kartın ayrı tonda
+    // olduğu koyu temada soldurma eşleşmez (Tur 4 P2 bulgusu).
     <div
       className={cn(
         // relative: `cur.offsetLeft` / `.snap-start` öğelerinin `offsetLeft`i (yukarıdaki effect)

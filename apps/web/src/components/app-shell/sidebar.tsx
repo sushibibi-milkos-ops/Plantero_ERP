@@ -27,8 +27,7 @@ export function Sidebar() {
     <aside
       data-collapsed={collapsed}
       className={cn(
-        // iPadOS kenar çubuğu: yarı saydam materyal (blur + doygunluk), hairline sağ kenar
-        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground backdrop-blur-2xl backdrop-saturate-150 md:flex',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex',
         collapsed ? 'w-14' : 'w-60',
       )}
     >
@@ -43,7 +42,7 @@ export function Sidebar() {
       <div className={cn('flex items-center border-t border-sidebar-border p-2.5', collapsed ? 'justify-center' : 'justify-between')}>
         {!collapsed ? (
           <span className="px-2 text-[12px] text-muted-foreground">
-            <kbd className="rounded-md bg-fill px-1.5 py-px font-mono text-[11px]">⌘B</kbd> daralt
+            <kbd className="rounded-md bg-sidebar-accent px-1.5 py-px font-mono text-[11px]">⌘B</kbd> daralt
           </span>
         ) : null}
         <Tooltip>
@@ -51,7 +50,7 @@ export function Sidebar() {
             <button
               type="button"
               onClick={() => setCollapsed(!collapsed)}
-              className="grid size-9 place-items-center rounded-[10px] text-muted-foreground hover:bg-fill hover:text-foreground"
+              className="grid size-9 place-items-center rounded-[10px] text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
               aria-label={collapsed ? 'Kenar çubuğunu genişlet' : 'Kenar çubuğunu daralt'}
             >
               {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
@@ -101,7 +100,7 @@ function ExpandedGroups({ nav, pathname }: { nav: MenuGroup[]; pathname: string 
                 aria-expanded={opened}
                 aria-controls={listId}
                 aria-label={`${group.label} alt sayfalarını ${opened ? 'gizle' : 'göster'}`}
-                className="grid size-9 shrink-0 place-items-center rounded-[10px] text-muted-foreground outline-none hover:bg-fill hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="grid size-9 shrink-0 place-items-center rounded-[10px] text-muted-foreground outline-none hover:bg-sidebar-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <ChevronDown
                   className={cn('size-3.5 text-muted-foreground/70 transition-transform duration-150 ease-out', opened ? 'rotate-0' : '-rotate-90')}
@@ -146,14 +145,14 @@ function NavLink({
       href={href}
       aria-current={current}
       className={cn(
-        // Seçili öğe: 10px yuvarlak, tint %15 zemin + tint metin (iPadOS kenar çubuğu)
+        // Seçili öğe: gri zemin, koyu metin; yeşil yalnızca ikonda
         'relative flex items-center gap-2.5 rounded-[10px] text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
         nested ? 'h-9 pr-2.5 pl-[38px]' : 'h-9 px-2.5 font-medium',
-        active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-fill hover:text-foreground',
+        active ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground' : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-foreground',
         className,
       )}
     >
-      {Icon ? <Icon className={cn('size-[18px] shrink-0', active ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.75} /> : null}
+      {Icon ? <Icon className={cn('size-[18px] shrink-0', active ? 'text-brand' : 'text-muted-foreground')} strokeWidth={1.75} /> : null}
       <span className="truncate">{label}</span>
     </Link>
   );
@@ -171,8 +170,7 @@ function CollapsedGroups({ nav, pathname }: { nav: NavGroup[]; pathname: string 
           <span
             className={cn(
               'grid size-10 place-items-center rounded-[10px]',
-              'hover:bg-fill hover:text-foreground',
-              active ? 'bg-sidebar-accent text-primary' : 'text-muted-foreground',
+              active ? 'bg-sidebar-accent text-brand' : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground',
             )}
           >
             <Icon className="size-[18px]" strokeWidth={1.75} />

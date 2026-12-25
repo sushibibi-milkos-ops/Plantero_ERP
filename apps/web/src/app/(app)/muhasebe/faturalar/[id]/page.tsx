@@ -63,7 +63,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             </Link>
           ) : null}
           {detail.linkedCreditNoteId ? (
-            <Link href={`/muhasebe/faturalar/${detail.linkedCreditNoteId}`} className="inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-dotted underline-offset-2 md:min-h-0">İade faturası kesildi ↗</Link>
+            <Link href={`/muhasebe/faturalar/${detail.linkedCreditNoteId}`} className="link inline-flex min-h-11 items-center text-[13px] md:min-h-0">İade faturası kesildi ↗</Link>
           ) : null}
           {detail.sourceInvoiceId ? (
             <Link href={`/muhasebe/faturalar/${detail.sourceInvoiceId}`} className="inline-flex min-h-11 items-center text-[13px] text-muted-foreground underline decoration-dotted underline-offset-2 md:min-h-0">Kaynak fatura ↗</Link>
@@ -114,7 +114,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               <p className="text-[13px] text-muted-foreground">Henüz tahsilat/ödeme yapılmadı.</p>
             )}
             {invoice.residual !== '0.0000' && invoice.status !== 'cancelled' ? (
-              <Link href="/muhasebe/tahsilatlar" className="mt-1 flex min-h-11 items-center text-[13px] text-primary underline decoration-dotted underline-offset-2 md:mt-3 md:min-h-0">
+              <Link href="/muhasebe/tahsilatlar" className="link mt-1 flex min-h-11 items-center text-[13px] md:mt-3 md:min-h-0">
                 Tahsilat/ödeme kaydet ↗
               </Link>
             ) : null}

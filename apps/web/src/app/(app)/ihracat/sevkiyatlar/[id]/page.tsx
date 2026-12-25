@@ -167,13 +167,13 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
                       taşıyordu (390px'te 137x19,5px, renk gövde metniyle aynı, tek işaret hover:underline
                       — dokunmatikte hiç tetiklenmiyor). Satır 246'daki "Bağlı irsaliye" kalıbıyla aynı
                       düzeltme: link satırın tamamını kaplıyor (min-h-11 ile ≥44px dokunma hedefi) ve
-                      doküman no kalıcı olarak text-primary + alt çizgi ile işaretli. */}
+                      doküman no kalıcı olarak alt çizgi ile işaretli. */}
                   {canOpenInvoice ? (
                     <Link
                       href={`/muhasebe/faturalar/${invoice.id}`}
                       className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 font-mono text-[13px] hover:bg-accent/40"
                     >
-                      <span className="flex items-center gap-1.5 text-primary underline decoration-border underline-offset-2">
+                      <span className="link flex items-center gap-1.5">
                         <FileText className="size-3.5 text-muted-foreground" /> {invoice.docNo}
                       </span>
                       <StatusBadge status={invoice.status} kind="invoice" />
@@ -261,14 +261,14 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
               bağlantı olduğuna dair hiçbir işaret taşımıyordu (renk gövde metniyle aynı, tek işaret
               hover:underline — globals.css:10'daki @custom-variant hover, (hover:hover) and (pointer:fine)
               altında olduğu için dokunmatikte hiç tetiklenmiyor). Link artık satırın tamamını kaplıyor
-              (min-h-11 ile ≥44px dokunma hedefi) ve doküman no kalıcı olarak text-primary + alt çizgi ile
+              (min-h-11 ile ≥44px dokunma hedefi) ve doküman no kalıcı olarak alt çizgi ile
               işaretli — hover'a bağlı tek işaret bırakılmadı. */}
           {canOpenDelivery ? (
             <Link
               href={`/depo/sevkiyat/${delivery.id}`}
               className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 font-mono text-[13px] hover:bg-accent/40"
             >
-              <span className="text-primary underline decoration-border underline-offset-2">{delivery.docNo}</span>
+              <span className="link">{delivery.docNo}</span>
               <StatusBadge status={delivery.status} kind="delivery" />
             </Link>
           ) : (

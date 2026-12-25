@@ -137,7 +137,7 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
           (%2.5) kenetlenir — reflow tetiklemeden her zaman görünür bir iz bırakır. */}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full origin-left rounded-full bg-primary transition-transform duration-200 ease-out"
+          className="h-full origin-left rounded-full bg-brand transition-transform duration-200 ease-out"
           style={{ transform: `scaleX(${lines.length ? Math.max(doneCount / lines.length, 0.025) : 0})` }}
         />
       </div>

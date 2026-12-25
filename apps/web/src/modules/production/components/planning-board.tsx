@@ -388,7 +388,7 @@ function PlanningCell({
           yüzdesi mi, hat doluluğu mu) hiçbir etiketle söylenmiyordu ve boş hücrede hiç görünmüyordu.
           Kapasite çubuğu — Tur 5 bulgusu, P1 (üç düzeltme):
           1) Track `bg-primary/25` idi — %0 dolu bir hücre bile tam genişlikte soluk yeşil bir bant
-             çiziyordu; nötr `bg-border` + dolgu `bg-primary/60` (dolu/boş artık ayırt edilebilir).
+             çiziyordu; nötr `bg-border` + dolgu `bg-brand/60` (dolu/boş artık ayırt edilebilir).
           2) `absolute right/bottom/left` ile kartların ~70px altına, satır ayracına yapışık
              çiziliyordu — artık kart yığınının hemen altında akışta (`gap-1.5` üstteki flex
              konteynerden gelir), kartla görsel ilişkisi net.
@@ -398,7 +398,7 @@ function PlanningCell({
       {fillPct !== null ? (
         <div className="mt-auto shrink-0">
           <div role="img" aria-label={`Gün kapasitesinin %${fillPct}'i`} className="h-[3px] overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-primary/60" style={{ width: `${Math.min(100, fillPct)}%` }} />
+            <div className="h-full rounded-full bg-brand/60" style={{ width: `${Math.min(100, fillPct)}%` }} />
           </div>
           <div className="mt-0.5 text-right text-[10px] text-muted-foreground/70">%{fillPct}</div>
         </div>

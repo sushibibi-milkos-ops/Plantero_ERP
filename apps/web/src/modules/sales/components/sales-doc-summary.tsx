@@ -26,8 +26,7 @@ export function SalesDocSummary({ order, showChannelDeductions }: { order: typeo
             <dd className={Number(order.vatTotal) === 0 ? 'pt-1.5 text-right' : 'text-right'}><MoneyCell value={Number(order.commissionAmount) > 0 ? `-${order.commissionAmount}` : order.commissionAmount} currency={order.currency} muted /></dd>
             <dt className="text-muted-foreground">Kargo kesintisi</dt><dd className="text-right"><MoneyCell value={Number(order.shippingDeduction) > 0 ? `-${order.shippingDeduction}` : order.shippingDeduction} currency={order.currency} muted /></dd>
             {Number(order.otherDeduction) > 0 ? (<><dt className="text-muted-foreground">Diğer kesinti</dt><dd className="text-right"><MoneyCell value={`-${order.otherDeduction}`} currency={order.currency} muted /></dd></>) : null}
-            {/* Marka yeşili (text-primary) hem birincil eylem hem "iyi haber" (pozitif delta) anlamı
-                taşıyor — nötr bir toplam rakamına uygulanınca yanlış sinyal veriyordu. Ayrım
+            {/* Yeşil "iyi haber" anlamı taşır; nötr bir toplamda yanlış sinyal verir. Ayrım
                 border-t + font-semibold ile kurulur, renk foreground'da kalır. */}
             <dt className="border-t border-border/60 pt-1.5 font-medium">Net ciro</dt><dd className="border-t border-border/60 pt-1.5 text-right font-semibold text-foreground"><MoneyCell value={order.netRevenue} currency={order.currency} /></dd>
           </>

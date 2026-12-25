@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/format';
 import type { BoardCardRow } from '../queries';
 
-const LABEL_COLORS = ['bg-primary/15 text-primary', 'bg-info/15 text-info', 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning', 'bg-destructive/12 text-destructive', 'bg-muted text-muted-foreground'];
+const LABEL_COLORS = ['bg-brand/15 text-(--ink-brand)', 'bg-info/15 text-info', 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning', 'bg-destructive/12 text-destructive', 'bg-muted text-muted-foreground'];
 function labelClass(label: string) {
   let hash = 0;
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) % LABEL_COLORS.length;

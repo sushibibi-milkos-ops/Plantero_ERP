@@ -382,7 +382,7 @@ export function CostSimulator({
       </div>
 
       {detail.version.status === 'released' ? (
-        <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[13px] text-primary">
+        <div className="flex items-center gap-2 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-[13px] text-(--ink-brand)">
           <FlaskConical className="size-4" /> Bu versiyon üretim BOM&apos;una devredildi{detail.version.releasedAt ? ` — aktif reçete olarak kullanılıyor` : ''}.
         </div>
       ) : null}

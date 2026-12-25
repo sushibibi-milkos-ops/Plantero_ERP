@@ -9,7 +9,8 @@ const TONE_CLASSES: Record<StatusTone, { badge: string; dot: string }> = {
   success: { badge: 'bg-success/15 text-(--ink-success) border-transparent', dot: 'bg-success' },
   warning: { badge: 'bg-warning/18 text-(--ink-warning) border-transparent', dot: 'bg-warning' },
   danger: { badge: 'bg-destructive/12 text-(--ink-danger) border-transparent', dot: 'bg-destructive' },
-  primary: { badge: 'bg-primary/15 text-(--ink-primary) border-transparent', dot: 'bg-primary' },
+  // `primary` tonu marka yeşili basar: "Onaylandı"/"Devam ediyor" koyu nötr ana düğme rengine düşmesin
+  primary: { badge: 'bg-brand/15 text-(--ink-brand) border-transparent', dot: 'bg-brand' },
 };
 
 /** `emphasis="subtle"` metin/nokta rengini korur ama dolguyu kaldırır (bkz. work_order özel durumu aşağıda). */
@@ -20,7 +21,7 @@ const TONE_TEXT: Record<StatusTone, string> = {
   success: 'text-(--ink-success)',
   warning: 'text-(--ink-warning)',
   danger: 'text-(--ink-danger)',
-  primary: 'text-(--ink-primary)',
+  primary: 'text-(--ink-brand)',
 };
 
 /**

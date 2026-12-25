@@ -84,7 +84,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
               <div key={c.code} className="flex items-center gap-3 text-[13px]">
                 <span className="w-32 shrink-0 truncate text-muted-foreground sm:w-48">{c.name}</span>
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, pct)}%` }} />
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} />
                 </div>
                 <span className="w-28 shrink-0 text-right font-mono tabular-nums">{formatMoney(c.share, 'TRY', { digits: 0 })}</span>
               </div>

@@ -47,7 +47,7 @@ export function LoanCards({ loans, canEdit }: { loans: LoanCardRow[]; canEdit: b
                     hedefinin çok altında. `-my-3.5 py-3.5` dokunma alanını görsel boyutu değiştirmeden
                     büyütür (kutu daha yüksek ama negatif kenar boşluğu satır yüksekliğini geri alır);
                     py-2.5 (39.5px toplam) yetersiz kaldığı için py-3.5'e (47.5px) çıkarıldı. */}
-                <Link href={`/finans/krediler/${l.id}`} className="-my-3.5 truncate py-3.5 text-[13px] font-semibold hover:text-primary hover:underline">{l.bankName}</Link>
+                <Link href={`/finans/krediler/${l.id}`} className="-my-3.5 truncate py-3.5 text-[13px] font-semibold hover:underline">{l.bankName}</Link>
               </div>
               <div className="line-clamp-2 text-[11px] text-muted-foreground">{l.productName}</div>
             </div>

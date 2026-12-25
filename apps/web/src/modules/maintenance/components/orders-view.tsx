@@ -20,7 +20,7 @@ import { OrdersBoard } from './orders-board';
 import type { MaintenanceOrderRow } from '../queries';
 
 const TONE_DOT: Record<StatusTone, string> = {
-  neutral: 'bg-foreground/50', muted: 'bg-muted-foreground/60', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive', primary: 'bg-primary',
+  neutral: 'bg-foreground/50', muted: 'bg-muted-foreground/60', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive', primary: 'bg-brand',
 };
 
 const VIEW_STORAGE_KEY = 'plantero.bakim.is-emirleri.view';

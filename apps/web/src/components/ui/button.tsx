@@ -37,7 +37,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/70 active:bg-secondary/60 disabled:opacity-50",
         ghost:
           "hover:bg-accent hover:text-accent-foreground active:bg-accent disabled:opacity-50",
-        link: "text-primary underline-offset-4 hover:underline disabled:opacity-50 rounded-md",
+        link: "link disabled:opacity-50 rounded-md",
       },
       size: {
         // h-11 md:h-10: mobilde 44px dokunma hedefi (iOS HIG / WCAG 2.5.8); masaüstünde 40px.

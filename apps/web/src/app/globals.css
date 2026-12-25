@@ -16,28 +16,26 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Tasarım token'ları — iPadOS tasarım dili (tint: Plantero yeşili)    */
+/* Tasarım token'ları — düz yüzeyler, ince çizgiler, koyu ana eylem    */
 /* ------------------------------------------------------------------ */
 @theme inline {
-  /* Sistem yazı yığını: Apple cihazlarda SF Pro (optik boyutlandırma tarayıcıda otomatik),
-     diğer platformlarda Inter yedeği. Inter, `system-ui`'den ÖNCE — Linux/Windows'ta system-ui
-     rastgele bir yüze (DejaVu vb.) düşüyordu. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Inter her cihazda ilk sırada: aynı ekran her platformda aynı ölçüde dizilsin */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* iOS tip ölçeği: gövde 15px (text-sm), ikincil 13px (text-xs), giriş/büyük gövde 17px (text-base) */
+  /* Tip ölçeği: gövde 14px (text-sm), ikincil 13px (text-xs), giriş/büyük gövde 16px (text-base) */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.2308;
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: 1.4;
-  --text-base: 1.0625rem;
-  --text-base--line-height: 1.4118;
-  --text-lg: 1.1875rem;
-  --text-lg--line-height: 1.3158;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.2727;
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: 1.2143;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4286;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.3333;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3333;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -62,6 +60,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-fill: var(--fill);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -76,16 +76,18 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Yarıçap ölçeği (iPadOS): sm 8 · md 10 (düğme/alan) · lg 12 (kart) · xl 16 (sheet/büyük kart) · 2xl 20 */
+  /* Yarıçap: sm 4 · md 6 (düğme/alan) · lg = xl 8 (kart) · 2xl 12 (pencere). lg ve xl bilerek eşit:
+     kartlar dosya dosya düzeltilmeden aynı köşeyi alır. */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
 
-  /* Gölgeler: kartlarda neredeyse yok, yüzen öğelerde (popover/sheet) yumuşak ve büyük */
-  --shadow-xs: 0 0.5px 1px rgb(0 0 0 / 0.04);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04);
+  /* Kartlar çizgiyle ayrılır, gölge yalnızca açılan katmanlarda. xs/sm için `none` değil sıfır gölge:
+     Tailwind bunu ring ile aynı box-shadow listesine yazar, `none` listenin tamamını geçersiz kılar. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
   --shadow-md: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 10px 30px -6px rgb(0 0 0 / 0.16);
   --shadow-lg: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 24px 60px -12px rgb(0 0 0 / 0.28);
 
@@ -95,38 +97,41 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Açık tema — iOS "grouped background" zemini, beyaz kartlar, tek tint: Plantero yeşili.
-   İkincil metin #6E6E73 sınıfında (beyaz üstünde 5,0:1, gruplu zeminde 4,7:1 — WCAG AA);
-   iOS'un #8E8E93'ü küçük boyutta AA'yı geçemediği için kullanılmadı. */
+/* Açık tema: beyaz zemin, düz yüzeyler, koyu nötr ana eylem; yeşil (`brand`) yalnızca marka ve
+   olumlu durum. Çizgiler dolu renk: koddaki `border-border/40`–`/70` kullanımları saydam bir
+   tabanın üstünde beyazda kaybolurdu. */
 :root {
-  --radius: 12px;
-  --background: oklch(0.963 0.004 286);
-  --foreground: oklch(0.2 0.004 286);
+  --radius: 8px;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.006 286);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.004 286);
+  --card-foreground: oklch(0.21 0.006 286);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.004 286);
-  --primary: oklch(0.51 0.145 152);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.935 0.004 286);
-  --secondary-foreground: oklch(0.25 0.004 286);
-  --muted: oklch(0.945 0.004 286);
-  --muted-foreground: oklch(0.52 0.008 286);
-  --accent: oklch(0.945 0.004 286);
-  --accent-foreground: oklch(0.2 0.004 286);
+  --popover-foreground: oklch(0.21 0.006 286);
+  --primary: oklch(0.24 0.012 270);
+  --primary-foreground: oklch(0.985 0 0);
+  --brand: oklch(0.51 0.145 152);
+  --brand-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.002 286);
+  --secondary-foreground: oklch(0.21 0.006 286);
+  --muted: oklch(0.97 0.002 286);
+  --muted-foreground: oklch(0.5 0.008 286);
+  --accent: oklch(0.955 0.002 286);
+  --accent-foreground: oklch(0.21 0.006 286);
   --destructive: oklch(0.577 0.235 27.3);
   --destructive-foreground: oklch(1 0 0);
   --success: oklch(0.55 0.15 152);
   --warning: oklch(0.75 0.17 70);
   --info: oklch(0.55 0.17 255);
-  /* Ayraç: 1px @ %8 siyah = hairline (iOS separator). `input`: alan çerçevesi gereken yerler (seçici vb.) */
-  --border: oklch(0 0 0 / 8%);
-  --input: oklch(0 0 0 / 14%);
-  --ring: oklch(0.51 0.145 152);
-  /* iOS "tertiary fill" — #767680 @ %12: arama alanı, metin girişi, segment zemini */
-  --fill: oklch(0.569 0.015 286 / 12%);
+  /* `input`: alan çerçevesi, ayraçtan bir ton koyu */
+  --border: oklch(0.875 0.004 286);
+  --input: oklch(0.84 0.005 286);
+  --ring: oklch(0.58 0.17 255);
+  /* Düz açık gri dolgu: arama alanı, nötr rozet, iskelet */
+  --fill: oklch(0.955 0.003 286);
   /* Tint zemin üstündeki metin için koyultulmuş tonlar (rozet: tint %15 zemin + bu metin) */
-  --ink-primary: oklch(0.42 0.12 152);
+  --ink-primary: oklch(0.24 0.012 270);
+  --ink-brand: oklch(0.42 0.12 152);
   --ink-success: oklch(0.42 0.12 152);
   --ink-info: oklch(0.45 0.16 255);
   --ink-warning: oklch(0.46 0.12 65);
@@ -136,50 +141,51 @@
   --chart-3: oklch(0.72 0.17 70);
   --chart-4: oklch(0.65 0.2 20);
   --chart-5: oklch(0.6 0.12 300);
-  /* Kenar çubuğu: yarı saydam materyal (backdrop-blur ile birlikte) */
-  --sidebar: oklch(0.975 0.003 286 / 72%);
+  /* Kenar çubuğu: düz açık gri; seçili öğe bir ton koyu gri */
+  --sidebar: oklch(0.972 0.002 286);
   --sidebar-foreground: oklch(0.28 0.004 286);
-  --sidebar-primary: oklch(0.51 0.145 152);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.51 0.145 152 / 14%);
-  --sidebar-accent-foreground: oklch(0.42 0.12 152);
-  --sidebar-border: oklch(0 0 0 / 8%);
-  --sidebar-ring: oklch(0.51 0.145 152);
-  --material: oklch(0.963 0.004 286 / 72%);
+  --sidebar-primary: oklch(0.24 0.012 270);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.925 0.004 286);
+  --sidebar-accent-foreground: oklch(0.21 0.006 286);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   /* Telefon kabuğu ölçüleri: alt sekme çubuğu 56px + güvenli alan, üst bar 48px + çentik.
      `main` alt dolgusu, yapışkan eylem şeritleri ve tablo başlıkları bu değişkenlerden hesaplanır. */
   --tabbar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
   --topbar-h: calc(3rem + env(safe-area-inset-top, 0px));
-  --material-solid: oklch(0.963 0.004 286 / 94%);
   --scrim: oklch(0 0 0 / 32%);
 }
 
-/* Koyu tema — saf siyah zemin, #1C1C1E gruplu kartlar, #2C2C2E yükseltilmiş yüzeyler */
+/* Koyu tema — koyu gri zemin; kart ve açılan pencere birer ton açık, aynı düzen */
 .dark {
-  --background: oklch(0 0 0);
+  --background: oklch(0.205 0.002 286);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.227 0.004 286);
+  --card: oklch(0.225 0.002 286);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.275 0.004 286);
+  --popover: oklch(0.255 0.003 286);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.74 0.17 152);
-  --primary-foreground: oklch(0.15 0.03 152);
-  --secondary: oklch(0.294 0.004 286);
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.21 0.006 286);
+  --brand: oklch(0.74 0.17 152);
+  --brand-foreground: oklch(0.15 0.03 152);
+  --secondary: oklch(0.3 0.003 286);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.26 0.004 286);
+  --muted: oklch(0.285 0.003 286);
   --muted-foreground: oklch(0.74 0.005 286);
-  --accent: oklch(0.294 0.004 286);
+  --accent: oklch(0.31 0.003 286);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.7 0.19 22.2);
   --destructive-foreground: oklch(0.15 0 0);
   --success: oklch(0.76 0.17 152);
   --warning: oklch(0.82 0.16 75);
   --info: oklch(0.72 0.14 255);
-  --border: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.74 0.17 152);
-  --fill: oklch(0.569 0.015 286 / 24%);
-  --ink-primary: oklch(0.8 0.15 152);
+  --border: oklch(0.34 0.004 286);
+  --input: oklch(0.4 0.004 286);
+  --ring: oklch(0.7 0.14 255);
+  --fill: oklch(0.29 0.003 286);
+  --ink-primary: oklch(0.96 0 0);
+  --ink-brand: oklch(0.8 0.15 152);
   --ink-success: oklch(0.8 0.15 152);
   --ink-info: oklch(0.78 0.12 255);
   --ink-warning: oklch(0.84 0.14 80);
@@ -189,16 +195,14 @@
   --chart-3: oklch(0.82 0.16 75);
   --chart-4: oklch(0.72 0.18 20);
   --chart-5: oklch(0.7 0.12 300);
-  --sidebar: oklch(0.18 0.004 286 / 72%);
+  --sidebar: oklch(0.185 0.002 286);
   --sidebar-foreground: oklch(0.88 0.004 286);
-  --sidebar-primary: oklch(0.74 0.17 152);
-  --sidebar-primary-foreground: oklch(0.15 0.03 152);
-  --sidebar-accent: oklch(0.74 0.17 152 / 18%);
-  --sidebar-accent-foreground: oklch(0.82 0.15 152);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.74 0.17 152);
-  --material: oklch(0.12 0.003 286 / 72%);
-  --material-solid: oklch(0.12 0.003 286 / 94%);
+  --sidebar-primary: oklch(0.96 0 0);
+  --sidebar-primary-foreground: oklch(0.21 0.006 286);
+  --sidebar-accent: oklch(0.29 0.003 286);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
   --scrim: oklch(0 0 0 / 55%);
 }
 
@@ -221,11 +225,12 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-size: 0.9375rem;
-    line-height: 1.4;
+    font-size: 0.875rem;
+    line-height: 1.4286;
   }
+  /* Koyu nötr primary seçimde kirli gri durur; seçim mavi odak tonunu alır */
   ::selection {
-    background: color-mix(in oklch, var(--primary) 22%, transparent);
+    background: color-mix(in oklch, var(--ring) 28%, transparent);
   }
   /* Basılabilir her şey: basınca hafif küçülür (yalnızca transform animasyonu) */
   button,
@@ -308,40 +313,36 @@
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
-/* Yarı saydam materyal (toolbar / sidebar / sheet): iOS "regular material" — blur + doygunluk.
-   Altından kayan içerik bulanık görünür; reduced-transparency tercihinde opaklaşır (aşağıda). */
-@utility material {
-  background-color: var(--material);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-}
-@utility material-thick {
-  background-color: color-mix(in oklch, var(--popover) 82%, transparent);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  backdrop-filter: blur(40px) saturate(180%);
-}
-/* Large Title: iOS büyük başlık (28px mobil / 32px masaüstü, 700, negatif tracking) */
-@utility large-title {
-  font-size: 1.75rem;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-}
-@media (min-width: 48rem) {
-  .large-title {
-    font-size: 2rem;
-    letter-spacing: -0.5px;
+/* Metin bağlantısı: metin rengiyle aynı, ayrım ince alt çizgide (yeşil "olumlu" anlamına ayrıldı) */
+@utility link {
+  color: var(--foreground);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklch, var(--foreground) 30%, transparent);
+  text-underline-offset: 4px;
+  @variant hover {
+    text-decoration-color: var(--foreground);
   }
 }
-/* Inset grouped: beyaz yuvarlak kart, satır arası hairline (sol boşluk 16px) */
+/* Üst çubuk, alt sekmeler ve yan panel yüzeyi: düz ve opak */
+@utility material {
+  background-color: var(--background);
+}
+@utility material-thick {
+  background-color: var(--popover);
+}
+/* Sayfa başlığı */
+@utility large-title {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+/* Satır gruplu kart: köşe kart ölçeğiyle aynı, çerçeveyi kullanan verir */
 @utility grouped-card {
-  border-radius: 14px;
+  border-radius: var(--radius);
   background-color: var(--card);
   overflow: hidden;
-}
-/* Hairline ayraç */
-@utility hairline {
-  border-color: color-mix(in oklch, var(--border) 60%, transparent);
 }
 /* Kaydırma çubuğu: ince */
 @utility scrollbar-thin {
@@ -353,9 +354,8 @@
    altındaki "gölge" katmanının üstünü örter; overlay scrollbar'lı sistemlerde de çalışır). */
 @utility scroll-fade-x {
   /* --scroll-fade-bg: varsayılan var(--card) (kanban gibi kart zemininde duran kullanımlar için) —
-     zemini var(--card) OLMAYAN bir sarmalayıcı (ör. sayfa zemininde duran document-chain.tsx) kendi
-     --scroll-fade-bg'ini enjekte eder, aksi halde soldurma maskesi zeminle eşleşmeyip görünmez kalır
-     (Tur 4 P2 bulgusu: /satis/siparisler/[id] içinde açık temada --card beyaz, --background #fafafa). */
+     sayfa zemininde duran bir sarmalayıcı (ör. document-chain.tsx) var(--background) verir; koyu
+     temada ikisi farklı ton olduğundan aksi halde soldurma maskesi zeminle eşleşmez. */
   background-repeat: no-repeat;
   background-color: var(--scroll-fade-bg, var(--card));
   background-image:
@@ -410,23 +410,14 @@
   }
 }
 
-/* Şeffaflık azaltma: materyaller yarı opak değil, neredeyse düz zemin olur (blur kalkar) */
-@media (prefers-reduced-transparency: reduce) {
-  .material,
-  .material-thick {
-    background-color: var(--popover);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 @media (prefers-contrast: more) {
   :root {
-    --border: oklch(0 0 0 / 28%);
-    --input: oklch(0 0 0 / 40%);
+    --border: oklch(0.7 0.006 286);
+    --input: oklch(0.6 0.008 286);
   }
   .dark {
-    --border: oklch(1 0 0 / 36%);
-    --input: oklch(1 0 0 / 46%);
+    --border: oklch(0.52 0.005 286);
+    --input: oklch(0.6 0.006 286);
   }
 }
 
@@ -435,5 +426,5 @@
   @apply px-2 py-1.5 text-[12px] font-medium text-muted-foreground;
 }
 [data-sonner-toaster] {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }

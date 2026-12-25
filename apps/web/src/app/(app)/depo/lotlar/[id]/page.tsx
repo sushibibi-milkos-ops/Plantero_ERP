@@ -94,14 +94,14 @@ export default async function LotDetailPage({ params }: { params: Promise<{ id: 
               // görünümü değiştirmeden (md:my-0 md:min-h-0) mobilde dokunma alanını büyütür.
               <Link
                 href={`/depo/mal-kabul/${originReceipt.id}`}
-                className="code -my-3 inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline md:my-0 md:min-h-0"
+                className="code link -my-3 inline-flex min-h-11 items-center md:my-0 md:min-h-0"
               >
                 {originReceipt.docNo}
               </Link>
             ) : originWorkOrder ? (
               <Link
                 href={`/uretim/is-emirleri/${originWorkOrder.id}`}
-                className="code -my-3 inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline md:my-0 md:min-h-0"
+                className="code link -my-3 inline-flex min-h-11 items-center md:my-0 md:min-h-0"
               >
                 {originWorkOrder.docNo}
               </Link>
@@ -219,7 +219,7 @@ export default async function LotDetailPage({ params }: { params: Promise<{ id: 
               yüksekliğine sıkışıyordu. */}
           <Link
             href={`/kalite/izlenebilirlik?lot=${lot.id}`}
-            className="-my-3 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-2 md:my-0 md:min-h-0"
+            className="link -my-3 inline-flex min-h-11 items-center text-sm md:my-0 md:min-h-0"
           >
             Kalite modülünde detaylı izlenebilirlik / geri çağırma simülasyonu →
           </Link>

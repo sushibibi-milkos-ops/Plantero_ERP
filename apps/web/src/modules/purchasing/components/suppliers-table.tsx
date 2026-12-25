@@ -142,7 +142,7 @@ export function SuppliersTable({ suppliers, canManageWhitelist }: { suppliers: S
  * `data-[state=checked]:bg-primary`e SABİTLİ — bu bileşenin `className` prop'u yalnızca KÖK
  * (`SwitchPrimitive.Root`, dokunma hedefi) sınıflarına karışır, görsel izi (iç `<span>`) hiçbir
  * dışarıdan sınıfla ezilemez (kural 2: paylaşılan dosya değiştirilemez). Bu sütunda AYNI anda 6
- * anahtar görünür oluyor — hepsi doygun primary basınca ekranın "tek eylem = tek vurgu rengi"
+ * anahtar görünür oluyor — hepsi dolu primary basınca ekranın "tek eylem = tek vurgu rengi"
  * kuralını (kardeş rotalarda ölçülen primary-arka-planlı eleman sayısı = 1) kırıyor, vurgu rengi
  * bir EYLEM değil bir VERİ DURUMU taşımaya başlıyor. Çözüm: Radix'in çıplak `Switch` primitifi
  * doğrudan bu modülden içe aktarılıp (paylaşılan sarmalayıcı ATLANARAK, hiçbir shell dosyası

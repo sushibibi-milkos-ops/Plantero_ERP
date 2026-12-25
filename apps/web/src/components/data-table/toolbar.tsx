@@ -23,7 +23,7 @@ const TONE_DOT: Record<string, string> = {
   success: 'bg-success',
   warning: 'bg-warning',
   danger: 'bg-destructive',
-  primary: 'bg-primary',
+  primary: 'bg-brand',
 };
 
 export function DataTableToolbar<TData>({

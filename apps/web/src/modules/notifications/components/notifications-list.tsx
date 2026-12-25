@@ -87,7 +87,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             role="tab"
             aria-selected={filter === 'all'}
             onClick={() => setFilter('all')}
-            className={cn('h-11 rounded-md px-3 text-[13px] font-medium transition-colors md:h-8', filter === 'all' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
+            className={cn('h-11 rounded-md px-3 text-[13px] font-medium transition-colors md:h-8', filter === 'all' ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}
           >
             Tümü <span className="tabular-nums text-muted-foreground">({items.length})</span>
           </button>
@@ -96,7 +96,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             role="tab"
             aria-selected={filter === 'unread'}
             onClick={() => setFilter('unread')}
-            className={cn('h-11 rounded-md px-3 text-[13px] font-medium transition-colors md:h-8', filter === 'unread' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground')}
+            className={cn('h-11 rounded-md px-3 text-[13px] font-medium transition-colors md:h-8', filter === 'unread' ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}
           >
             Okunmamış <span className="tabular-nums text-muted-foreground">({unreadCount})</span>
           </button>

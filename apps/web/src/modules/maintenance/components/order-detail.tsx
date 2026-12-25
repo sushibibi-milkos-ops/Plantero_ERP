@@ -125,7 +125,7 @@ export function OrderDetailView({ detail, canExecute }: { detail: MaintenanceOrd
           // ızgarasının satır ritmine (label/value arası boşluk) sızdırmadan yapar (yalnızca dokunma
           // kutusu büyür, görünür metin konumu/satır aralığı değişmez).
           node: (
-            <Link href={`/bakim/makineler/${machine.id}`} className="-my-1.5 inline-flex min-h-11 items-center text-primary hover:underline">
+            <Link href={`/bakim/makineler/${machine.id}`} className="link -my-1.5 inline-flex min-h-11 items-center">
               {machine.code} — {machine.name}
             </Link>
           ),
@@ -138,7 +138,7 @@ export function OrderDetailView({ detail, canExecute }: { detail: MaintenanceOrd
         { label: 'Başlangıç', value: order.startedAt, node: order.startedAt ? formatDateTime(order.startedAt) : null },
         { label: 'Bitiş', value: order.finishedAt, node: order.finishedAt ? formatDateTime(order.finishedAt) : null },
         { label: 'Duruş', value: downtime, node: downtimeNode },
-        { label: 'Periyodik plan', value: plan, node: plan ? <Link href="/bakim/planlar" className="text-primary hover:underline">{plan.name}</Link> : null },
+        { label: 'Periyodik plan', value: plan, node: plan ? <Link href="/bakim/planlar" className="link">{plan.name}</Link> : null },
         { label: 'Üretim iş emri', value: workOrderDocNo, node: <span className="font-mono">{workOrderDocNo}</span> },
         { label: 'Not', value: order.note, node: order.note },
       ],
@@ -229,7 +229,7 @@ export function OrderDetailView({ detail, canExecute }: { detail: MaintenanceOrd
           <ul className="divide-y divide-border/50">
             {relatedOrders.map((o) => (
               <li key={o.id}>
-                <Link href={`/bakim/is-emirleri/${o.id}`} className="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[13px] hover:text-primary">
+                <Link href={`/bakim/is-emirleri/${o.id}`} className="-mx-1 flex min-h-11 items-center justify-between gap-2 rounded-md px-1 py-1.5 text-[13px] hover:bg-accent/40">
                   <span className="min-w-0 truncate">{o.title}</span>
                   <span className="flex shrink-0 items-center gap-2">
                     <StatusBadge status={o.status} kind="maintenance" />
@@ -255,12 +255,9 @@ export function OrderDetailView({ detail, canExecute }: { detail: MaintenanceOrd
               Parça bekliyor
             </Button>
           ) : null}
-          {/* Kriter 4 (Tur 1 P1 bakim-isemirleri-detay-01) kök neden düzeltmesi: eskiden 'İşleme al'
-              (dolu yeşil primary) yanında 'Tamamla' de KENDİ yeşil tonunu (`border-success/40 text-
-              success`) taşıyordu — aynı ekranda iki yeşil buton hangisinin birincil eylem olduğunu
-              belirsizleştiriyordu. 'Tamamla' artık nötr `outline` (ikincil eylem); yeşil yalnızca
-              gerçek birincil eylemde ('İşleme al', varsayılan buton) kalır. Kırmızı da yalnızca
-              aşağıdaki onay diyaloğunun İÇİNDEKİ onay butonunda (`ConfirmDialog destructive`). */}
+          {/* 'Tamamla' nötr `outline`: dolu düğme yalnızca birincil eylemde ('İşleme al') kalır, aksi
+              halde hangisinin birincil olduğu belirsizleşir. Kırmızı da yalnızca aşağıdaki onay
+              diyaloğunun İÇİNDEKİ onay butonunda (`ConfirmDialog destructive`). */}
           <Button variant="outline" onClick={() => setCompleteOpen(true)} disabled={pending}>
             <CheckCircle2 className="size-4" /> Tamamla
           </Button>

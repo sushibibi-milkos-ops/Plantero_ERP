@@ -24,7 +24,6 @@ export function MobileNav() {
       <nav
         aria-label="Hızlı erişim"
         className={cn(
-          // iPadOS sekme çubuğu: yarı saydam materyal (blur + doygunluk), üstte hairline.
           'material fixed inset-x-0 bottom-0 z-30 flex border-t border-border md:hidden',
           'pb-[env(safe-area-inset-bottom)]',
         )}
@@ -39,10 +38,10 @@ export function MobileNav() {
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px]',
-                active ? 'text-(--ink-primary) dark:text-primary' : 'text-muted-foreground',
+                active ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
-              <t.icon className="size-6" strokeWidth={active ? 2.1 : 1.6} />
+              <t.icon className={cn('size-6', active && 'text-brand')} strokeWidth={active ? 2.1 : 1.6} />
               {t.label}
             </Link>
           );
@@ -90,10 +89,10 @@ export function MobileNav() {
                           aria-current={navCurrent(pathname, item.href, active)}
                           className={cn(
                             'flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px]',
-                            active ? 'bg-primary/15 font-medium text-(--ink-primary) dark:text-primary' : 'text-foreground/85',
+                            active ? 'bg-accent font-medium text-foreground' : 'text-foreground/85',
                           )}
                         >
-                          <item.icon className={cn('size-[18px]', active ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.75} />
+                          <item.icon className={cn('size-[18px]', active ? 'text-brand' : 'text-muted-foreground')} strokeWidth={1.75} />
                           {item.label}
                         </Link>
                       </li>

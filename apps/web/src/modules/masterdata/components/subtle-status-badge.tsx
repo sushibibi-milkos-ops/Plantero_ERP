@@ -15,7 +15,7 @@ const TONE_TEXT = {
   warning: 'text-[oklch(0.5_0.14_70)] dark:text-warning',
   danger: 'text-destructive',
   info: 'text-info',
-  primary: 'text-primary',
+  primary: 'text-brand',
 } as const;
 
 const TONE_DOT = {
@@ -25,7 +25,7 @@ const TONE_DOT = {
   warning: 'bg-warning',
   danger: 'bg-destructive',
   info: 'bg-info',
-  primary: 'bg-primary',
+  primary: 'bg-brand',
 } as const;
 
 export type SubtleTone = keyof typeof TONE_TEXT;

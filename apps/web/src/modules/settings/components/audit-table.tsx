@@ -67,7 +67,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
           const doc = row.original.document;
           if (doc) {
             return (
-              <Link href={doc.href} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-0.5 text-[12px] text-primary hover:underline">
+              <Link href={doc.href} onClick={(e) => e.stopPropagation()} className="link inline-flex items-center gap-0.5 text-[12px]">
                 {doc.docNo} <ArrowUpRight className="size-3" />
               </Link>
             );
@@ -127,7 +127,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
                     <>
                       <dt className="text-muted-foreground">Belge</dt>
                       <dd className="text-right">
-                        <Link href={selected.document.href} className="inline-flex items-center gap-0.5 text-primary hover:underline">
+                        <Link href={selected.document.href} className="link inline-flex items-center gap-0.5">
                           {selected.document.typeLabel} {selected.document.docNo} <ArrowUpRight className="size-3" />
                         </Link>
                       </dd>

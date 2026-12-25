@@ -42,7 +42,7 @@ function Switch({
         <SwitchPrimitive.Thumb
           data-slot="switch-thumb"
           className={cn(
-            "pointer-events-none block rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.04)] ring-0 transition-transform duration-[250ms] ease-drawer group-data-[size=default]/switch:size-[27px] group-data-[size=sm]/switch:size-5 group-data-[size=default]/switch:data-[state=checked]:translate-x-[22px] group-data-[size=sm]/switch:data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-white data-[state=unchecked]:translate-x-0.5 group-data-[size=sm]/switch:data-[state=unchecked]:translate-x-0.5"
+            "pointer-events-none block rounded-full bg-white shadow-[0_2px_4px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.04)] ring-0 transition-transform duration-[250ms] ease-drawer group-data-[size=default]/switch:size-[27px] group-data-[size=sm]/switch:size-5 group-data-[size=default]/switch:data-[state=checked]:translate-x-[22px] group-data-[size=sm]/switch:data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-white dark:data-[state=checked]:bg-primary-foreground data-[state=unchecked]:translate-x-0.5 group-data-[size=sm]/switch:data-[state=unchecked]:translate-x-0.5"
           )}
         />
       </span>

@@ -26,7 +26,7 @@ describe('lib/status — ton çakışması yok', () => {
     const info = (s: string) => getStatusInfo(s, 'sales_order');
     // sent / accepted (ikisi de mavi görünüyordu)
     expect(info('sent').tone).not.toBe(info('accepted').tone);
-    // confirmed / delivered / invoiced (üçü de yeşil görünüyordu): `primary` ve `success` aynı
+    // confirmed / delivered / invoiced (üçü de yeşil görünüyordu): `primary` tonu ve `success` aynı
     // yeşil aile olduğundan (globals.css) bu üçlüden en fazla BİRİ güçlü/renkli (muted/neutral
     // dışı) ton taşıyabilir — aksi halde iki durum yine göz için aynı yeşil olur.
     const strongTones = [info('confirmed').tone, info('delivered').tone, info('invoiced').tone].filter((t) => t !== 'muted' && t !== 'neutral');

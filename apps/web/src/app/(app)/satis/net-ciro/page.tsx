@@ -64,12 +64,12 @@ export default async function NetRevenuePage({ searchParams }: { searchParams: P
         <KpiCard variant="strip" title="İadeler" value={current.returns} format="money" delta={deltas.returns ?? undefined} invertDelta />
         <KpiCard variant="strip" title="Komisyon" value={current.commission} format="money" delta={deltas.commission ?? undefined} invertDelta />
         <KpiCard variant="strip" title="Kargo kesintisi" value={current.shipping} format="money" delta={deltas.shipping ?? undefined} invertDelta />
-        {/* Vurgu artık çerçeve değil, değerin kendisinde — kardeşleriyle aynı anatomi, tek görsel sinyal (renkli rakam).
+        {/* Başlık metriği kardeşleriyle aynı anatomide, renksiz: yeşil yalnızca olumlu durum anlamı taşır.
             Tur 10 P1 satis-net-ciro-02: sayfanın başlık metriği mobil şeritte 4. sıradaydı (sol kenar
             496px, 390px viewport'un 106px dışında) — ilk boyada hiç görünmüyordu. `order-first`
             mobilde (kaydıran şeritte) ilk karta taşır; `md:order-none` masaüstünde mantıksal/DOM
             sırasını (Brüt→İadeler→Komisyon→Kargo→Net→Sipariş→Sepet) geri yükler. */}
-        <KpiCard variant="strip" title="Net ciro" value={current.netRevenue} format="money" delta={deltas.net ?? undefined} className="order-first [&_.tabular-nums]:text-primary md:order-none" />
+        <KpiCard variant="strip" title="Net ciro" value={current.netRevenue} format="money" delta={deltas.net ?? undefined} className="order-first md:order-none" />
         <KpiCard variant="strip" title="Sipariş" value={current.orderCount} format="int" delta={deltas.orderCount ?? undefined} />
         <KpiCard variant="strip" title="Ortalama sepet" value={current.avgBasket} format="money" delta={deltas.avgBasket ?? undefined} />
       </KpiStripRow>

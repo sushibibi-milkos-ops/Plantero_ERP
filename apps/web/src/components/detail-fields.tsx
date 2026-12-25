@@ -60,7 +60,7 @@ export function DetailFieldGroups({ groups, className }: { groups: DetailFieldGr
           // `DetailFieldGroups`'u kullanıyor ve düğme ~18px yükseklikte kalmıştı (44px dokunma hedefinin
           // çok altında). Aynı yastık deseni (`min-h-11 py-3` mobilde, `-mx-3 px-3` görsel hizayı bozmadan
           // dışa değil içe büyüsün diye) buraya da uygulandı — görsel yükseklik değişmedi.
-          className="-mx-3 flex min-h-11 items-center px-3 py-3 text-[13px] text-primary hover:opacity-70 md:mx-0 md:min-h-0 md:px-0 md:py-0"
+          className="link -mx-3 flex min-h-11 items-center px-3 py-3 text-[13px] md:mx-0 md:min-h-0 md:px-0 md:py-0"
         >
           {showEmpty ? 'Boş alanları gizle' : `Boş alanları göster (${hiddenCount})`}
         </button>

@@ -161,7 +161,7 @@ export function ApprovalQueue({ items }: { items: ApprovalQueueItem[] }) {
               onClick={() => setKindFilter(t.key)}
               className={cn(
                 'h-11 shrink-0 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors md:h-8',
-                kindFilter === t.key ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
+                kindFilter === t.key ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {t.label} <span className="tabular-nums text-muted-foreground">({t.count})</span>

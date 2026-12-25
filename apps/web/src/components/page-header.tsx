@@ -26,7 +26,6 @@ export function PageHeader({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           {eyebrow ? <div className="mb-0.5 text-[13px] font-medium text-muted-foreground">{eyebrow}</div> : null}
-          {/* iOS Large Title: 28px (mobil) / 32px (masaüstü), 700, -0.4px tracking (globals.css `large-title`) */}
           <h1 className="large-title line-clamp-2 break-words md:line-clamp-none md:truncate">{title}</h1>
           {/* <p> DEĞİL: yükleniyor iskeletleri description'a <Skeleton/> (bir <div>) geçiriyor —
               <div>, <p> içinde geçersiz HTML + hydration hatası üretiyordu (Tur 10 P1). Tipografi

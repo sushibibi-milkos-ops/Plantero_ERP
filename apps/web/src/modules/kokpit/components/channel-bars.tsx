@@ -4,14 +4,14 @@ import { RankBar, Row } from './shared';
 /**
  * "Bugünkü kanal satışları" çubukları — tek ölçü (net ciro) kanal bazında sıralanmış yatay çubuklar.
  * Kanal kimliği zaten satır etiketinde taşındığı için (bkz. dataviz skill "form heuristic": tek
- * serili sıralama grafiği kimlik ayrımı için kategorik renk GEREKTİRMEZ) çubuklar TEK bir nötr vurgu
- * rengiyle çizilir; en yüksek çubuk birincil renk, diğerleri aynı ailenin soluk tonu.
+ * serili sıralama grafiği kimlik ayrımı için kategorik renk GEREKTİRMEZ) çubuklar TEK bir vurgu
+ * rengiyle çizilir; en yüksek çubuk marka yeşili, diğerleri aynı ailenin soluk tonu.
  *
  * Kök neden (Tur 1 P1 kokpit-channelbar-hue-01 + kokpit-bar-anatomy-01 + kokpit-satis-green-count-01):
  * ilk çubuk `bg-primary` (yeşil, hue 152) iken diğerleri `bg-[var(--chart-2)]` (MAVİ, hue 250) idi —
  * tek serili bir sıralama grafiğinde iki ayrı renk kimliği; ayrıca 20px yükseklik tam doygun yeşille
  * ekranın en baskın yüzeyiydi. Çubuk artık `RankBar` (shared.tsx) — "Satış hunisi" ile TEK paylaşılan
- * anatomi: 8px, rounded-full, tek hue (`bg-primary` / `bg-primary/45`).
+ * anatomi: 8px, rounded-full, tek hue (`bg-brand` / `bg-brand/45`).
  *
  * Düz CSS/flex (recharts DEĞİL) — `ResponsiveContainer`'ın ilk ölçüm turu (ResizeObserver) dar/mobil
  * görünümde bazen 0 genişlikte boyandığı bir kare yakalanıyordu (grafik alanı boş, yalnızca eksen

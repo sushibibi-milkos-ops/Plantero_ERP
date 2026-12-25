@@ -39,9 +39,9 @@ Onaylananlar: üç örnek ekran, koyu ana düğme, az animasyon. Kalanlar varsay
 
 | Faz | Konu | Durum |
 | --- | --- | --- |
-| 0 | Dökümanlar ve "önce" görüntüleri | Uygulanıyor |
-| 1 | Renk, köşe, yazı ve çizgi tanımları | Bekliyor |
-| 2 | Ortak bileşenler | Bekliyor |
+| 0 | Dökümanlar ve "önce" görüntüleri | Tamam |
+| 1 | Renk, köşe, yazı ve çizgi tanımları | Tamam |
+| 2 | Ortak bileşenler | Uygulanıyor |
 | 3 | Uygulama kabuğu (menü, üst çubuk, telefon) | Bekliyor |
 | 4 | Siparişler | Bekliyor |
 | 5 | Sipariş detayı | Bekliyor |

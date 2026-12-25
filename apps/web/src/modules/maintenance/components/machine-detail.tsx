@@ -141,7 +141,7 @@ export function MachineDetailView({ detail }: { detail: MachineDetail }) {
               <ul className="divide-y divide-border/50">
                 {recentOrders.map((o) => (
                   <li key={o.id}>
-                    <Link href={`/bakim/is-emirleri/${o.id}`} className="flex min-h-11 flex-col justify-center gap-1 py-1.5 text-[13px] hover:text-primary">
+                    <Link href={`/bakim/is-emirleri/${o.id}`} className="-mx-1 flex min-h-11 flex-col justify-center gap-1 rounded-md px-1 py-1.5 text-[13px] hover:bg-accent/40">
                       <span className="min-w-0 truncate">{o.title}</span>
                       <span className="flex items-center gap-2">
                         <StatusBadge status={o.status} kind="maintenance" />

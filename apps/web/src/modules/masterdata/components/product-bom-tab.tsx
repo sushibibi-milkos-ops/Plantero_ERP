@@ -115,7 +115,7 @@ export function ProductBomTab({
                       <MoneyCell value={unitCosts[b.id] ?? '0'} muted />
                     </td>
                     <td className="px-3 text-right">
-                      <Link href={`/ana-veri/receteler/${b.id}`} className="inline-flex items-center gap-1 text-[12px] text-primary hover:underline">
+                      <Link href={`/ana-veri/receteler/${b.id}`} className="link inline-flex items-center gap-1 text-[12px]">
                         Aç <ArrowRight className="size-3" />
                       </Link>
                     </td>

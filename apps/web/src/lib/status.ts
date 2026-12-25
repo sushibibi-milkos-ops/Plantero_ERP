@@ -95,8 +95,8 @@ const GENERIC: Record<string, StatusInfo> = {
 const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
   // Yaşam döngüsü boyunca monoton ilerleyen, çakışmayan bir ton skalası: her ton (muted/neutral
   // hariç) yalnızca BİR durumda kullanılır — aynı sütunda iki durum asla aynı renkte görünmez
-  // (bkz. status.test.ts). NOT: `primary` ve `success` token'ları aynı yeşil aile (globals.css'te
-  // ikisi de hue 152) olduğundan "farklı ton" olsalar da göz için neredeyse ayırt edilemezler —
+  // (bkz. status.test.ts). NOT: `primary` tonu (`--brand` basar) ve `success` aynı yeşil aile
+  // (globals.css'te ikisi de hue 152) olduğundan "farklı ton" olsalar da göz için neredeyse ayırt edilemezler —
   // bu yüzden ikisi asla aynı kind içinde birlikte kullanılmaz (yalnızca `delivered` yeşili taşır).
   // draft/sent/confirmed/invoiced/closed/lost "sessiz" gri ailesinde (muted/neutral, tekrar
   // serbest — henüz fiziksel bir şey olmamış ya da idari/kapanış durumları); accepted (mavi),
@@ -211,7 +211,7 @@ const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
   // Tur 20 P1 bulgusu (/satin-alma/siparisler): bu kind'de `success` (yeşil) üç ayrı durumda
   // (approved/received/invoiced) kullanılıyordu — gerçek veride siparişlerin büyük çoğunluğu er ya
   // da geç 'invoiced'e ulaştığından bir liste ekranının satırlarının ~%85'i aynı yeşil dolgu
-  // basıyordu. Bu yeşil aynı zamanda `--primary` (logo, birincil buton, aktif menü) ile aynı renk
+  // basıyordu. Bu yeşil aynı zamanda `--brand` (logo, aktif menü ikonu) ile aynı renk
   // ailesi (globals.css hue 152) olduğundan hem "marka" hem "bitti" anlamını taşıyıp, gerçekten
   // aksiyon isteyen satırları (Onay bekliyor/warning, Tedarikçiye gönderildi/info) yeşil duvarın
   // içinde görünmez kılıyordu (kriter 4 ihlali: "yeşil yalnızca başarı/vurgu ikisinden biri").

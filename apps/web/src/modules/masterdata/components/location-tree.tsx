@@ -27,7 +27,7 @@ import type { LocationTreeNode } from '@plantero/core';
 // gövde (bg-muted/40 + text-foreground/80) paylaşır; anlam yalnızca 6px'lik renkli noktadadır.
 //
 // Tur 11 P1 bulgusu (ana-veri-depolar-04): 'production' burada `bg-success` (yeşil) — yeşil aynı
-// zamanda markanın vurgu/birincil eylem rengi (`--primary` ve `--success` `globals.css`'te aynı hue
+// zamanda markanın rengi (`--brand` ve `--success` `globals.css`'te aynı hue
 // 152'yi paylaşır). Depo kullanım tipi bir başarı durumu değil; artık `bg-info` (mavi) kullanır —
 // mevcut paletten, success/primary DIŞINDA, `transit` ile aynı hue olsa da (quarantine/inventory_loss
 // de zaten aynı amber'ı paylaşıyor, bu modülde önceden de kabul edilmiş bir örüntü) anlam yeşilin tek

@@ -60,8 +60,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          // iPadOS sayfası/yan paneli: yarı saydam kalın materyal (blur), yuvarlak köşe, hairline kenar +
-          // büyük yumuşak gölge. Açılış 350ms spring-benzeri eğri (ease-drawer), kapanış 250ms.
+          // Yan panel: düz opak yüzey, yumuşak gölge. Açılış 350ms spring-benzeri eğri (ease-drawer), kapanış 250ms.
           // Giriş ve çıkış AYNI yoldan (slide-in-from-X / slide-out-to-X).
           "material-thick fixed z-50 flex flex-col gap-4 overscroll-contain text-popover-foreground shadow-lg transition ease-drawer data-[state=closed]:animate-out data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:duration-350",
           side === "right" &&

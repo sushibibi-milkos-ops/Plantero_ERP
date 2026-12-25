@@ -4,9 +4,8 @@ import { Providers } from './providers';
 import './globals.css';
 
 /**
- * Yazı tipleri: Apple cihazlarda SF Pro (sistem yığını, globals.css `--font-sans`); diğer platformlarda
- * Inter yedeği next/font ile derleme zamanında indirilir ve self-host edilir.
- * Ağ yoksa `fallback` yığını (system-ui / ui-monospace) devreye girer;
+ * Yazı tipleri: her cihazda Inter (globals.css `--font-sans`); next/font derleme zamanında indirir
+ * ve self-host eder. Ağ yoksa `fallback` yığını (system-ui / ui-monospace) devreye girer;
  * `adjustFontFallback` metrikleri eşleyerek düzen kaymasını önler.
  */
 const inter = Inter({
@@ -36,8 +35,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f2f2f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#171718' },
   ],
 };
 

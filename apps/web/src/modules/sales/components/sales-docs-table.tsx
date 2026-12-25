@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import type { SalesDocRow } from '../queries';
 
 /**
- * Teslim + fatura ilerlemesini tek dar sütunda gösterir: iki nokta aynı tonda (bg-primary),
+ * Teslim + fatura ilerlemesini tek dar sütunda gösterir: iki nokta aynı tonda (bg-brand),
  * farkı konum (sol=teslim, sağ=fatura) verir — iki ayrı renk yerine tek kavram/tek dil.
  * %100 → dolu, %0 → boş halka, ara değer → yarı dolu halka; gerçek yüzde title'da.
  */
@@ -23,8 +23,8 @@ function ProgressDot({ pct, label }: { pct: number; label: string }) {
       aria-label={`${label === 'T' ? 'Teslim' : 'Fatura'}: yüzde ${pct}`}
       className={cn(
         'grid size-[18px] shrink-0 place-items-center rounded-full text-[11px] font-semibold tabular-nums',
-        state === 'full' && 'bg-primary text-primary-foreground',
-        state === 'partial' && 'border border-primary text-primary',
+        state === 'full' && 'bg-brand text-brand-foreground',
+        state === 'partial' && 'border border-brand text-brand',
         state === 'empty' && 'border border-border text-muted-foreground/40',
       )}
     >
