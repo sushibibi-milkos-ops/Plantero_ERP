@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import type Decimal from 'decimal.js';
 import {
   bankAccounts, bankStatementImports, bankTransactions, reconciliationMatches, reconciliationLearnings,
@@ -63,7 +63,20 @@ export type ImportStatementInput = {
   lines: BankTxLineInput[];
 };
 
-export type ImportStatementResult = { importId: string; importedCount: number; duplicateCount: number };
+export type ImportStatementResult = {
+  importId: string;
+  importedCount: number;
+  duplicateCount: number;
+  /** Kapanış bakiyesi vardı ama daha yeni bir ekstre olduğu için hesaba yazılmadı */
+  balanceSkipped: boolean;
+};
+
+/** Ekstre kapanış gününün Istanbul sonu (UTC+3, yaz saati yok); gün henüz bitmediyse şu an. */
+function statementBalanceDate(periodEnd: string | Date | null | undefined, now: Date): Date {
+  if (!periodEnd) return now;
+  const endOfDay = new Date(`${businessDate(periodEnd)}T23:59:59.999+03:00`);
+  return endOfDay < now ? endOfDay : now;
+}
 
 /** Ekstre içe aktarır; `externalRef` ile çift kayıt önlenir (bank_transactions_ext_uq). */
 export async function importStatement(tx: DbOrTx, input: ImportStatementInput, ctx: ActorCtx): Promise<ImportStatementResult> {
@@ -124,10 +137,31 @@ export async function importStatement(tx: DbOrTx, input: ImportStatementInput, c
   }
 
   await tx.update(bankStatementImports).set({ importedCount, duplicateCount }).where(eq(bankStatementImports.id, importId));
+  let balanceSkipped = false;
   if (input.closingBalance) {
-    await tx.update(bankAccounts).set({ statementBalance: toDb(input.closingBalance), statementBalanceAt: new Date(), lastSyncedAt: new Date() }).where(eq(bankAccounts.id, account.id));
+    // I66 ile aynı sıralama. Veritabanında sorulur ki `created_at::date` denetimle aynı saat diliminde hesaplansın.
+    // Son anahtar: aynı transaction'daki yüklemelerin `created_at`'i eşittir, o durumda bu yükleme kazanır.
+    const [latest] = await tx
+      .select({ id: bankStatementImports.id })
+      .from(bankStatementImports)
+      .where(and(eq(bankStatementImports.bankAccountId, account.id), isNotNull(bankStatementImports.closingBalance)))
+      .orderBy(
+        sql`coalesce(${bankStatementImports.periodEnd}, ${bankStatementImports.createdAt}::date) desc`,
+        desc(bankStatementImports.createdAt),
+        sql`(${bankStatementImports.id} = ${importId}) desc`,
+      )
+      .limit(1);
+    balanceSkipped = latest!.id !== importId;
+    const now = new Date();
+    await tx
+      .update(bankAccounts)
+      .set({
+        lastSyncedAt: now,
+        ...(balanceSkipped ? {} : { statementBalance: toDb(input.closingBalance), statementBalanceAt: statementBalanceDate(input.periodEnd, now) }),
+      })
+      .where(eq(bankAccounts.id, account.id));
   }
-  return { importId, importedCount, duplicateCount };
+  return { importId, importedCount, duplicateCount, balanceSkipped };
 }
 
 /* ------------------------------------------------------------------ */

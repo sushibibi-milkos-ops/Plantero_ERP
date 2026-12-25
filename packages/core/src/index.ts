@@ -42,6 +42,7 @@ export * from './purchasing/replenishment.js';
 export * from './purchasing/whitelist.js';
 export * from './finance/payments.js';
 export * from './finance/bankReconciliation.js';
+export * from './finance/cashPosition.js';
 export * from './finance/loans.js';
 export * from './finance/cashflow.js';
 export * from './finance/budget.js';

@@ -1,6 +1,6 @@
 import { and, eq, isNotNull } from 'drizzle-orm';
-import { bankAccounts, cashflowLines, db, fixedExpenses, forecasts, loanInstallments } from '@plantero/db';
-import { D, type Decimal, sum, toDb, refreshActuals, SYSTEM_ACTOR } from '@plantero/core';
+import { cashflowLines, db, fixedExpenses, forecasts, loanInstallments } from '@plantero/db';
+import { D, type Decimal, sum, toDb, getCashPosition, refreshActuals, SYSTEM_ACTOR } from '@plantero/core';
 import { forecastCash, type SalesHistoryPoint } from '@plantero/ai';
 
 /**
@@ -33,8 +33,11 @@ export async function runCashflowRecompute(): Promise<Record<string, unknown>> {
     return { skipped: true, reason: 'Yeterli gerçekleşen nakit akışı verisi yok (cashflow_lines.actual_net_cashflow)', historyPoints: history.length, refreshed };
   }
 
-  const accounts = await db.select({ balance: bankAccounts.statementBalance }).from(bankAccounts).where(eq(bankAccounts.isActive, true));
-  const currentBalance = toDb(sum(accounts.map((a) => a.balance)));
+  const { total: currentBalance } = await getCashPosition(db);
+  if (currentBalance === null) {
+    console.warn('[worker] cashflow-recompute: banka bakiyesi girilmemiş, nakit tahmini atlandı.');
+    return { skipped: true, reason: 'Banka bakiyesi girilmemiş (bank_accounts.statement_balance_at)', refreshed };
+  }
 
   const activeExpenses = await db.select({ monthlyAmount: fixedExpenses.monthlyAmount }).from(fixedExpenses).where(eq(fixedExpenses.isActive, true));
   const fixedMonthlyExpenses = toDb(sum(activeExpenses.map((e) => e.monthlyAmount)));

@@ -180,6 +180,8 @@ export const importBankStatementAction = withAudit('accounting.importStatement',
 
   const result = await db.transaction((tx) => importStatement(tx, {
     bankAccountId: input.bankAccountId, source: input.source, lines: parsedForImport,
+    periodStart: mt940?.openingBalance.date ?? null,
+    periodEnd: mt940?.closingBalance.date ?? null,
     openingBalance: mt940 ? signedBalance(mt940.openingBalance) : null,
     closingBalance: mt940 ? signedBalance(mt940.closingBalance) : null,
   }, user.actor));

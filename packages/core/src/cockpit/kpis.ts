@@ -15,6 +15,7 @@ import { D, ZERO, toDb, sum, type Decimal } from '../money.js';
 import { businessDate, addDays } from '../dates.js';
 import { getExpiryBuckets, type ExpiryBuckets } from '../stock/expiry.js';
 import { findDueInvoices, type DueInvoiceRow } from '../finance/dunning.js';
+import { summarizeCashPosition } from '../finance/cashPosition.js';
 import { getBreakEven, periodAtOffset, type BreakEvenResult, type Scenario } from '../finance/cashflow.js';
 import { computeLineOeeForDay } from '../production/yield.js';
 import { getDailyChannelRevenue, sumRevenue, REVENUE_ORDER_STATUSES, type DailyChannelRevenueRow } from '../sales/revenue.js';
@@ -95,11 +96,9 @@ export async function getBankSummary(tx: DbOrTx): Promise<BankSummary> {
     id: r.id, code: r.code, bankName: r.bankName, currency: r.currency, accountCode: r.accountCode,
     statementBalance: toDb(D(r.statementBalance)), statementBalanceAt: r.statementBalanceAt ? r.statementBalanceAt.toISOString() : null,
   }));
-  // Yalnızca TRY hesaplar toplanır — dövizli hesabı TL'ye çevirmek için o anki kur gerekir, kokpit
-  // kartı bunu kur tablosuna gitmeden yapmaz (yanlış/güncel-olmayan bir TL toplamı vermektense
-  // dövizli hesapları toplam dışında bırakıp kendi kartlarında göstermek daha dürüst).
-  const totalTry = sum(accounts.filter((a) => a.currency === 'TRY').map((a) => D(a.statementBalance)));
-  return { accounts, totalTry: toDb(totalTry) };
+  // Toplam kuralı (yalnızca TL; döviz için güncel kur gerekir) nakit akışıyla ortaktır. Bu kartın
+  // sözleşmesi metin döndürdüğünden hiç bakiye bilinmiyorsa 0 yazılır.
+  return { accounts, totalTry: summarizeCashPosition(rows).total ?? toDb(0) };
 }
 
 /* ------------------------------------------------------------------ */
