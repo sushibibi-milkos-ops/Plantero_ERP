@@ -189,14 +189,14 @@ export function SalesDashboardView({ data }: { data: SalesCards }) {
                       </div>
                       <div className="flex min-w-0 items-center justify-between gap-3">
                         <span className="min-w-0 flex-1 truncate">{o.partnerName} <span className="text-muted-foreground">· {o.channelName}</span></span>
-                        <MoneyCell value={o.netRevenue} className="shrink-0" />
+                        <MoneyCell value={o.netRevenue} currency={o.currency} className="shrink-0" />
                       </div>
                     </div>
                     <div className="hidden h-10 min-w-0 items-center gap-3 px-4 @min-[1024px]:flex">
                       <span className="w-20 shrink-0 text-xs text-muted-foreground tabular-nums">{formatDate(new Date(`${o.orderDate}T00:00:00Z`))}</span>
                       <span className="w-28 shrink-0 truncate font-mono text-xs">{o.docNo}</span>
                       <span className="min-w-0 flex-1 truncate">{o.partnerName} <span className="text-muted-foreground">· {o.channelName}</span></span>
-                      <MoneyCell value={o.netRevenue} className="w-28 shrink-0" />
+                      <MoneyCell value={o.netRevenue} currency={o.currency} className="w-28 shrink-0" />
                       <span className="flex w-32 shrink-0 justify-end"><StatusBadge status={o.status} kind="sales_order" /></span>
                     </div>
                   </RowLink>

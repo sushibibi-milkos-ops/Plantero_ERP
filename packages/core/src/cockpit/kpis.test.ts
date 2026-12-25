@@ -4,7 +4,7 @@ import {
   db,
   bankAccounts, productionLines, workOrders, products, reorderRules,
   purchaseOrders, reconciliationMatches, stockCounts, dunningActions, vatPeriods, cashflowLines,
-  opportunities, opportunityStages, salesOrders, salesChannels, machines, downtimes, supplierScores,
+  opportunities, opportunityStages, salesOrders, salesOrderLines, salesChannels, machines, downtimes, supplierScores,
   qcChecks, receipts, deliveries,
 } from '@plantero/db';
 import { withRollback, seedBase, suffix } from '../__tests__/helpers.js';
@@ -242,6 +242,24 @@ describe('cockpit/kpis — getSalesCards', () => {
       .where(and(eq(salesOrders.docType, 'order'), eq(salesOrders.orderDate, today), inArray(salesOrders.status, ['confirmed', 'partially_delivered', 'delivered', 'invoiced', 'closed'])));
     const result = await getSalesCards(db);
     expect(result.todayOrders).toBe(Number(row?.n ?? 0));
+  });
+
+  it('dövizli sipariş: en çok satanlar KDV hariç TL ile sıralanır, son siparişler kendi para birimini taşır', async () => {
+    await withRollback(async (tx) => {
+      const b = await seedBase(tx);
+      const [channel] = await tx.select().from(salesChannels).limit(1);
+      const docNo = `SO-TEST-${suffix()}`;
+      const [order] = await tx.insert(salesOrders).values({
+        docType: 'order', docNo, status: 'confirmed', partnerId: b.customer.id, channelId: channel!.id, warehouseId: b.wh.id, orderDate: businessDate(new Date()),
+        currency: 'EUR', exchangeRate: '40', subtotal: '1000000', vatTotal: '10000', grandTotal: '1010000', netRevenue: '1000000',
+      }).returning();
+      await tx.insert(salesOrderLines).values({
+        orderId: order!.id, productId: b.finished.id, description: 'Test', qty: '10', uomId: b.finished.uomId, unitPrice: '100000', lineSubtotal: '1000000', lineVat: '10000', lineTotal: '1010000',
+      });
+      const result = await getSalesCards(tx);
+      expect(result.top5Products[0]).toMatchObject({ productId: b.finished.id, revenue: '40000000.0000' });
+      expect(result.recentOrders.find((o) => o.docNo === docNo)).toMatchObject({ currency: 'EUR', netRevenue: '1000000.0000' });
+    });
   });
 });
 

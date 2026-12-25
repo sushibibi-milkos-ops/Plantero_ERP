@@ -508,7 +508,7 @@ export async function getFinanceCards(tx: DbOrTx, opts: { today?: string } = {})
 
 export type FunnelStageRow = { stageCode: string; stageName: string; count: number; amount: string };
 export type TopProductRow = { productId: string; sku: string; name: string; qty: string; uomCode: string; revenue: string };
-export type RecentOrderRow = { id: string; docNo: string; status: string; partnerName: string; channelName: string; netRevenue: string; orderDate: string };
+export type RecentOrderRow = { id: string; docNo: string; status: string; partnerName: string; channelName: string; /** Siparişin kendi para biriminde */ netRevenue: string; currency: string; orderDate: string };
 
 export type SalesCards = {
   funnel: FunnelStageRow[];
@@ -526,6 +526,8 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
   const today = businessDate(new Date());
   const from30 = addDays(today, -29);
   const from14 = addDays(today, -13);
+  // Ciro hesabıyla aynı: KDV hariç, siparişin kuruyla TL
+  const productRevenue = sql<string>`coalesce(sum(round(${salesOrderLines.lineSubtotal}::numeric * ${salesOrders.exchangeRate}::numeric, 4)), 0)`;
 
   const [funnelRows, channelToday, topRows, recentRows] = await Promise.all([
     tx
@@ -538,7 +540,7 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
     tx
       .select({
         productId: products.id, sku: products.sku, name: products.name, uomCode: uoms.code,
-        qty: sql<string>`coalesce(sum(${salesOrderLines.qty}), 0)`, revenue: sql<string>`coalesce(sum(${salesOrderLines.lineTotal}), 0)`,
+        qty: sql<string>`coalesce(sum(${salesOrderLines.qty}), 0)`, revenue: productRevenue,
       })
       .from(salesOrderLines)
       .innerJoin(salesOrders, eq(salesOrders.id, salesOrderLines.orderId))
@@ -546,10 +548,10 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
       .innerJoin(uoms, eq(uoms.id, products.uomId))
       .where(and(eq(salesOrders.docType, 'order'), inArray(salesOrders.status, REVENUE_ORDER_STATUSES), gte(salesOrders.orderDate, from30), lte(salesOrders.orderDate, today)))
       .groupBy(products.id, products.sku, products.name, uoms.code)
-      .orderBy(desc(sql`sum(${salesOrderLines.lineTotal})`))
+      .orderBy(desc(productRevenue))
       .limit(5),
     tx
-      .select({ id: salesOrders.id, docNo: salesOrders.docNo, status: salesOrders.status, partnerName: partners.name, channelName: salesChannels.name, netRevenue: salesOrders.netRevenue, orderDate: salesOrders.orderDate })
+      .select({ id: salesOrders.id, docNo: salesOrders.docNo, status: salesOrders.status, partnerName: partners.name, channelName: salesChannels.name, netRevenue: salesOrders.netRevenue, currency: salesOrders.currency, orderDate: salesOrders.orderDate })
       .from(salesOrders)
       .innerJoin(partners, eq(partners.id, salesOrders.partnerId))
       .innerJoin(salesChannels, eq(salesChannels.id, salesOrders.channelId))
@@ -563,7 +565,7 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
     todayOrders: channelToday.rows.reduce((n, r) => n + r.orderCount, 0),
     channelToday,
     top5Products: topRows.map((r) => ({ productId: r.productId, sku: r.sku, name: r.name, qty: toDb(D(r.qty)), uomCode: r.uomCode, revenue: toDb(D(r.revenue)) })),
-    recentOrders: recentRows.map((r) => ({ id: r.id, docNo: r.docNo, status: r.status, partnerName: r.partnerName, channelName: r.channelName, netRevenue: toDb(D(r.netRevenue)), orderDate: r.orderDate })),
+    recentOrders: recentRows.map((r) => ({ id: r.id, docNo: r.docNo, status: r.status, partnerName: r.partnerName, channelName: r.channelName, netRevenue: toDb(D(r.netRevenue)), currency: r.currency, orderDate: r.orderDate })),
   };
 }
 
