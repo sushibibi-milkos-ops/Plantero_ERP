@@ -1,5 +1,7 @@
 # Proje Durumu — Aşama 1-4 kapanış (07.09.2026)
 
+> **Ürün adı:** ResanPro — *Resource Planning Pro* (kullanıcı tanımı, 25.12.2026). Marka: Plantero kelime markası, geliştirici: Bigetaş Biyoteknoloji A.Ş.
+
 Dört aşamanın tamamı üç kritik döngüsünden (görsel, QA, veri) yeşil geçti; kapanış kapısı `scripts/gate.sh "." <logdir>` ile üretim derlemesi üzerinde koşuldu.
 
 ## Kapanış kapısı sonucu (07.09.2026 13:45 UTC)

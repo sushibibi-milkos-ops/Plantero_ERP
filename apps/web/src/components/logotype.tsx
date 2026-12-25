@@ -43,3 +43,5 @@ export function Logotype({
 
 /** Yazılımın ürün adı (şirket markası Plantero'dan ayrı). */
 export const PRODUCT_NAME = 'ResanPro';
+/** Ürün adının açılımı — kullanıcı tanımı: Resource Planning Pro */
+export const PRODUCT_TAGLINE = 'Resource Planning Pro';
