@@ -275,12 +275,25 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     expect(Number(ctx.partnerBalanceAfterInvoice)).toBeCloseTo(Number(ctx.partnerBalanceBeforeInvoice) + Number(ctx.invoiceGrandTotal), 2);
   });
 
-  test('Adım 2 — faturada "e-Fatura gönder": sandbox accepted, UUID + GİB no görünür', async () => {
+  test('Adım 2 — faturada "e-Fatura gönder": sandbox accepted, UUID + GİB no görünür, ikinci kez gönderilemez', async ({ browser }) => {
     await page.goto(`/muhasebe/faturalar/${ctx.invoiceId}`);
     await expect(page.getByRole('heading', { level: 1, name: ctx.invoiceDocNo! })).toBeVisible();
 
-    await page.getByRole('button', { name: 'e-Fatura gönder' }).click();
+    // Gönderimden önce açılmış ikinci sekme: düğme orada kalır, ikinci gönderimi sunucu reddetmeli
+    const staleContext = await browser.newContext({ storageState: await page.context().storageState() });
+    const staleTab = await staleContext.newPage();
+    await staleTab.goto(`/muhasebe/faturalar/${ctx.invoiceId}`, { waitUntil: 'networkidle' });
+
+    const sendButton = page.getByRole('button', { name: 'e-Fatura gönder' });
+    await sendButton.click();
     await expect(page.getByText(/e-Belge gönderildi/)).toBeVisible({ timeout: 15_000 });
+    await expect(sendButton).toHaveCount(0);
+
+    const sentAt = psqlOne(`select e_invoice_sent_at from invoices where id = '${ctx.invoiceId}'`);
+    await staleTab.getByRole('button', { name: 'e-Fatura gönder' }).click();
+    await expect(staleTab.getByText('Bu fatura için e-belge zaten gönderildi.')).toBeVisible({ timeout: 15_000 });
+    expect(psqlOne(`select e_invoice_sent_at from invoices where id = '${ctx.invoiceId}'`)).toBe(sentAt);
+    await staleContext.close();
 
     await expect(page.getByText('e-Belge', { exact: true }).first()).toBeVisible();
     const uuidRow = psqlRows(`select e_invoice_status, e_invoice_uuid, e_invoice_no, e_invoice_type from invoices where id = '${ctx.invoiceId}'`)[0]!;

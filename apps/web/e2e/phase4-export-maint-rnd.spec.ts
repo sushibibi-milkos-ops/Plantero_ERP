@@ -1176,7 +1176,8 @@ test.describe('Kokpit KPI doğrulama (phase4)', () => {
   test('admin: "Bugün", "Banka", "Geciken alacak", "Break-even\'a uzaklık", "SKT riski" bölümleri görünür ve rakamlar makul (0 veya pozitif)', async ({ page }) => {
     await loginAs(page, 'admin', '/kokpit');
     for (const title of ['Bugünkü net ciro', 'Banka', 'Geciken alacak', "Break-even'a uzaklık", 'SKT riski', 'Kritik stok']) {
-      await expect(page.getByText(title, { exact: true }).first()).toBeVisible({ timeout: 10_000 });
+      // `main`: "Banka" kenar çubuğunun kapalı Finans başlığında da (gizli) bulunur
+      await expect(page.getByRole('main').getByText(title, { exact: true }).first()).toBeVisible({ timeout: 10_000 });
     }
 
     // `getBankSummary` (packages/core/src/cockpit/kpis.ts) tanımıyla birebir: yalnızca aktif TRY

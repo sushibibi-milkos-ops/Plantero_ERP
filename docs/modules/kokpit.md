@@ -1,4 +1,6 @@
-# Modül: Kokpit (cockpit)
+# Modül: Ana Sayfa (cockpit)
+
+Ekrandaki adı Ana Sayfa'dır. Kodda ve adreste eski `kokpit` adı kalır.
 
 Route `/kokpit`, izin `cockpit.view` (rol bazlı içerik), web `apps/web/src/modules/cockpit/**`, core `packages/core/src/cockpit/kpis.ts`.
 

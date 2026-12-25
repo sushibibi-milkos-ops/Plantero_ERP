@@ -1,6 +1,6 @@
 # 01 Menü ve riskli davranışlar
 
-**Durum:** Uygulanıyor. Plan 24 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
+**Durum:** Denemede, kullanıcının tarayıcı ve telefon denemesi bekleniyor. Plan 24 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
 
 ## Neden?
 
@@ -23,12 +23,12 @@ Onaylanan [ERP spec'inin](../plantero-erp-spec.md) ilk uygulama adımı. Bugün 
 
 | Faz | Konu | Durum |
 | --- | --- | --- |
-| 1 | KDV kapanışını durdur | Kod tamam |
-| 2 | Toplu e-Fatura gönderimini kapat | Kod tamam |
-| 3 | Finans yetkileri | Kod tamam, yerel roller Faz 6'da güncellenecek |
-| 4 | Menü altyapısı | Kod tamam |
-| 5 | Menü görünümü ve adlar | Kod tamam |
-| 6 | Doğrulama ve kapanış | Uygulanıyor |
+| 1 | KDV kapanışını durdur | Tamam |
+| 2 | Toplu e-Fatura gönderimini kapat | Tamam |
+| 3 | Finans yetkileri | Tamam, yerel roller güncellendi |
+| 4 | Menü altyapısı | Tamam |
+| 5 | Menü görünümü ve adlar | Tamam |
+| 6 | Doğrulama ve kapanış | Kontroller geçti, kullanıcı denemesi bekleniyor |
 
 ## Faz 1: KDV kapanışını durdur
 
@@ -176,7 +176,7 @@ Mevcut stil korunur. Klasik ve iOS 3 kabukları birlikte güncellenir: `componen
 ### Faz 4 (24 Aralık 2026)
 
 - Typecheck, lint ve 98 web testi geçti. Testler her rolün menüsünü, alt çubuğunu ve giriş sayfasını, ayrıca listedeki her sayfanın izninin kendi koduyla aynı olduğunu denetliyor.
-- **Ek düzeltme:** Şifresi sıfırlanan veya pasife alınan kişinin tarayıcısı `/login` ile Ana Sayfa arasında döngüye giriyordu. Yönlendirme artık oturumu doğrulayan giriş sayfasında yapılıyor. Kod üzerinden doğrulandı, tarayıcıda Faz 6'da denenecek.
+- **Ek düzeltme:** Şifresi sıfırlanan veya pasife alınan kişinin tarayıcısı `/login` ile Ana Sayfa arasında döngüye giriyordu. Yönlendirme artık oturumu doğrulayan giriş sayfasında yapılıyor. Faz 6'da tarayıcıda da doğrulandı.
 - **Plandan fark:** Menü öğesi için hem sayfa izni hem menü koşulu aranır. Böylece özel bir rol, açamayacağı sayfayı menüde görmez.
 - **6. adıma bırakıldı:** Girişten sonra dönülecek adresin kontrolü `/\site` biçimini elemiyor, başka siteye yönlendirme için kullanılabilir. Eski bir açık, giriş yenilenirken kapatılacak.
 - **Aşama 2'ye not:** Üretim altında iki "İş Emirleri" var (üretim ve bakım). Menüye açılmadan önce adları ayrılmalı.
@@ -189,3 +189,15 @@ Mevcut stil korunur. Klasik ve iOS 3 kabukları birlikte güncellenir: `componen
 - Operatör ekranının üst çubuğunda ürün adı kaldırıldı. Logonun yanında "plantero Plantero ERP" gibi okunuyordu.
 - "Cari", tek kayıt olarak "fırsat" ve iş olarak "sevkiyat" sözcükleri bilerek kaldı. Yetki açıklamaları veri tabanında durduğu için değişmedi.
 - **6. adıma bırakıldı:** Tedarikçi listesini göremeyen satış rolü, adresini bilirse bir tedarikçinin detayını bakiyesiyle açabilir. Detay sayfası yalnızca `masterdata.view` istiyor.
+
+### Faz 6 (25 Aralık 2026)
+
+- 135 tarayıcı testinin tamamı geçti. Bunların 26'sı yeni: 8 rolün menüsü, alt çubuğu, giriş sayfası ve yetkileri (`e2e/menu-roles.spec.ts`). Testler Chrome'da çalıştı, gerçek telefon ve Safari denenmedi.
+- Veri denetiminde 67 kural geçti. OEE kuralı (I67), üretimden sonra gece işi çalışana kadar fark gösterebilir. İş çalışınca kapandı, bu adımla ilgisi yok.
+- Worker denemesinde eski KDV zamanlaması silindi, diğer dokuz zamanlama kuruldu.
+- **Yerel ortam:** Dört rol Faz 3 tablosuna göre güncellendi ve işlem geçmişine yazıldı. Bekleyen KDV zamanlaması Redis'ten silindi.
+- **Menüde düzeltilenler:** Menüde olmayan sayfada başlık seçili görünmüyordu, daraltılmış menü yenilemede açılıyordu, telefonda bulunulan sayfaya dokununca menü kapanmıyordu.
+- **Plana eklendi:** Kuyruktaki, gönderilmiş veya kabul edilmiş e-Fatura yeniden gönderilemez. Hata alan ve reddedilen gönderilebilir.
+- **Ekibe söylenmeli:** Satış, kestiği faturayı artık iptal veya iade edemez. Bunu Muhasebe, Genel Müdür veya yönetici yapar.
+- **BizimHesap canlıya bağlanmadan önce kapatılmalı:** Bağlantı koparsa ulaşmış bir fatura "hata" görünebilir ve yeniden gönderilebilir. Aynı anda gelen iki gönderim de ikisi birden geçebilir. BizimHesap'a sorulacak: aynı fatura numarası ikinci kez gönderilirse reddediliyor mu?
+- **4. adıma bırakıldı:** 375px'te müşteri hareketleri tablosu ve İşlem Geçmişi'nin tarih kutuları kesik görünüyor. Operatör ekranında İngilizce "breakdown" yazıyor.
