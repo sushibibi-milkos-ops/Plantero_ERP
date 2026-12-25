@@ -627,13 +627,13 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
 
     // "Anında" — tam sayfa navigasyonu OLMADAN (router.refresh() ile) ekrandaki kapanış nakit
     // hücresi de yeni DB değerine dönmeli.
-    const closingCashRow = page.locator('tr').filter({ has: page.getByText('DÖNEM SONU NAKİT', { exact: true }) });
+    const closingCashRow = page.locator('tr').filter({ has: page.getByText('Dönem sonu nakit', { exact: true }) });
     const closingCashCell = closingCashRow.locator('td').last();
     await expect
       .poll(async () => {
         const text = (await closingCashCell.textContent()) ?? '';
         return Number(text.replace(/[^\d,-]/g, '').replace(',', '.'));
-      }, { message: 'Ekrandaki DÖNEM SONU NAKİT hücresi yeni override sonrası DB değerine dönmeli', timeout: 10_000 })
+      }, { message: 'Ekrandaki Dönem sonu nakit hücresi yeni override sonrası DB değerine dönmeli', timeout: 10_000 })
       .toBeCloseTo(Math.round(Number(closingCashAfter)), 0);
   });
 });

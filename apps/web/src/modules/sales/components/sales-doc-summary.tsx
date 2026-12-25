@@ -1,11 +1,11 @@
 import { MoneyCell } from '@/components/money-cell';
 import { formatRate } from '@/lib/format';
-import { DocCard } from './doc-card';
+import { SectionCard } from '@/components/section-card';
 import type { salesOrders } from '@plantero/db';
 
 export function SalesDocSummary({ order, showChannelDeductions }: { order: typeof salesOrders.$inferSelect; showChannelDeductions: boolean }) {
   return (
-    <DocCard title="Özet" className="min-w-0 self-start">
+    <SectionCard title="Özet" className="min-w-0 self-start">
       <div className="p-4">
         <dl className="grid grid-cols-2 gap-y-1.5 text-[13px]">
           <dt className="text-muted-foreground">Ara toplam</dt><dd className="text-right"><MoneyCell value={order.subtotal} currency={order.currency} /></dd>
@@ -29,6 +29,6 @@ export function SalesDocSummary({ order, showChannelDeductions }: { order: typeo
         </dl>
         {order.currency !== 'TRY' ? <p className="mt-3 text-xs text-muted-foreground">Kur: 1 {order.currency} = {formatRate(order.exchangeRate)}</p> : null}
       </div>
-    </DocCard>
+    </SectionCard>
   );
 }

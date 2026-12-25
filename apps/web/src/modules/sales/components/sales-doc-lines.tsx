@@ -4,7 +4,7 @@ import { MoneyCell } from '@/components/money-cell';
 import { QtyCell } from '@/components/qty-cell';
 import { formatMoney, formatPct } from '@/lib/format';
 import { PRICE_SOURCE_LABELS } from '../labels';
-import { DocCard, DOC_TABLE_CLASS } from './doc-card';
+import { SectionCard, SECTION_TABLE_CLASS } from '@/components/section-card';
 import type { getSalesDocDetail } from '../queries';
 
 type Detail = NonNullable<Awaited<ReturnType<typeof getSalesDocDetail>>>;
@@ -17,7 +17,7 @@ export function SalesDocLines({ lines, currency, showProgress }: { lines: Detail
   return (
     // Tablo/kart seçimi ekran değil kart genişliğine bağlı: kenar çubuğu ve özet sütunu varken
     // geniş ekranda da kart dar kalabiliyor
-    <DocCard title="Satırlar" className="@container">
+    <SectionCard title="Satırlar" className="@container">
       <ul className="divide-y divide-border @xl:hidden">
         {lines.map((l) => (
           <li key={l.line.id} className="space-y-1.5 px-4 py-3">
@@ -51,7 +51,7 @@ export function SalesDocLines({ lines, currency, showProgress }: { lines: Detail
       </ul>
 
       <div className="hidden @xl:block">
-        <Table className={DOC_TABLE_CLASS}>
+        <Table className={SECTION_TABLE_CLASS}>
           <TableHeader>
             <TableRow>
               <TableHead>Ürün</TableHead>
@@ -99,6 +99,6 @@ export function SalesDocLines({ lines, currency, showProgress }: { lines: Detail
           </TableFooter>
         </Table>
       </div>
-    </DocCard>
+    </SectionCard>
   );
 }

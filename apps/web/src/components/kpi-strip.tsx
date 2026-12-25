@@ -4,10 +4,9 @@ import { KpiCard } from './kpi-card';
 
 /**
  * `KpiCard variant="strip"` için sarmalayıcı: masaüstünde tek satır + dikey hairline'lar
- * (kutulama yok — Stripe KPI blokları çerçeveli değildir), mobilde 140px'lik kartların
- * yatay kaydıran (snap) bir şeridi. Kart yüksekliği KpiCard'da sabittir (mobil 72px,
- * masaüstü 80px) — böylece 6 kartlık bir şerit 390px'te ~750px yerine tek bir ~88px'lik
- * satıra iner.
+ * (kutulama yok — Stripe KPI blokları çerçeveli değildir), mobilde küçük kartların
+ * yatay kaydıran (snap) bir şeridi — böylece 6 kartlık bir şerit 390px'te ~750px yerine tek
+ * satıra iner. Kartlar en uzun kartın boyuna gerilir.
  */
 export function KpiStripRow({ children, className }: { children: React.ReactNode; className?: string }) {
   // `divide-x` kaldırıldı: KpiCard'ın kendi masaüstü kenarlığı (`md:border-l` + `md:first:border-l-0`,

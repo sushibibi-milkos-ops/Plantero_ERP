@@ -16,6 +16,14 @@ export function formatPctFixed(v: string | number, digits = 2): string {
 }
 
 /**
+ * numeric(18,4) metnini giriş alanı biçimine çevirir: "12000.0000" → "12000", "2.5000" → "2,5".
+ * Binlik ayraç bilerek yok: varsayım alanı noktayı ondalık sayar, "12.000" 12 olarak kaydedilirdi.
+ */
+export function formatInputNumber(value: string): string {
+  return new Decimal(value).toFixed().replace('.', ',');
+}
+
+/**
  * Kriter 11 kök neden düzeltmesi (Tur 4, P1 — finans-butce-08): `/finans/butce` ekranında ay
  * tabloda/mobil kartta tam tarih ('01.01.2026' — `formatDate` gün bileşenini de basıyordu),
  * grafiğin X ekseninde ise 'MM.YYYY' ('01.2026') olarak iki farklı biçimde gösteriliyordu. Tek ay

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { requirePermission, userCan } from '@/lib/auth';
 import { getSalesDocDetail } from '@/modules/sales/queries';
 import { withChainCurrency } from '@/modules/sales/chain-currency';
-import { DocCard, DOC_TABLE_CLASS } from '@/modules/sales/components/doc-card';
+import { SectionCard, SECTION_TABLE_CLASS } from '@/components/section-card';
 import { SalesDocLines } from '@/modules/sales/components/sales-doc-lines';
 import { SalesDocSummary } from '@/modules/sales/components/sales-doc-summary';
 import { OrderActions } from '@/modules/sales/components/order-actions';
@@ -80,7 +80,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
           <SalesDocLines lines={lines} currency={order.currency} showProgress />
 
           {deliveries.length ? (
-            <DocCard title="İrsaliyeler" className="@container">
+            <SectionCard title="İrsaliyeler" className="@container">
               <ul className="divide-y divide-border @xl:hidden">
                 {deliveries.map((d) => {
                   const invoiced = invoices.some((i) => i.deliveryId === d.id);
@@ -108,7 +108,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                 })}
               </ul>
               <div className="hidden @xl:block">
-                <Table className={DOC_TABLE_CLASS}>
+                <Table className={SECTION_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Belge no</TableHead>
@@ -142,11 +142,11 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   </TableBody>
                 </Table>
               </div>
-            </DocCard>
+            </SectionCard>
           ) : null}
 
           {invoices.length ? (
-            <DocCard title="Faturalar" className="@container">
+            <SectionCard title="Faturalar" className="@container">
               {/* Altı sütun irsaliyeden geniş: tablo daha geç açılır */}
               <ul className="divide-y divide-border @2xl:hidden">
                 {invoices.map((inv) => (
@@ -168,7 +168,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                 ))}
               </ul>
               <div className="hidden @2xl:block">
-                <Table className={DOC_TABLE_CLASS}>
+                <Table className={SECTION_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Belge no</TableHead>
@@ -199,16 +199,16 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   </TableBody>
                 </Table>
               </div>
-            </DocCard>
+            </SectionCard>
           ) : null}
         </div>
         <SalesDocSummary order={order} showChannelDeductions />
       </div>
 
       {order.note ? (
-        <DocCard title="Not" className="mt-4">
+        <SectionCard title="Not" className="mt-4">
           <div className="p-4 text-sm break-words whitespace-pre-wrap text-muted-foreground">{order.note}</div>
-        </DocCard>
+        </SectionCard>
       ) : null}
     </>
   );

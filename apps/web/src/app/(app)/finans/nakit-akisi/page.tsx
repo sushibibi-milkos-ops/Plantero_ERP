@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { Lock } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { requirePermission, userCan } from '@/lib/auth';
 import { PageHeader } from '@/components/page-header';
 import { KpiCard } from '@/components/kpi-card';
 import { KpiStripRow } from '@/components/kpi-strip';
 import { D, sum } from '@plantero/core';
 import { formatDate, formatMoney } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { getCashflowPage, getAssumptions, getChannelAssumptions } from '@/modules/finance/cashflow-queries';
 import { CashflowChart } from '@/modules/finance/components/cashflow-chart';
 import { CashflowTable } from '@/modules/finance/components/cashflow-table';
@@ -37,6 +38,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
   const minLine = hasBalance ? lines.reduce((min, l) => (D(l.closingCash ?? 0).lt(min.closingCash ?? 0) ? l : min), lines[0]!) : null;
   const noBalance = 'Banka bakiyesi girilmemiş';
   const balanceHint = !hasBalance ? noBalance : cash.asOf ? `${formatDate(cash.asOf)} ekstresi` : 'tarihi bilinmiyor';
+  const canEdit = userCan(user, 'finance.manage');
 
   const accountName = (a: { bankName: string; code: string }) => `${a.bankName} (${a.code})`;
   const notes = [
@@ -47,22 +49,27 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
     cash.staleAccounts.length ? `7 günden eski bakiye: ${cash.staleAccounts.map((a) => `${accountName(a)} ${formatDate(a.balanceDate)}`).join(', ')}.` : null,
     cash.missingAccounts.length ? `Ekstre tarihi olmayan TL hesapları: ${cash.missingAccounts.map(accountName).join(', ')}.` : null,
     cash.foreignAccounts.length ? `Dahil edilmeyen dövizli hesaplar: ${cash.foreignAccounts.map((a) => `${accountName(a)} ${formatMoney(a.balance, a.currency)}`).join(', ')}.` : null,
+    canEdit ? null : 'Tabloyu düzenlemek için "Kredi, bütçe, nakit akışı yönet" yetkisi gerekir — hücreler salt okunur gösteriliyor.',
   ].filter((n): n is string => n !== null);
 
   const chartPoints = lines.map((l) => ({ period: l.period, closingCash: l.closingCash === null ? null : Number(l.closingCash), netCashflow: Number(l.netCashflow) }));
-  const canEdit = userCan(user, 'finance.manage');
 
   return (
     <>
       <PageHeader
+        // 768–1023px'te kenar çubuğu yanında eylemler başlığa yer bırakmıyor: alta iner
+        className="md:max-lg:[&>div]:flex-col"
         title="Nakit Akışı"
         description={`36 aylık projeksiyon — ${formatDate(`${lines[0]?.period}-01`)} → ${formatDate(`${lines[lines.length - 1]?.period}-01`)}${computedAt ? ` · gerçekleşen veri en son ${formatDate(computedAt)} güncellendi` : ''}`}
         actions={
-          <>
-            <ScenarioSelect scenario={scenario} />
+          // Telefonda senaryo tam satır, altında iki düğme yan yana
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+            <div className="col-span-2">
+              <ScenarioSelect scenario={scenario} />
+            </div>
             {canEdit ? <RecomputeCashflowButton scenario={scenario} /> : null}
             {canEdit ? <AssumptionsDrawer assumptions={assumptions} channels={channelAssumptions} /> : null}
-          </>
+          </div>
         }
       />
 
@@ -81,21 +88,16 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
       </KpiStripRow>
 
       {notes.length ? (
-        <ul className="mb-3 space-y-0.5 text-xs text-muted-foreground">
-          {notes.map((n) => <li key={n}>{n}</li>)}
-        </ul>
-      ) : null}
-
-      <div className="mb-4 rounded-xl border border-border/70 bg-card p-4">
-        <CashflowChart points={chartPoints} />
-      </div>
-
-      {!canEdit ? (
-        <div className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Lock className="size-3.5" />
-          Tabloyu düzenlemek için &quot;Kredi, bütçe, nakit akışı yönet&quot; yetkisi gerekir — hücreler salt okunur gösteriliyor.
+        <div className="mb-4 flex gap-2.5 rounded-lg border border-border bg-muted/40 px-4 py-3 text-[13px]">
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <ul className={cn('min-w-0 space-y-1.5 break-words', notes.length > 1 && 'list-disc pl-4 marker:text-muted-foreground')}>
+            {notes.map((n) => <li key={n}>{n}</li>)}
+          </ul>
         </div>
       ) : null}
+
+      <CashflowChart points={chartPoints} />
+
       <CashflowTable lines={lines} channels={channels} scenario={scenario} canEdit={canEdit} />
     </>
   );

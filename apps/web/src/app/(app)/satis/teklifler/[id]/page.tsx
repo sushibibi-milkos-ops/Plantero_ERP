@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requirePermission, userCan } from '@/lib/auth';
 import { getSalesDocDetail } from '@/modules/sales/queries';
 import { withChainCurrency } from '@/modules/sales/chain-currency';
-import { DocCard } from '@/modules/sales/components/doc-card';
+import { SectionCard } from '@/components/section-card';
 import { SalesDocLines } from '@/modules/sales/components/sales-doc-lines';
 import { SalesDocSummary } from '@/modules/sales/components/sales-doc-summary';
 import { QuotationActions } from '@/modules/sales/components/quotation-actions';
@@ -54,9 +54,9 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
       </div>
 
       {order.note ? (
-        <DocCard title="Not" className="mt-4">
+        <SectionCard title="Not" className="mt-4">
           <div className="p-4 text-sm break-words whitespace-pre-wrap text-muted-foreground">{order.note}</div>
-        </DocCard>
+        </SectionCard>
       ) : null}
     </>
   );

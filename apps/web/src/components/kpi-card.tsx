@@ -60,8 +60,8 @@ export function KpiCard({
   /** `onClick` ile birlikte: kart şu an seçili mi (vurgulu çerçeve) */
   active?: boolean;
   /** `card` (varsayılan): kendi çerçeveli/gölgeli kutusu — mevcut kullanım. `strip`: Stripe tarzı,
-   *  çerçevesiz/gölgesiz, sabit 80px yükseklik; masaüstünde `KpiStripRow` ile sarmalanıp dikey
-   *  hairline'larla ayrılır, mobilde kendi küçük kartına (140×72) döner (bkz. `kpi-strip.tsx`). */
+   *  çerçevesiz/gölgesiz; masaüstünde `KpiStripRow` ile sarmalanıp dikey hairline'larla ayrılır,
+   *  mobilde kendi küçük kartına döner (bkz. `kpi-strip.tsx`). */
   variant?: 'card' | 'strip';
   /** `KpiStripRow` 3 ya da daha az kart taşırken enjekte eder: masaüstünde `flex-1` yerine sabit
    *  min genişlik kullanılır — aksi halde az sayıda kart 1600px'lik şeride yayılıp aralarında
@@ -145,8 +145,7 @@ export function KpiCard({
 
   const body = isStrip ? (
     // Stripe tarzı yoğun satır: ikon yok (etiketin tek satıra sığması için alan ikona değil metne
-    // ayrılır), etiket tek satır (text-xs truncate), sabit yükseklik — bir şeritteki tüm kartlar
-    // aynı taban çizgisinde durur (Tur 2 bulgusu: 115px vs 134px karışık yükseklik).
+    // ayrılır), etiket tek satır (text-xs truncate). İpucu olmayan kart da aynı yeri ayırır.
     <>
       <div className="truncate text-[13px] font-medium text-muted-foreground">{title}</div>
       <div className="mt-1 truncate text-[22px] leading-none font-semibold tracking-[-0.4px] tabular-nums">{valueNode}</div>
@@ -194,12 +193,13 @@ export function KpiCard({
       ? [
           // Mobil: kendi küçük kartı (152×72 — 140'ta uzun başlıklar aşırı kırpılıyordu, Tur 4 P1),
           // yatay kaydırma şeridinde snap-start.
-          'h-[88px] w-[172px] shrink-0 snap-start rounded-lg border border-border bg-card px-3.5 py-2.5',
+          // Sabit yükseklik yok: ipucu alt kenara yapışıyordu. Şeritteki kartlar flex ile eşit boya gerilir.
+          'min-h-[88px] w-[172px] shrink-0 snap-start rounded-lg border border-border bg-card px-3.5 py-3',
           // Masaüstü: çerçevesiz/gölgesiz taban + SOL kenarlıkla dikey hairline (`divide-x` kaldırıldı —
           // `md:border-0` onu her zaman sıfırlıyordu, ikisi aynı anda tanımlıyken kazanan üretilen
           // CSS'in kaynak sırasına bağlıydı ve pratikte hiç ayraç görünmüyordu, Tur 4 P1 bulgusu).
           // İlk kart kenarlıksız (`md:first:border-l-0`).
-          'md:h-24 md:w-auto md:snap-align-none md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:border-border/60 md:first:border-l-0 md:bg-transparent md:px-5 md:py-3.5',
+          'md:min-h-24 md:w-auto md:snap-align-none md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:border-border/60 md:first:border-l-0 md:bg-transparent md:px-5 md:py-3.5',
           // `stripCompact`: 3 ya da daha az kart — sabit min genişlik, esnek büyümez (aksi halde
           // birkaç kart 1600px şeride yayılır). Aksi halde eskisi gibi `flex-1`.
           stripCompact ? 'md:min-w-[196px] md:shrink-0 md:flex-none md:grow-0' : 'md:flex-1 md:shrink',

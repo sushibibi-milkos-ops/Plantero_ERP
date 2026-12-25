@@ -45,7 +45,7 @@ Onaylananlar: üç örnek ekran, koyu ana düğme, az animasyon. Kalanlar varsay
 | 3 | Uygulama kabuğu (menü, üst çubuk, telefon) | Tamam |
 | 4 | Siparişler | Tamam, yön onaylandı |
 | 5 | Sipariş detayı | Tamam |
-| 6 | Nakit Akışı | Bekliyor |
+| 6 | Nakit Akışı | Tamam |
 | 7 | Animasyonlar | Bekliyor |
 | 8 | Doğrulama ve kullanıcı onayı | Bekliyor |
 
