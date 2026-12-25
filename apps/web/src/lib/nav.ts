@@ -155,6 +155,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Siparişler', href: '/satis/siparisler', icon: ShoppingCart, permission: 'sales.view', keywords: ['so', 'sipariş'] },
       { label: 'Teklifler', href: '/satis/teklifler', icon: FileText, permission: 'sales.quote', keywords: ['qt', 'teklif'] },
+      { label: 'Leadler', href: '/satis/leadler', icon: Target, permission: 'sales.view', keywords: ['lead', 'başvuru', 'numune', 'takip', 'toptan'] },
       { label: 'Fırsatlar', href: '/satis/firsatlar', icon: Target, permission: 'sales.view', keywords: ['crm', 'pipeline'] },
       { label: 'Kanallar', href: '/satis/kanallar', icon: Store, permission: 'sales.view', keywords: ['trendyol', 'hepsiburada', 'pazaryeri'] },
       { label: 'Fiyat Listeleri', href: '/satis/fiyat-listeleri', icon: BadgePercent, permission: 'sales.price' },
