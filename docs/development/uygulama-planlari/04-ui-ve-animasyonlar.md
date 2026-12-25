@@ -185,9 +185,8 @@ Kural: günde onlarca kez yapılan işte animasyon yok. Projedeki `animate` ve `
 
 ## Denemede bulunan eski sorunlar
 
-Bu adımdan önce de vardı, burada düzeltilmedi:
+Bu adımdan önce de vardı. Yeni siparişte fiyat hesaplanırken yazılan birim fiyatın kaybolması ayrıca düzeltildi, elle yazılan fiyat artık miktar değişince de korunuyor. Düzeltilmeyenler:
 
-- **Yeni sipariş:** Miktar değişince fiyat yeniden hesaplanırken yazılan birim fiyat kayboluyor. Hesap bitince yazılırsa kalıyor.
 - **Telefon menüsü:** Klavyeyle açılınca ilk odak "Çıkış yap" düğmesinde.
 - **⌘K ve telefon menüsü:** Kapanınca odak, açan düğmeye dönmüyor.
 - **Operatör ekranı:** Vardiya özetinde duruş nedeni Türkçe yerine "breakdown" görünüyor.
