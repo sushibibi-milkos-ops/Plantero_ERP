@@ -37,7 +37,7 @@ export function MobileNav() {
               data-pressable
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px]',
+                'flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
                 active ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
@@ -49,7 +49,7 @@ export function MobileNav() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px] text-muted-foreground"
+          className="flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[12px] leading-none font-medium tracking-[0.1px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <LayoutGrid className="size-6" strokeWidth={1.6} />
           Menü
@@ -57,14 +57,18 @@ export function MobileNav() {
       </nav>
 
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <SheetContent side="left" className="w-[85vw] max-w-xs gap-0 p-0 ">
-          <SheetHeader className="border-b border-border px-5 py-3.5">
+        {/* Çentik ve ana ekran göstergesi payı; `>button` kapatma düğmesidir, o da çentiğin altına iner */}
+        <SheetContent
+          side="left"
+          className="w-[85vw] max-w-xs gap-0 p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] [&>button]:mt-[env(safe-area-inset-top)]"
+        >
+          <SheetHeader className="border-b border-border py-3.5 pr-14 pl-5">
             <SheetTitle asChild>
               <div>
                 <Logotype size="sm" />
               </div>
             </SheetTitle>
-            <div className="text-[13px] text-muted-foreground">
+            <div className="text-[13px] break-words text-muted-foreground">
               {user.fullName} · {user.roles.map(roleLabel).join(', ')}
             </div>
           </SheetHeader>
@@ -73,7 +77,7 @@ export function MobileNav() {
               // Tek sayfalı bölüm başlıksızdır; üstteki listeye yapışmasın diye aynı boşluk bırakılır
               <div key={group.id} className={cn('mb-2', group.items.length === 1 && (nav[index - 1]?.items.length ?? 0) > 1 && 'pt-3')}>
                 {group.items.length > 1 ? (
-                  <div className="px-3 pt-3 pb-1 text-[12px] font-medium tracking-[0.2px] text-muted-foreground uppercase">{group.label}</div>
+                  <div className="px-3 pt-3 pb-1 text-xs font-medium text-muted-foreground">{group.label}</div>
                 ) : null}
                 <ul>
                   {group.items.map((item) => {
@@ -88,11 +92,11 @@ export function MobileNav() {
                           onClick={() => setMobileMenuOpen(false)}
                           aria-current={navCurrent(pathname, item.href, active)}
                           className={cn(
-                            'flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px]',
+                            'flex h-11 items-center gap-2.5 rounded-md px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                             active ? 'bg-accent font-medium text-foreground' : 'text-foreground/85',
                           )}
                         >
-                          <item.icon className={cn('size-[18px]', active ? 'text-brand' : 'text-muted-foreground')} strokeWidth={1.75} />
+                          <item.icon className={cn('size-4 shrink-0', active ? 'text-brand' : 'text-muted-foreground')} strokeWidth={1.75} />
                           {item.label}
                         </Link>
                       </li>
@@ -103,7 +107,7 @@ export function MobileNav() {
             ))}
           </div>
           <form action={logout} className="border-t border-border p-3">
-            <button type="submit" className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-[15px] text-destructive">
+            <button type="submit" className="flex h-11 w-full items-center gap-2.5 rounded-md px-3 text-sm font-medium text-(--ink-danger) outline-none hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring/50">
               <LogOut className="size-4" /> Çıkış yap
             </button>
           </form>

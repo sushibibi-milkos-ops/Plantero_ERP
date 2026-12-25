@@ -37,18 +37,18 @@ export function Topbar() {
       </Button>
 
       <Breadcrumb className="min-w-0 flex-1">
-        <BreadcrumbList className="flex-nowrap gap-1 text-[14px] sm:gap-1.5">
+        <BreadcrumbList className="flex-nowrap gap-1 sm:gap-1.5">
           {crumbs.map((c, i) => {
             const last = i === crumbs.length - 1;
             return (
               <Fragment key={`${c.label}-${i}`}>
-                <BreadcrumbItem className={cn(!last && 'hidden sm:inline-flex')}>
+                <BreadcrumbItem className={cn(last ? 'min-w-0' : 'hidden sm:inline-flex')}>
                   {c.href && !last ? (
                     <BreadcrumbLink asChild>
                       <Link href={c.href}>{c.label}</Link>
                     </BreadcrumbLink>
                   ) : (
-                    <BreadcrumbPage className="truncate font-semibold">{c.label}</BreadcrumbPage>
+                    <BreadcrumbPage className="truncate font-medium">{c.label}</BreadcrumbPage>
                   )}
                 </BreadcrumbItem>
                 {!last ? <BreadcrumbSeparator className="hidden sm:flex [&>svg]:size-3" /> : null}
@@ -62,15 +62,14 @@ export function Topbar() {
         type="button"
         onClick={() => setCommandOpen(true)}
         className={cn(
-          // iOS arama alanı: gri kapsül (#767680 @ %12), 10px köşe, lupe solda
-          'hidden h-9 w-56 items-center gap-2 rounded-[10px] bg-fill px-3 text-[15px] text-muted-foreground transition-colors md:inline-flex lg:w-64',
-          'hover:text-foreground',
+          'hidden h-8 w-56 items-center gap-2 rounded-md border border-input bg-field pr-1.5 pl-2.5 text-sm text-muted-foreground transition-colors md:inline-flex lg:w-64',
+          'outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring',
         )}
         aria-label="Ara (⌘K)"
       >
         <Search className="size-4" />
         <span className="flex-1 text-left">Ara veya git…</span>
-        <kbd className="rounded-md bg-card/70 px-1.5 py-px font-mono text-[11px] text-muted-foreground">⌘K</kbd>
+        <kbd className="rounded-sm border border-border px-1.5 py-px font-mono text-[11px] text-muted-foreground">⌘K</kbd>
       </button>
       <Button variant="ghost" size="icon-sm" className="size-11 md:hidden" onClick={() => setCommandOpen(true)} aria-label="Ara">
         <Search className="size-4" />

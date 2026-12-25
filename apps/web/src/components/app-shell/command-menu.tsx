@@ -76,7 +76,8 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
       title="Komut menüsü"
       description="Sayfa ara veya hızlı eylem çalıştır"
       showCloseButton={false}
-      className="top-[18%] translate-y-0 data-[state=closed]:animate-none data-[state=open]:animate-none sm:max-w-xl"
+      // md: satır ve ikon ölçüsü açılır menülerle aynı; telefonda 44px'lik satır kalır
+      className="top-[18%] translate-y-0 data-[state=closed]:animate-none data-[state=open]:animate-none sm:max-w-xl md:[&_[cmdk-item]]:py-2 md:[&_[cmdk-item]_svg]:size-4"
     >
       <CommandInput placeholder="Sayfa, belge veya eylem ara…" />
       <CommandList className="max-h-[min(60vh,420px)]">
