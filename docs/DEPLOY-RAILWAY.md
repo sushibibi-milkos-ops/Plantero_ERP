@@ -35,6 +35,7 @@ Depodaki dosyalar:
 | `ANTHROPIC_API_KEY` | boş | Boşsa AI özellikleri kural tabanlı çalışır. |
 | `BIZIMHESAP_API_KEY`, `TRENDYOL_*`, `HEPSIBURADA_*`, `WHATSAPP_*`, `SMTP_URL`, `OPEN_BANKING_API_KEY` | boş | Boşsa ilgili entegrasyon sandbox modunda deterministik sahte veri üretir. |
 | `TCMB_LIVE` | boş | `1` ise TCMB kuru gerçek servisten çekilir. |
+| `PLANTERO_SEED_PROFILE` | boş (`full`) | `clean` ise ilk açılışta tam seed koşar, ardından demo hareket verisi (cari, belge, stok, muhasebe, Ar-Ge) silinir; ürünler/reçeteler/ana veri kalır. Yalnızca BOŞ veritabanında etkilidir. Sonradan: `pnpm db:purge-demo --yes` veya Ayarlar > Veri. |
 | `PLANTERO_BOOTSTRAP` | `1` | `0` yapılırsa açılışta boş veritabanına şema/seed uygulanmaz. |
 
 ## Railway depoyu kendisi algıladıysa (Railpack)

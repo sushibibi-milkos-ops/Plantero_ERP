@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, asc, desc, eq, gte, ilike, inArray, lte, or, sql } from 'drizzle-orm';
 import { db, schema } from '@plantero/db';
+import { countPurgeTargets } from '@plantero/core/maintenance/purge-demo';
 import { listRolesOverview, type RoleOverview } from '@plantero/core/settings/roles';
 import { documentHref, DOCUMENT_TYPE_LABELS } from '@/lib/status';
 
@@ -224,4 +225,14 @@ export async function listAuditLog(filters: AuditFilters): Promise<AuditListResu
   });
 
   return { rows: out, total: Number(totalRows[0]?.n ?? 0), page, pageSize };
+}
+
+/** Ayarlar > Veri: silinecek / korunacak tablo sayıları (canlı) */
+export async function getPurgeOverview() {
+  const res = await countPurgeTargets(db);
+  return {
+    deleted: Object.entries(res.deleted).map(([table, count]) => ({ table, count })),
+    kept: Object.entries(res.kept).map(([table, count]) => ({ table, count })),
+    deletedTotal: Object.values(res.deleted).reduce((a, b) => a + b, 0),
+  };
 }

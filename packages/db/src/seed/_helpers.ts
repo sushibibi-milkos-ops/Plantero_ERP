@@ -37,3 +37,10 @@ export function parseOnlyArg(argv: string[]): SeedOnly {
   if (idx === -1 || !argv[idx + 1]) return null;
   return (argv[idx + 1] as string).split(',').map((s) => s.trim()).filter(Boolean);
 }
+
+/** `--profile clean` ya da PLANTERO_SEED_PROFILE=clean → tam seed + demo verisini temizle */
+export function parseProfile(argv: string[]): 'full' | 'clean' {
+  const idx = argv.indexOf('--profile');
+  const v = idx !== -1 ? argv[idx + 1] : process.env.PLANTERO_SEED_PROFILE;
+  return v === 'clean' ? 'clean' : 'full';
+}

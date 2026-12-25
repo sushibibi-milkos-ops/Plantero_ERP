@@ -30,4 +30,6 @@ docker compose -f docker-compose.prod.yml ps                 # durum
 sudo bash scripts/deploy/vps-install.sh                      # güncelleme: dalı çeker, yeniden derler
 docker compose -f docker-compose.prod.yml down -v            # her şeyi sil (veri dahil)
 ```
+Temiz kurulum: `/opt/plantero/.env` dosyasına `PLANTERO_SEED_PROFILE=clean` eklenirse BOŞ veritabanındaki ilk açılışta tam seed sonrası demo hareket verisi silinir (ürün/reçete/ana veri kalır). Çalışan sistemde: `pnpm db:purge-demo --yes` veya Ayarlar > Veri.
+
 API anahtarları (`ANTHROPIC_API_KEY`, Bizimhesap, Trendyol vb.) `/opt/plantero/.env` dosyasına eklenip `docker compose -f docker-compose.prod.yml up -d` ile yeniden yüklenir.

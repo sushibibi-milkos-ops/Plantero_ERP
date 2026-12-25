@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { db } from '@plantero/db';
 import { createRole, updateRolePermissions, setRoleActive } from '@plantero/core/settings/roles';
+import { purgeDemoData } from '@plantero/core/maintenance/purge-demo';
 import { createUser, updateUser, setUserPassword, setUserActive } from '@plantero/core/settings/users';
 import { requirePermission } from '@/lib/auth';
 import { withAudit } from '@/lib/actions';
@@ -162,5 +163,30 @@ export const setUserActiveAction = withAudit('settings.setUserActive', async (ra
     data: result,
     message,
     audit: { action: 'update' as const, tableName: 'users', recordId: input.userId, summary: message, after: { isActive: result.isActive } },
+  };
+});
+
+/**
+ * Ayarlar > Veri: demo verisini temizle (GERİ ALINAMAZ). Onay metni sunucuda da doğrulanır.
+ * Audit: sistem tablosu, silinen toplam satır + tablo listesi (audit_log da silindiği için kayıt işlemden SONRA yazılır).
+ */
+export const purgeDemoDataAction = withAudit('settings.purgeDemoData', async (raw: { confirm: string }) => {
+  const user = await requirePermission('admin.users');
+  const { confirm } = z.object({ confirm: z.string() }).parse(raw);
+  if (confirm.trim().toLocaleUpperCase('tr-TR') !== 'TEMİZLE') throw new Error('Onay metni hatalı: TEMİZLE yazın.');
+  const result = await db.transaction((tx) => purgeDemoData(tx, user.actor));
+  const total = Object.values(result.deleted).reduce((a, b) => a + b, 0);
+  revalidatePath('/', 'layout');
+  const nonEmpty = Object.entries(result.deleted).filter(([, n]) => n > 0);
+  return {
+    data: { ...result, total },
+    message: `Demo verisi temizlendi (${total.toLocaleString('tr-TR')} satır)`,
+    audit: {
+      action: 'other' as const,
+      tableName: 'system',
+      recordId: null,
+      summary: `Demo verisi temizlendi: ${total} satır silindi — ${nonEmpty.map(([t, n]) => `${t}=${n}`).join(', ')}`,
+      after: { deleted: result.deleted },
+    },
   };
 });

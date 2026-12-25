@@ -33,7 +33,9 @@ async function main() {
   console.log('[bootstrap] veritabanı boş — şema uygulanıyor');
   run('push');
   run('wait-for-schema');
-  console.log('[bootstrap] tam seed başlıyor');
+  const clean = process.env.PLANTERO_SEED_PROFILE === 'clean';
+  console.log(`[bootstrap] tam seed başlıyor${clean ? ' (profil: clean — demo verisi seed sonrası temizlenecek)' : ''}`);
+  // PLANTERO_SEED_PROFILE ortam değişkeni alt süreçte seed/index.ts tarafından okunur
   run('seed');
   console.log('[bootstrap] hazır');
 }

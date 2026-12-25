@@ -47,7 +47,12 @@ export default defineConfig({
     ignoreHTTPSErrors: process.env.PLAYWRIGHT_IGNORE_HTTPS_ERRORS === '1',
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // `purge` (settings-purge.spec.ts) demo verisini siler → tüm diğer spec'lerden SONRA koşar
+  // (dependencies) ve kendi afterAll'unda `pnpm db:reset` ile veriyi geri getirir.
+  projects: [
+    { name: 'chromium', testIgnore: /settings-purge\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'purge', testMatch: /settings-purge\.spec\.ts/, dependencies: ['chromium'], use: { ...devices['Desktop Chrome'] } },
+  ],
   webServer: {
     command: 'pnpm dev',
     url: `${baseURL}/api/health`,

@@ -1,5 +1,7 @@
 import { db, sql, type DbOrTx } from '../client.js';
-import { log, parseOnlyArg, SeedSummary } from './_helpers.js';
+import { purgeDemoData } from '@plantero/core/maintenance/purge-demo';
+import { SYSTEM_ACTOR } from '@plantero/core/types';
+import { log, parseOnlyArg, parseProfile, SeedSummary } from './_helpers.js';
 import { seedCore } from './core.js';
 import { seedUoms } from './uoms.js';
 import { seedMasterdata } from './masterdata.js';
@@ -114,6 +116,14 @@ async function main() {
 
   summary.print();
   log('seed', 'tüm adımlar tamamlandı');
+
+  // Temiz kurulum profili: tam seed sonrası demo hareket verisi silinir, ana veri (ürün/BOM/SKU...) kalır.
+  if (!only && parseProfile(process.argv.slice(2)) === 'clean') {
+    log('seed', '── profil: clean — demo verisi temizleniyor ──');
+    const res = await db.transaction((tx) => purgeDemoData(tx, SYSTEM_ACTOR));
+    const total = Object.values(res.deleted).reduce((a, b) => a + b, 0);
+    log('seed', `clean: ${total} satır silindi; ürün=${res.kept.products}, BOM=${res.kept.boms}, kullanıcı=${res.kept.users}`);
+  }
 }
 
 main()

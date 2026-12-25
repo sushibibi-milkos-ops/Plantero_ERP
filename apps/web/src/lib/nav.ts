@@ -278,6 +278,7 @@ export const NAV: NavGroup[] = [
       { label: 'Kullanıcılar', href: '/ayarlar/kullanicilar', icon: UserCog, permission: 'admin.users' },
       { label: 'Roller', href: '/ayarlar/roller', icon: KeyRound, permission: 'admin.users', keywords: ['izin', 'yetki'] },
       { label: 'Denetim Kaydı', href: '/ayarlar/audit', icon: ScrollText, permission: 'admin.audit', keywords: ['audit', 'log'] },
+      { label: 'Veri', href: '/ayarlar/veri', icon: Database, permission: 'admin.users', keywords: ['demo', 'temizle', 'sıfırla', 'veri'] },
     ],
   },
 ];

@@ -17,6 +17,7 @@
     "wait-for-schema": "tsx src/wait-for-schema.ts",
     "reset": "tsx src/reset.ts && drizzle-kit push --force && tsx src/wait-for-schema.ts && tsx src/seed/index.ts",
     "check": "tsx src/checks/run.ts",
+    "purge-demo": "tsx src/purge-demo.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run --passWithNoTests"
