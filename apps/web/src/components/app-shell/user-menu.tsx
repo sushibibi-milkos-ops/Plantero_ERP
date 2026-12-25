@@ -30,6 +30,7 @@ const ROLE_LABELS: Record<string, string> = {
   bakim: 'Bakım',
   arge: 'Ar-Ge',
   ihracat: 'İhracat',
+  gelistirici: 'Geliştirici',
 };
 
 export function roleLabel(code: string): string {

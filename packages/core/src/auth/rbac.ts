@@ -69,7 +69,7 @@ export const ALL_PERMISSION_CODES: readonly string[] = PERMISSIONS.map((p) => p.
 
 export const ROLE_CODES = [
   'admin', 'genel_mudur', 'muhasebe', 'finans', 'satis', 'satin_alma', 'depo',
-  'uretim_operatoru', 'uretim_sefi', 'kalite', 'bakim', 'arge', 'ihracat',
+  'uretim_operatoru', 'uretim_sefi', 'kalite', 'bakim', 'arge', 'ihracat', 'gelistirici',
 ] as const;
 export type RoleCode = (typeof ROLE_CODES)[number];
 
@@ -87,6 +87,7 @@ export const ROLE_NAMES: Record<RoleCode, string> = {
   bakim: 'Bakım',
   arge: 'Ar-Ge',
   ihracat: 'İhracat',
+  gelistirici: 'Geliştirici',
 };
 
 const byModule = (...modules: string[]) => ALL_PERMISSION_CODES.filter((c) => modules.includes(c.split('.')[0] ?? ''));
@@ -95,6 +96,8 @@ const views = (...modules: string[]) => modules.map((m) => `${m}.view`);
 /** Rol → izin kodları. admin: tümü. */
 export const ROLE_PRESETS: Record<RoleCode, readonly string[]> = {
   admin: ALL_PERMISSION_CODES,
+  // gelistirici: yazılım geliştirici hesabı — admin ile aynı izin seti, ayrı rol (denetimde ayırt edilir).
+  gelistirici: ALL_PERMISSION_CODES,
   genel_mudur: [
     ...ALL_PERMISSION_CODES.filter((c) => !c.startsWith('admin.')),
     'admin.audit',

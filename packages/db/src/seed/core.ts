@@ -87,6 +87,7 @@ const ROLE_NAMES: Record<string, string> = {
   bakim: 'Bakım',
   arge: 'Ar-Ge',
   ihracat: 'İhracat',
+  gelistirici: 'Geliştirici',
 };
 
 const byModule = (...modules: string[]) => ALL_CODES.filter((c) => modules.includes(c.split('.')[0] ?? ''));
@@ -95,6 +96,8 @@ const views = (...modules: string[]) => modules.map((m) => `${m}.view`);
 /** packages/core/src/auth/rbac.ts `ROLE_PRESETS` ile birebir aynı — bkz. yukarıdaki not */
 const ROLE_PRESETS: Record<string, string[]> = {
   admin: [...ALL_CODES],
+  // gelistirici: geliştirici hesabı — admin ile aynı izin seti, ayrı rol (bkz. packages/core/src/auth/rbac.ts)
+  gelistirici: [...ALL_CODES],
   genel_mudur: [...ALL_CODES.filter((c) => !c.startsWith('admin.')), 'admin.audit'],
   muhasebe: [...byModule('accounting'), ...views('masterdata', 'stock', 'sales', 'purchasing', 'finance', 'export', 'cockpit'), 'masterdata.manage', 'finance.dunning'],
   finans: [...byModule('finance'), ...views('accounting', 'sales', 'purchasing', 'masterdata', 'cockpit', 'export'), 'accounting.reconcile'],

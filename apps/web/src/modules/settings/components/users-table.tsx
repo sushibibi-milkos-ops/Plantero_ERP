@@ -14,7 +14,7 @@ import { ResetPasswordDialog } from './reset-password-dialog';
 import { ToggleUserActiveDialog } from './toggle-user-active-dialog';
 import type { RoleOption } from './role-checklist';
 
-const ROLE_ORDER = ['admin', 'genel_mudur', 'muhasebe', 'finans', 'satis', 'satin_alma', 'depo', 'uretim_sefi', 'uretim_operatoru', 'kalite', 'bakim', 'arge', 'ihracat'];
+const ROLE_ORDER = ['admin', 'genel_mudur', 'muhasebe', 'finans', 'satis', 'satin_alma', 'depo', 'uretim_sefi', 'uretim_operatoru', 'kalite', 'bakim', 'arge', 'ihracat', 'gelistirici'];
 
 export function UsersTable({ users, roles }: { users: UserRow[]; roles: RoleOption[] }) {
   const [editUser, setEditUser] = useState<UserRow | null>(null);
