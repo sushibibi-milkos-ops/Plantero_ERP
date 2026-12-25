@@ -14,6 +14,12 @@ Ortak çalışmayı etkileyen kararların kısa kaydı. Yeni bir işe başlamada
 
 ## Kayıtlar
 
+### 25 Aralık 2026: Görsel yön
+
+Düz beyaz zemin, ince çizgiler, tek koyu ana düğme ve az animasyon. Yeşil yalnızca marka ve olumlu durum içindir. Örnek ekranlar Siparişler, Sipariş detayı ve Nakit Akışı'dır. Kurallar [mimari dökümanındadır](../ARCHITECTURE.md), 10. bölüm.
+
+**Neden:** Yeşil aynı anda düğme, bağlantı ve "olumlu" anlamına geliyordu. Günlük kullanılan ekranlarda sadelik ve hız önceliklidir.
+
 ### 25 Aralık 2026: Dallar ve pull request
 
 `development` ortak çatı daldır. Geliştirme iş başına açılan kısa dallarda yapılır ve pull request ile `development`'a alınır. Kurallar [AGENTS.md](../../AGENTS.md) dosyasındadır.

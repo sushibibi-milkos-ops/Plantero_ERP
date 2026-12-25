@@ -1,6 +1,6 @@
 # 04 UI ve animasyonlar: görsel yön
 
-**Durum:** Uygulanıyor. Plan 25 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
+**Durum:** Denemede. Plan 25 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
 
 ## Neden?
 
@@ -47,7 +47,7 @@ Onaylananlar: üç örnek ekran, koyu ana düğme, az animasyon. Kalanlar varsay
 | 5 | Sipariş detayı | Tamam |
 | 6 | Nakit Akışı | Tamam |
 | 7 | Animasyonlar | Tamam |
-| 8 | Doğrulama ve kullanıcı onayı | Bekliyor |
+| 8 | Doğrulama ve kullanıcı onayı | Kontroller tamam, kullanıcı denemesi bekleniyor |
 
 ## Faz 0: Dökümanlar
 
@@ -172,6 +172,27 @@ Kural: günde onlarca kez yapılan işte animasyon yok. Projedeki `animate` ve `
 - **Ara durak:** Faz 4 bitince Siparişler ekranı kullanıcıya gösterilir. Yön beğenilmezse diğer iki ekrana geçmeden düzeltilir.
 - Onaydan sonra kalan ekranlara yayma, ayrı bir planla ve bölüm bölüm yapılır.
 - **Bu plan bitince ilk iş:** [UI notlarına](<../UI REFERENCE/Plantero ERP UI Notları.md>) uygulama başladıktan sonra eklenen maddeler birlikte incelenir ve değişikliklere oradan devam edilir. Bu planın kapsamına girmezler.
+
+## Yayma planına kalanlar
+
+114 sayfa taramasında bozuk olmayan ama yeni dile tam uymayan yerler:
+
+- **Tablolar:** Satın alma siparişleri, tedarikçiler ve işlem geçmişinde sağdaki sütun 1440px'te yatay kaydırma ister.
+- **Tablo içi alanlar:** Deneme reçetesi satırları ve GTİP eşlemesinde alanların çerçevesi yok, düzenlenebildiği az belli.
+- **Tarih alanı:** İşlem geçmişindeki tarih filtreleri tarayıcının kendi görünümünde.
+- **Grafik adları:** Bütçe ve kur grafiklerinde mor ve mavi seri adları okunaklılık sınırının biraz altında (3,9 ile 4,1).
+- **Boş değer çizgisi:** "—" işareti bilerek soluk, tonu ekrandan ekrana değişiyor.
+
+## Denemede bulunan eski sorunlar
+
+Bu adımdan önce de vardı, burada düzeltilmedi:
+
+- **Yeni sipariş:** Miktar değişince fiyat yeniden hesaplanırken yazılan birim fiyat kayboluyor. Hesap bitince yazılırsa kalıyor.
+- **Telefon menüsü:** Klavyeyle açılınca ilk odak "Çıkış yap" düğmesinde.
+- **⌘K ve telefon menüsü:** Kapanınca odak, açan düğmeye dönmüyor.
+- **Operatör ekranı:** Vardiya özetinde duruş nedeni Türkçe yerine "breakdown" görünüyor.
+- **Belge zinciri:** Ödenmiş fatura zincirde "Kesildi", tabloda "Tahsil edildi" yazıyor.
+- **Sipariş onayı:** "Onayla" düğmesi onay penceresi açmadan siparişi onaylıyor.
 
 ## Kalan riskler
 

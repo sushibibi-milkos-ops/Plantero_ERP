@@ -26,6 +26,6 @@ Plantero ERP keeps stock, production and finance in one database. Development da
 
 - Follow the skills in `.claude/skills/{design-engineering,apple-design,animate,pick-ui-library}/`.
 - Support 375px mobile widths. Reuse the shared components in `apps/web/src/components` (`PageHeader`, `DataTable`, `KpiCard`, `StatusBadge`, `EmptyState`, `MoneyCell`, `LotBadge`, `ExpiryBadge`).
-- The visual direction is not decided yet. Keep the existing styles and do not restyle screens unless asked.
+- Follow the visual direction in `docs/ARCHITECTURE.md` (section 10). Sales orders, the order detail and the cash flow page are the reference screens. Other screens are restyled in a separate plan; do not restyle them unless asked.
 
 Test accounts: `docs/TEST-ACCOUNTS.md`.

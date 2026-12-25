@@ -12,4 +12,4 @@ Route `/kokpit`, izin `cockpit.view` (rol bazlı içerik), web `apps/web/src/mod
 - Satış: huni, bugün siparişler, kanal ciro, net ciro, en çok satan 5 (KDV hariç, TL karşılığı), son siparişler (kendi para biriminde).
 - Kalite: bekleyen QC, red oranı, tedarikçi skoru düşenler, geri çağırma.
 - Bakım: down makineler, bugünkü bakım, OEE.
-Tüm rakamlar `packages/core/src/cockpit/kpis.ts` fonksiyonlarından; her KPI SQL ile doğrulanabilir (veri-critic). Mobil: kartlar tek kolon, en kritik 4 kart üstte. Kartlar: büyük tabular rakam (NumberFlow), küçük etiket, delta (önceki dönem), mini grafik (recharts, gölgesiz).
+Tüm rakamlar `packages/core/src/cockpit/kpis.ts` fonksiyonlarından; her KPI SQL ile doğrulanabilir (veri-critic). Mobil: kartlar tek kolon, en kritik 4 kart üstte. Kartlar: büyük tabular rakam, küçük etiket, delta (önceki dönem), mini grafik (recharts, gölgesiz).
