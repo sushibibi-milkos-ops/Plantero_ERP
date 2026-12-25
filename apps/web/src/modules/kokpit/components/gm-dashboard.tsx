@@ -66,8 +66,8 @@ export function GmDashboardView({ data, today }: { data: GmDashboard; today: Coc
             // puan kartı kriteri 7 ikon+başlık+açıklama+eylem istiyor.
             <EmptyState
               compact
-              title="Bugün henüz sipariş yok"
-              description="İlk sipariş girildiğinde kanal çubukları burada görünür."
+              title="Bugün henüz onaylı sipariş yok"
+              description="İlk sipariş onaylandığında kanal çubukları burada görünür."
               action={
                 <Button asChild variant="outline" size="sm" className="h-11 md:h-8">
                   <Link href="/satis/siparisler/yeni"><Plus className="size-3.5" /> Yeni sipariş oluştur</Link>

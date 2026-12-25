@@ -1,6 +1,5 @@
-import { and, eq, gte, inArray, lte, sql } from 'drizzle-orm';
-import type Decimal from 'decimal.js';
-import { channelOrders, salesChannels, salesOrders, partners, products, type DbOrTx } from '@plantero/db';
+import { and, eq, inArray } from 'drizzle-orm';
+import { channelOrders, partners, products, type DbOrTx } from '@plantero/db';
 import { D, toDb } from '../money.js';
 import { businessDate } from '../dates.js';
 import { NotFoundError, ValidationError, DomainError } from '../auth/errors.js';
@@ -130,44 +129,4 @@ export async function ingestChannelOrders(tx: DbOrTx, channelId: string, orders:
   return { fetched: orders.length, converted, errors, createdOrders };
 }
 
-/** Tüm tutarlar TL karşılığıdır (siparişin kendi `exchange_rate`'i ile çevrilmiştir — dövizli kanallar da toplama katılabilsin diye). */
-export type ChannelRevenueRow = {
-  channelId: string; channelCode: string; channelName: string; orderCount: number;
-  subtotal: Decimal; vatTotal: Decimal; grandTotal: Decimal;
-  commissionAmount: Decimal; shippingDeduction: Decimal; otherDeduction: Decimal; netRevenue: Decimal;
-};
-
-/** Kanal başına ciro/kesinti özeti (TL karşılığı) — `confirmed+` siparişler (taslak/iptal hariç). */
-export async function getChannelRevenue(tx: DbOrTx, period: { from: string; to: string }): Promise<ChannelRevenueRow[]> {
-  const rows = await tx
-    .select({
-      channelId: salesChannels.id, channelCode: salesChannels.code, channelName: salesChannels.name,
-      orderCount: sql<string>`count(*)`,
-      // Dövizli siparişler (ör. İhracat/EUR) TL karşılığına çevrilerek toplanır — aksi halde farklı
-      // para birimleri aynı toplamda karışır (ör. 270 EUR ham haliyle 270 TL gibi görünür).
-      subtotal: sql<string>`coalesce(sum(${salesOrders.subtotal}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      vatTotal: sql<string>`coalesce(sum(${salesOrders.vatTotal}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      grandTotal: sql<string>`coalesce(sum(${salesOrders.grandTotal}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      commissionAmount: sql<string>`coalesce(sum(${salesOrders.commissionAmount}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      shippingDeduction: sql<string>`coalesce(sum(${salesOrders.shippingDeduction}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      otherDeduction: sql<string>`coalesce(sum(${salesOrders.otherDeduction}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      netRevenue: sql<string>`coalesce(sum(${salesOrders.netRevenue}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-    })
-    .from(salesOrders)
-    .innerJoin(salesChannels, eq(salesChannels.id, salesOrders.channelId))
-    .where(
-      and(
-        eq(salesOrders.docType, 'order'),
-        gte(salesOrders.orderDate, period.from),
-        lte(salesOrders.orderDate, period.to),
-        inArray(salesOrders.status, ['confirmed', 'partially_delivered', 'delivered', 'invoiced', 'closed']),
-      ),
-    )
-    .groupBy(salesChannels.id, salesChannels.code, salesChannels.name);
-
-  return rows.map((r) => ({
-    channelId: r.channelId, channelCode: r.channelCode, channelName: r.channelName, orderCount: Number(r.orderCount),
-    subtotal: D(r.subtotal), vatTotal: D(r.vatTotal), grandTotal: D(r.grandTotal), commissionAmount: D(r.commissionAmount),
-    shippingDeduction: D(r.shippingDeduction), otherDeduction: D(r.otherDeduction), netRevenue: D(r.netRevenue),
-  }));
-}
+export * from './revenue.js';

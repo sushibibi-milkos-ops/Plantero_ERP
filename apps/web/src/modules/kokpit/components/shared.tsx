@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatPct } from '@/lib/format';
 import { MoneyCell } from '@/components/money-cell';
 import { QtyCell } from '@/components/qty-cell';
 import { StatusBadge } from '@/components/status-badge';
@@ -354,7 +354,7 @@ export function BreakEvenPanel({ breakEven }: { breakEven: { targetRevenue: stri
         <ProgressBar pct={pct} tone={pct >= 100 ? 'success' : 'primary'} />
       </div>
       <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>%{pct.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} tamamlandı</span>
+        <span>{formatPct(pct, 1)} tamamlandı</span>
         <span>{breakEven.daysRemaining} gün kaldı · günlük {formatMoney(breakEven.dailyPaceNeeded, 'TRY', { digits: 0 })} gerekiyor</span>
       </div>
     </div>

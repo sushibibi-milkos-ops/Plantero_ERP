@@ -203,10 +203,11 @@ describe('cockpit/kpis — getChannelSalesToday', () => {
 
       const beforeRow = before.rows.find((r) => r.channelId === channel.id);
       const afterRow = after.rows.find((r) => r.channelId === channel.id)!;
-      expect(D(afterRow.gross).minus(D(beforeRow?.gross ?? '0')).toFixed(4)).toBe('1210.0000');
+      // Brüt, KDV hariç ara toplamdır (grandTotal değil)
+      expect(D(afterRow.gross).minus(D(beforeRow?.gross ?? '0')).toFixed(4)).toBe('1000.0000');
       expect(D(afterRow.net).minus(D(beforeRow?.net ?? '0')).toFixed(4)).toBe('1000.0000');
       expect(afterRow.orderCount).toBe((beforeRow?.orderCount ?? 0) + 1);
-      expect(D(after.grossTotal).minus(D(before.grossTotal)).toFixed(4)).toBe('1210.0000');
+      expect(D(after.grossTotal).minus(D(before.grossTotal)).toFixed(4)).toBe('1000.0000');
       expect(D(after.netTotal).minus(D(before.netTotal)).toFixed(4)).toBe('1000.0000');
       // 7 günlük trend serisinin son günü bugündür ve aynı delta'yı taşır
       const lastTrend = after.trend7d[after.trend7d.length - 1]!;
@@ -237,7 +238,8 @@ describe('cockpit/kpis — getSalesCards', () => {
 
   it('bugünkü sipariş sayısı canlı veriyle birebir', async () => {
     const today = businessDate(new Date());
-    const [row] = await db.select({ n: sql<string>`count(*)` }).from(salesOrders).where(and(eq(salesOrders.docType, 'order'), eq(salesOrders.orderDate, today)));
+    const [row] = await db.select({ n: sql<string>`count(*)` }).from(salesOrders)
+      .where(and(eq(salesOrders.docType, 'order'), eq(salesOrders.orderDate, today), inArray(salesOrders.status, ['confirmed', 'partially_delivered', 'delivered', 'invoiced', 'closed'])));
     const result = await getSalesCards(db);
     expect(result.todayOrders).toBe(Number(row?.n ?? 0));
   });

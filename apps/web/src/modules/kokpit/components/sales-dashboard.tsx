@@ -18,9 +18,9 @@ const FUNNEL_ORDER = ['lead', 'qualified', 'proposal', 'negotiation'];
 export function SalesDashboardView({ data }: { data: SalesCards }) {
   const funnel = [...data.funnel].sort((a, b) => FUNNEL_ORDER.indexOf(a.stageCode) - FUNNEL_ORDER.indexOf(b.stageCode)).filter((f) => FUNNEL_ORDER.includes(f.stageCode));
   const maxFunnel = Math.max(...funnel.map((f) => f.count), 1);
-  // Kök neden (Tur 3 P2 kokpit-satis-money-dupe-01): brüt indirim/iade olmadığı günlerde net ile
-  // BİREBİR aynı sayıya eşitleniyor — o zaman iki ayrı KPI kartı (aynı değer + aynı delta çipi) saf
-  // tekrar. Eşitse TEK kart ("brüt = net" başlığında açık); farklıysa ikisi ayrı ayrı kalır.
+  // Kök neden (Tur 3 P2 kokpit-satis-money-dupe-01): kesinti ve iade olmayan günlerde brüt (KDV hariç)
+  // net ile BİREBİR aynıdır — o zaman iki ayrı KPI kartı (aynı değer + aynı delta çipi) saf tekrar.
+  // Eşitse TEK kart; farklıysa ikisi ayrı ayrı kalır.
   const revenueEqual = Number(data.channelToday.grossTotal) === Number(data.channelToday.netTotal);
   // Tek kanal varken "Kanal ciro" bölümü tek çubuklu bir grafikle KPI şeridindeki AYNI toplamı üçüncü
   // kez tekrar ediyordu — kırılım göstermeye değer ≥2 kanal olmadıkça bölüm hiç render edilmez (bilgi
@@ -53,7 +53,7 @@ export function SalesDashboardView({ data }: { data: SalesCards }) {
               {/* Kök neden (Tur 6 P1 kokpit-depo-empty-action-04, aynı desen). */}
               <EmptyState
                 compact
-                title="Bugün henüz sipariş yok"
+                title="Bugün henüz onaylı sipariş yok"
                 description="Bugün onaylanan sipariş olduğunda kanal kırılımı burada görünür."
                 action={
                   <Button asChild variant="outline" size="sm" className="h-11 md:h-8">

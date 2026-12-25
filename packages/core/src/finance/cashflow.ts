@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { cashflowAssumptions, channelAssumptions, salesChannels, fixedExpenses, loanInstallments, cashflowLines, type DbOrTx } from '@plantero/db';
 import { D, ONE, ZERO, max as maxDecimal, round4, toDb, sum, type Decimal } from '../money.js';
 import { businessDate } from '../dates.js';
-import { getAccountBalance } from '../accounting/journal.js';
+import { getChannelRevenue, sumRevenue } from '../sales/revenue.js';
 
 /**
  * Dosyadan veya veritabanından gelen varsayımlarla nakit akışı hesaplanır.
@@ -439,7 +439,7 @@ export type MonthToDateResult = {
   progressPct: Decimal;
 };
 
-/** Ayın bugüne kadarki gerçekleşen net cirosu (600+601−610, muhasebeden) ve gereken günlük tempo */
+/** Ayın bugüne kadarki net cirosu (satış siparişlerinden, Net Ciro ekranıyla aynı hesap — muhasebeden DEĞİL) ve gereken günlük tempo */
 export async function getMonthToDate(tx: DbOrTx, period: string, breakEvenRevenue: Decimal): Promise<MonthToDateResult> {
   const total = daysInMonth(period);
   const monthStart = `${period}-01`;
@@ -449,12 +449,9 @@ export async function getMonthToDate(tx: DbOrTx, period: string, breakEvenRevenu
   const daysElapsed = todayIso < monthStart ? 0 : todayIso > monthEnd ? total : Number(asOf.slice(8, 10));
   const daysRemaining = Math.max(0, total - daysElapsed);
 
-  const [bal600, bal601, bal610] = await Promise.all([
-    getAccountBalance(tx, { accountCode: '600', ledger: 'VUK', from: monthStart, asOf: monthEnd }),
-    getAccountBalance(tx, { accountCode: '601', ledger: 'VUK', from: monthStart, asOf: monthEnd }),
-    getAccountBalance(tx, { accountCode: '610', ledger: 'VUK', from: monthStart, asOf: monthEnd }),
-  ]);
-  const actualNetRevenue = bal600.plus(bal601).plus(bal610).neg();
+  // Net Ciro ekranının "Bu ay" aralığıyla aynı: ileri tarihli siparişler günü gelince sayılır.
+  const to = todayIso < monthEnd ? todayIso : monthEnd;
+  const actualNetRevenue = sumRevenue(await getChannelRevenue(tx, { from: monthStart, to })).netRevenue;
 
   const dailyPaceActual = daysElapsed > 0 ? actualNetRevenue.div(daysElapsed) : ZERO;
   const gap = breakEvenRevenue.minus(actualNetRevenue);

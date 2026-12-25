@@ -53,7 +53,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
         </div>
         <Progress value={progressPct} className={cn(ahead && '[&>div]:bg-success')} />
         <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
-          <span>%{Number(mtd.progressPct).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} tamamlandı</span>
+          <span>{formatPct(mtd.progressPct, 1)} tamamlandı</span>
           <span>Hedef: {formatMoney(data.targetRevenue, 'TRY', { digits: 0 })}</span>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border/60 pt-4 text-[13px]">

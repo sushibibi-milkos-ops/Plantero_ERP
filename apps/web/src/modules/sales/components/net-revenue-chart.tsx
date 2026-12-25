@@ -55,7 +55,8 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   // toplanırsa değer ikiye katlanır. Toplam ayrı bir satırda gösterilir, kanal listesi ondan hariç tutulur.
   const totalEntry = payload.find((p) => p.dataKey === TOTAL_KEY);
   const total = totalEntry ? totalEntry.value : payload.reduce((sum, p) => sum + p.value, 0);
-  const nonZero = payload.filter((p) => p.dataKey !== TOTAL_KEY && p.value > 0).sort((a, b) => b.value - a.value);
+  // Eksi değer de harekettir (iade kesintiyle birlikte günü eksiye düşürebilir).
+  const nonZero = payload.filter((p) => p.dataKey !== TOTAL_KEY && p.value !== 0).sort((a, b) => b.value - a.value);
   return (
     <div className="min-w-40 rounded-lg border border-border/70 bg-popover p-2.5 text-xs shadow-md">
       <div className="mb-1.5 font-medium">{label ? formatDate(label) : ''}</div>

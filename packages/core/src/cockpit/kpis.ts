@@ -17,6 +17,7 @@ import { getExpiryBuckets, type ExpiryBuckets } from '../stock/expiry.js';
 import { findDueInvoices, type DueInvoiceRow } from '../finance/dunning.js';
 import { getBreakEven, periodAtOffset, type BreakEvenResult, type Scenario } from '../finance/cashflow.js';
 import { computeLineOeeForDay } from '../production/yield.js';
+import { getDailyChannelRevenue, sumRevenue, REVENUE_ORDER_STATUSES, type DailyChannelRevenueRow } from '../sales/revenue.js';
 
 /**
  * Kokpit KPI motoru — docs/modules/kokpit.md. Rol bazlı ekranların TEK veri kaynağı: her fonksiyon
@@ -43,25 +44,21 @@ export type ChannelSalesToday = ChannelSalesDay & {
 
 function deltaPct(current: Decimal, previous: Decimal): number | null {
   if (previous.isZero()) return current.isZero() ? 0 : null;
+  // Tamamı iade edilen günde net ciro eksi olabilir; eksi tabana göre yüzde ters işaretli çıkar.
+  if (previous.lt(0)) return null;
   return current.minus(previous).div(previous).mul(100).toNumber();
 }
 
-/** Bir günün kanal kırılımlı brüt/net cirosu — `salesOrders` (docType='order'), `/satis/net-ciro` ile aynı kaynak/tanım. */
-async function channelSalesForDay(tx: DbOrTx, date: string): Promise<ChannelSalesDay> {
-  const rows = await tx
-    .select({
-      channelId: salesChannels.id, code: salesChannels.code, name: salesChannels.name,
-      gross: sql<string>`coalesce(sum(${salesOrders.grandTotal}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      net: sql<string>`coalesce(sum(${salesOrders.netRevenue}::numeric * ${salesOrders.exchangeRate}::numeric), 0)`,
-      orderCount: sql<string>`count(*)`,
-    })
-    .from(salesChannels)
-    .innerJoin(salesOrders, and(eq(salesOrders.channelId, salesChannels.id), eq(salesOrders.docType, 'order'), eq(salesOrders.orderDate, date)))
-    .groupBy(salesChannels.id, salesChannels.code, salesChannels.name)
-    .orderBy(desc(sql`sum(${salesOrders.netRevenue}::numeric)`));
-
-  const out: ChannelSalesRow[] = rows.map((r) => ({ channelId: r.channelId, code: r.code, name: r.name, gross: toDb(D(r.gross)), net: toDb(D(r.net)), orderCount: Number(r.orderCount) }));
-  return { date, rows: out, grossTotal: toDb(sum(out.map((r) => D(r.gross)))), netTotal: toDb(sum(out.map((r) => D(r.net)))) };
+/** Bir günün kanal kırılımı — hesap `sales/revenue.ts`'tedir, Net Ciro ekranıyla aynı. `gross` KDV hariçtir. */
+function channelSalesDay(revenue: DailyChannelRevenueRow[], date: string): ChannelSalesDay {
+  const dayRows = revenue.filter((r) => r.date === date).sort((a, b) => b.netRevenue.comparedTo(a.netRevenue));
+  const total = sumRevenue(dayRows);
+  return {
+    date,
+    rows: dayRows.map((r) => ({ channelId: r.channelId, code: r.channelCode, name: r.channelName, gross: toDb(r.subtotal), net: toDb(r.netRevenue), orderCount: r.orderCount })),
+    grossTotal: toDb(total.subtotal),
+    netTotal: toDb(total.netRevenue),
+  };
 }
 
 /** GM/admin: "günlük kanal satışları" kartı — bugün, dün karşılaştırması, 7 günlük net ciro trendi. */
@@ -70,7 +67,10 @@ export async function getChannelSalesToday(tx: DbOrTx, opts: { date?: string } =
   const yesterday = addDays(date, -1);
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(date, i - 6));
 
-  const [today, yday, ...trendDays] = await Promise.all([channelSalesForDay(tx, date), channelSalesForDay(tx, yesterday), ...last7.map((d) => channelSalesForDay(tx, d))]);
+  const revenue = await getDailyChannelRevenue(tx, { from: last7[0]!, to: date });
+  const today = channelSalesDay(revenue, date);
+  const yday = channelSalesDay(revenue, yesterday);
+  const trendDays = last7.map((d) => channelSalesDay(revenue, d));
 
   return {
     ...today,
@@ -524,14 +524,13 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
   const from30 = addDays(today, -29);
   const from14 = addDays(today, -13);
 
-  const [funnelRows, [ordersRow], channelToday, topRows, recentRows] = await Promise.all([
+  const [funnelRows, channelToday, topRows, recentRows] = await Promise.all([
     tx
       .select({ stageCode: opportunityStages.code, stageName: opportunityStages.name, count: sql<string>`count(${opportunities.id})`, amount: sql<string>`coalesce(sum(${opportunities.expectedAmount}), 0)` })
       .from(opportunityStages)
       .leftJoin(opportunities, and(eq(opportunities.stageId, opportunityStages.id), eq(opportunityStages.isWon, false), eq(opportunityStages.isLost, false)))
       .groupBy(opportunityStages.id, opportunityStages.code, opportunityStages.name, opportunityStages.sortOrder)
       .orderBy(asc(opportunityStages.sortOrder)),
-    tx.select({ n: sql<string>`count(*)` }).from(salesOrders).where(and(eq(salesOrders.docType, 'order'), eq(salesOrders.orderDate, today))),
     getChannelSalesToday(tx, { date: today }),
     tx
       .select({
@@ -542,7 +541,7 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
       .innerJoin(salesOrders, eq(salesOrders.id, salesOrderLines.orderId))
       .innerJoin(products, eq(products.id, salesOrderLines.productId))
       .innerJoin(uoms, eq(uoms.id, products.uomId))
-      .where(and(eq(salesOrders.docType, 'order'), gte(salesOrders.orderDate, from30), lte(salesOrders.orderDate, today)))
+      .where(and(eq(salesOrders.docType, 'order'), inArray(salesOrders.status, REVENUE_ORDER_STATUSES), gte(salesOrders.orderDate, from30), lte(salesOrders.orderDate, today)))
       .groupBy(products.id, products.sku, products.name, uoms.code)
       .orderBy(desc(sql`sum(${salesOrderLines.lineTotal})`))
       .limit(5),
@@ -558,7 +557,7 @@ export async function getSalesCards(tx: DbOrTx): Promise<SalesCards> {
 
   return {
     funnel: funnelRows.map((r) => ({ stageCode: r.stageCode, stageName: r.stageName, count: Number(r.count), amount: toDb(D(r.amount)) })),
-    todayOrders: Number(ordersRow?.n ?? 0),
+    todayOrders: channelToday.rows.reduce((n, r) => n + r.orderCount, 0),
     channelToday,
     top5Products: topRows.map((r) => ({ productId: r.productId, sku: r.sku, name: r.name, qty: toDb(D(r.qty)), uomCode: r.uomCode, revenue: toDb(D(r.revenue)) })),
     recentOrders: recentRows.map((r) => ({ id: r.id, docNo: r.docNo, status: r.status, partnerName: r.partnerName, channelName: r.channelName, netRevenue: toDb(D(r.netRevenue)), orderDate: r.orderDate })),

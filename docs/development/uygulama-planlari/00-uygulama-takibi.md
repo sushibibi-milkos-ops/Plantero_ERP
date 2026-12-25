@@ -7,7 +7,7 @@
 | No | Adım | Durum | Başlamak için gereken | Plan |
 | --- | --- | --- | --- | --- |
 | 1 | Menü ve riskli davranışlar | Denemede | Yok | [Plan](01-menu-ve-riskli-davranislar.md) |
-| 2 | Yanlış rakamlar (nakit akışı, net ciro) | Bekliyor | Yok | Yazılmadı |
+| 2 | Yanlış rakamlar (nakit akışı, net ciro) | Uygulanıyor | Yok | [Plan](02-yanlis-rakamlar.md) |
 | 3 | Ana Sayfa | Bekliyor | 1 ve 2. adımlar | Yazılmadı |
 | 4 | Görsel yön (üç örnek ekran) | Bekliyor | 1. adım | Yazılmadı |
 | 5 | B2B ve numune | Bekliyor | B2B ve numune spec'i, görsel yön | Yazılmadı |

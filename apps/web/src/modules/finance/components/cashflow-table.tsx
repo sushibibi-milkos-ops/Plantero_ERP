@@ -216,7 +216,7 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
           {lines.some((l) => l.actualRevenue !== null) ? (
             <>
               <tr className={rowClass}>
-                <RowLabel className="font-medium text-foreground">Gerçekleşen ciro</RowLabel>
+                <RowLabel className="font-medium text-foreground">Gerçekleşen ciro (faturalanan)</RowLabel>
                 {lines.map((l) => (
                   <td key={l.period} className="px-3 py-1.5 text-right font-mono text-[12px] font-medium text-foreground tabular-nums">
                     {l.actualRevenue !== null ? formatMoney(l.actualRevenue, 'TRY', { digits: 0 }) : <span className="text-muted-foreground">—</span>}
