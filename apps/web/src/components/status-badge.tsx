@@ -70,12 +70,10 @@ export function StatusBadge({
   return (
     <span
       data-status={status ?? ''}
-      // `data-tone` ve `ios-pill` yalnızca iOS 3 teması yüklüyken görsel etki yapar.
-      data-tone={subtle ? undefined : resolvedTone}
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium whitespace-nowrap',
         size === 'sm' ? 'h-6 px-2.5 text-[12px]' : 'h-7 px-3 text-[13px]',
-        subtle ? cn('border-transparent bg-transparent', TONE_TEXT[resolvedTone]) : cn('ios-pill', t.badge),
+        subtle ? cn('border-transparent bg-transparent', TONE_TEXT[resolvedTone]) : t.badge,
         className,
       )}
     >

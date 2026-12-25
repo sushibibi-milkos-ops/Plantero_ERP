@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
-import { cookies } from 'next/headers';
-import { UI_STYLE_COOKIE, UI_STYLE_DEBUG, type UiStyle } from '@/lib/ui-style';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -43,17 +41,11 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const uiStyle: UiStyle = UI_STYLE_DEBUG && (await cookies()).get(UI_STYLE_COOKIE)?.value === 'ios3' ? 'ios3' : 'classic';
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" data-ui={uiStyle} suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="tr" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-dvh">
-        {/* Debug teması: yalnızca seçilince yüklenir, `precedence` ile uygulama CSS'inden sonra gelir. */}
-        {/* Çalışma anında seçildiği için `import` edilemez. */}
-        {/* eslint-disable-next-line @next/next/no-css-tags */}
-        {uiStyle === 'ios3' ? <link rel="stylesheet" href="/themes/ios3.css" precedence="theme" /> : null}
-        <Providers uiStyle={uiStyle}>{children}</Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

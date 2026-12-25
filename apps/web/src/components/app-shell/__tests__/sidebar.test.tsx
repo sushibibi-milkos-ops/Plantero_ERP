@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { filterNav } from '@/lib/nav';
-import { Sidebar as Ios3Sidebar } from '@/themes/ios3/sidebar';
 import { Sidebar } from '../sidebar';
 import { navCurrent, parseOpenGroups } from '../use-nav-groups';
 
@@ -35,13 +34,10 @@ describe('navCurrent', () => {
   });
 });
 
-describe.each([
-  ['klasik', Sidebar],
-  ['ios3', Ios3Sidebar],
-])('%s kenar çubuğu', (_, Component) => {
+describe('klasik kenar çubuğu', () => {
   const view = () => (
     <TooltipProvider>
-      <Component />
+      <Sidebar />
     </TooltipProvider>
   );
   const nav = () => within(screen.getByRole('navigation', { name: 'Ana menü' }));
@@ -83,6 +79,22 @@ describe.each([
     rerender(view());
     expect(arrow('Finans').getAttribute('aria-expanded')).toBe('true');
     expect(currentLinks()).toEqual(['Banka']);
+  });
+
+  it('menüde olmayan sayfada açık başlık seçili görünür', () => {
+    state.pathname = '/muhasebe/faturalar';
+    render(view());
+    expect(arrow('Finans').getAttribute('aria-expanded')).toBe('true');
+    expect(link('Finans')!.getAttribute('aria-current')).toBe('true');
+    expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
+  });
+
+  it('görünen öğedeyken açık başlık seçili görünmez', () => {
+    state.pathname = '/muhasebe/banka';
+    render(view());
+    expect(link('Finans')!.getAttribute('aria-current')).toBeNull();
+    expect(link('Banka')!.getAttribute('aria-current')).toBe('page');
+    expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
   });
 
   it('bozuk saklı değer hata vermez', () => {

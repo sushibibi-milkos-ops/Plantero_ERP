@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { matchNav, type NavGroup } from '@/lib/nav';
 
-/** Klasik ve iOS 3 kenar çubuğunun ortak açık/kapalı ve seçili öğe mantığı */
+/** Kenar çubuğunun açık/kapalı ve seçili öğe mantığı; `navCurrent`'ı mobil menü de kullanır */
 
 const OPEN_GROUPS_KEY = 'plantero_nav_open';
 

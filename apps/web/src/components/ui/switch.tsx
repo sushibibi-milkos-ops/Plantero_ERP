@@ -3,9 +3,7 @@
 import * as React from "react"
 import { Switch as SwitchPrimitive } from "radix-ui"
 
-import { useUiStyle } from "@/components/ui-style"
 import { cn } from "@/lib/utils"
-import { Switch as Ios3Switch } from "@/themes/ios3/switch"
 
 function Switch({
   className,
@@ -14,10 +12,6 @@ function Switch({
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & {
   size?: "sm" | "default"
 }) {
-  const uiStyle = useUiStyle()
-  if (uiStyle === "ios3") {
-    return <Ios3Switch className={className} size={size} {...props} />
-  }
   return (
     // Tur 10 P1 shell-form-switch-01 kök neden: ölçüm betiği yalnızca `role=switch` elemanının KENDİ
     // rect'ine bakar (bir sarmalayıcı label/padding'i saymaz) — track her zaman 32×18.4 kaldığı için
