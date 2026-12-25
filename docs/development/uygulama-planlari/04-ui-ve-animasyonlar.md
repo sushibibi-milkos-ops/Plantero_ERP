@@ -43,7 +43,7 @@ Onaylananlar: üç örnek ekran, koyu ana düğme, az animasyon. Kalanlar varsay
 | 1 | Renk, köşe, yazı ve çizgi tanımları | Tamam |
 | 2 | Ortak bileşenler | Tamam |
 | 3 | Uygulama kabuğu (menü, üst çubuk, telefon) | Tamam |
-| 4 | Siparişler | Uygulanıyor |
+| 4 | Siparişler | Tamam, yön onayı bekliyor |
 | 5 | Sipariş detayı | Bekliyor |
 | 6 | Nakit Akışı | Bekliyor |
 | 7 | Animasyonlar | Bekliyor |

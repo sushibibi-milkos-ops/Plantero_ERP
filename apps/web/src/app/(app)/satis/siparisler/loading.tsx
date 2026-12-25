@@ -11,19 +11,19 @@ import { DataTableSkeleton } from '@/components/data-table';
 export default function SalesOrdersLoading() {
   return (
     <div className="space-y-3" aria-busy>
-      <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-4 flex items-start justify-between gap-3 md:mb-5">
         <div className="space-y-2">
           <Skeleton className="h-6 w-24" />
           <Skeleton className="h-4 w-40" />
         </div>
-        <Skeleton className="h-9 w-36 rounded-md" />
+        <Skeleton className="h-11 w-36 rounded-md md:h-9" />
       </div>
       <div className="flex items-center gap-2">
-        <Skeleton className="h-8 w-64 rounded-md" />
-        <Skeleton className="h-8 w-24 rounded-md" />
-        <Skeleton className="h-8 w-8 rounded-md" />
+        <Skeleton className="h-11 min-w-0 flex-1 rounded-md sm:w-80 sm:flex-none md:h-9" />
+        <Skeleton className="h-11 w-24 rounded-md md:h-9" />
+        <Skeleton className="ml-auto hidden size-9 rounded-md md:block" />
       </div>
-      <DataTableSkeleton columns={7} rows={8} headers={['Belge no', 'Müşteri', 'Kanal', 'Durum', 'Tarih', 'İlerleme', 'Net ciro']} />
+      <DataTableSkeleton frame={false} rows={8} headers={['Belge no', 'Müşteri', 'Kanal', 'Durum', 'Tarih', 'Teslim / Fatura', 'Net ciro', 'Genel toplam']} />
     </div>
   );
 }

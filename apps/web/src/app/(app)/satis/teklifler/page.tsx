@@ -36,7 +36,7 @@ export default async function QuotationsPage() {
           hiçbir kapanış öğesi (toplam, sayfalama, "tümünü gör") yoktu — sayfa yarım bırakılmış gibi
           bitiyordu. Yalnızca dolu tabloda gösterilir; boş durumda zaten kendi EmptyState'i var. */}
       {quotations.length > 0 ? (
-        <div className="mt-2 flex h-9 items-center justify-end border-t border-border/60 px-1 text-[13px] text-muted-foreground">
+        <div className="flex h-10 items-center justify-end text-[13px] text-muted-foreground md:px-2">
           {quotations.length} teklif · toplam <MoneyCell value={totalGrandTotal} className="ml-1 font-medium text-foreground" />
         </div>
       ) : null}

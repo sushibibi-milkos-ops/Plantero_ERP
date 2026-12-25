@@ -18,6 +18,8 @@ export default async function SalesOrdersPage() {
   return (
     <>
       <PageHeader
+        // Telefonda tek ana düğme başlığın yanında durur, tam genişlik almaz
+        className="[&>div]:flex-row [&>div]:items-start [&>div]:justify-between [&>div>div>a]:flex-none"
         title="Siparişler"
         description={`${orders.length} sipariş · ${active} açık`}
         actions={userCan(user, 'sales.order') ? (

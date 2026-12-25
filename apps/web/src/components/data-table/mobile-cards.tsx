@@ -170,11 +170,13 @@ export function DataTableMobileCards<T>({
   onRowClick,
   rowActions,
   renderCard,
+  frame = true,
 }: {
   table: Table<T>;
   onRowClick?: (row: T) => void;
   rowActions?: (row: T) => RowAction<T>[];
   renderCard?: (row: T) => React.ReactNode;
+  frame?: boolean;
 }) {
   const rows = table.getRowModel().rows;
   // Tur 25 P2 kök neden düzeltmesi (shell-mobile-card-action-gutter-01): `rowActions` prop'u
@@ -188,8 +190,14 @@ export function DataTableMobileCards<T>({
   const anyRowHasActions = rowActions ? rows.some((r) => (rowActions(r.original)?.length ?? 0) > 0) : false;
   // Kartlar tek çerçeveli kümede, aralarında sol 16px boşluklu ince çizgi.
   // Özel `renderCard` kendi kartını çizer — o durumda eski ayrı kart dizilimi korunur.
+  // Çerçevesiz (`frame={false}`): tek liste, çizgiler sayfanın 16px dolgusunu aşıp kenara uzanır.
   return (
-    <ul className={cn(renderCard ? 'space-y-2' : 'grouped-card border border-border')}>
+    <ul
+      className={cn(
+        !frame && '-mx-4 border-y border-border/60',
+        renderCard ? (frame ? 'space-y-2' : 'divide-y divide-border/60') : frame && 'grouped-card border border-border',
+      )}
+    >
       {rows.map((row) => {
         if (renderCard) {
           return (

@@ -63,6 +63,8 @@ export type DataTableProps<T> = {
   renderMobileCard?: (row: T) => React.ReactNode;
   /** Mobilde de tablo göster (kart yerine) */
   mobileTable?: boolean;
+  /** `false`: dış kutu ve kart zemini yok, yalnızca yatay çizgiler (sayfa zemininde duran listeler) */
+  frame?: boolean;
   className?: string;
 };
 
@@ -72,7 +74,7 @@ function trIncludes(hay: unknown, needle: string): boolean {
 }
 
 /**
- * Veri tablosu: masaüstünde 40px, telefonda 44px satır; 14px metin, ince ayraç, çerçeveli kutu.
+ * Veri tablosu: masaüstünde 40px, telefonda 44px satır; 14px metin, ince ayraç.
  * Sıralama, global arama (TR duyarsız), faceted filtreler, sütun gizleme,
  * sayfalama ya da sanallaştırma, satır tıklama, satır aksiyon menüsü,
  * yükleniyor iskeleti, boş durum, mobilde kart görünümü.
@@ -103,6 +105,7 @@ export function DataTable<T>({
   emptyAction,
   renderMobileCard,
   mobileTable = false,
+  frame = true,
   className,
 }: DataTableProps<T>) {
   const router = useRouter();
@@ -196,7 +199,7 @@ export function DataTable<T>({
   // Tam opak arka plan (var(--muted), /40 saydamlığı YOK) — sabitlenmiş başlık kaydırılan satırların
   // üzerinden geçer; saydam olsaydı altındaki hücreler sızardı (Tur 4 P1 bulgusu).
   const headerRow = () => (
-    <tr className="border-b border-border/60 bg-card">
+    <tr className={frame ? 'border-b border-border/60 bg-card' : 'bg-background'}>
       {table.getHeaderGroups().flatMap((hg) =>
         hg.headers.map((h) => {
           const meta = h.column.columnDef.meta;
@@ -206,7 +209,9 @@ export function DataTable<T>({
               scope="col"
               style={widthStyle(meta)}
               className={cn(
-                'h-10 px-3 text-left align-middle text-[13px] font-medium whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4',
+                'h-10 px-3 text-left align-middle text-[13px] font-medium whitespace-nowrap text-muted-foreground',
+                // Çerçevesizde başlık çizgileri iç gölge: border-collapse'ta kenarlık yapışkan başlıkla gelmez
+                frame ? 'first:pl-4 last:pr-4' : 'shadow-[inset_0_1px_0_var(--border),inset_0_-1px_0_var(--border)] first:pl-2 last:pr-2',
                 meta?.align === 'right' && 'text-right',
                 meta?.align === 'center' && 'text-center',
                 meta?.headerClassName,
@@ -228,7 +233,8 @@ export function DataTable<T>({
           key={cell.id}
           style={widthStyle(meta)}
           className={cn(
-            'h-11 px-3 align-middle text-[14px] whitespace-nowrap first:pl-4 last:pr-4 md:h-10',
+            'h-11 px-3 align-middle text-[14px] whitespace-nowrap md:h-10',
+            frame ? 'first:pl-4 last:pr-4' : 'first:pl-2 last:pr-2',
             meta?.align === 'right' && 'text-right',
             meta?.align === 'center' && 'text-center',
             meta?.className,
@@ -249,7 +255,8 @@ export function DataTable<T>({
       : undefined,
     tabIndex: clickable ? 0 : undefined,
     className: cn(
-      'group/row h-11 border-b border-border/60 transition-colors last:border-0 md:h-10',
+      'group/row h-11 border-b border-border/60 transition-colors md:h-10',
+      frame && 'last:border-0',
       // focus-visible eskiden yalnızca hover ile aynı arka plan tonunu ekleyip outline'ı kaldırıyordu
       // — klavyeyle gezen kullanıcı hangi satırda olduğunu göremiyordu (hover'dan ayırt edilemiyordu).
       // Görünür bir halka geri eklendi; arka plan tonu ek bir sinyal olarak kalır.
@@ -278,7 +285,7 @@ export function DataTable<T>({
     return (
       <div className={className}>
         <DataTableToolbar table={table} searchable={searchable} searchPlaceholder={searchPlaceholder} filters={filters} columnToggle={columnToggle} extra={toolbarExtra} />
-        <DataTableSkeleton columns={Math.min(visibleCols.length, 6)} />
+        <DataTableSkeleton columns={Math.min(visibleCols.length, 6)} frame={frame} />
       </div>
     );
   }
@@ -299,10 +306,10 @@ export function DataTable<T>({
           contain-paint: kart içi taşan içeriğin ICB'ye (documentElement) sızmasını engeller (bir
           sütunun min-content genişliği sayfa genişliğini aşsa bile sayfa yatay kaymaz; kaydırma
           yalnızca aşağıdaki overflow-x-auto kapsayıcısında olur). */}
-      <div className={cn('contain-paint rounded-lg border border-border bg-card', !mobileTable && 'hidden md:block')}>
+      <div className={cn('contain-paint', frame && 'rounded-lg border border-border bg-card', !mobileTable && 'hidden md:block')}>
         {rows.length === 0 ? (
           <div>
-            <table className="w-full">
+            <table className={cn('w-full', !frame && 'border-collapse')}>
               {/* top-12: topbar'ın (h-12, sticky top-0 z-30) hemen altına sabitlenir; z-10 satırların
                   üzerinde ama topbar'ın altında kalır (Tur 4 P1 bulgusu — önceden thead hiç sabit
                   değildi, kaydırılınca başlıklar tamamen kayboluyordu). */}
@@ -338,7 +345,7 @@ export function DataTable<T>({
           // deseni var). Kısa tablolarda (içerik max-height'ı aşmıyor) hiçbir görsel fark yaratmaz;
           // uzun tablolarda başlık kendi alanının üstünde sabit kalır, sayfanın geri kalanı (KPI
           // kartları, sayfalama şeridi) kaydırma dışında kalır.
-          <div className="scrollbar-thin scroll-fade-x max-h-[calc(100dvh-16rem)] overflow-auto">
+          <div className={cn('scrollbar-thin scroll-fade-x max-h-[calc(100dvh-16rem)] overflow-auto', !frame && '[--scroll-fade-bg:var(--background)]')}>
             <table className="min-w-full border-collapse">
               <thead className="sticky top-0 z-10">{headerRow()}</thead>
               <tbody>{rows.map(bodyRow)}</tbody>
@@ -351,13 +358,14 @@ export function DataTable<T>({
       {!mobileTable ? (
         <div className="md:hidden">
           {rows.length === 0 ? (
-            <div className="rounded-lg border border-border bg-card">{empty}</div>
+            <div className={frame ? 'rounded-lg border border-border bg-card' : 'border-y border-border/60'}>{empty}</div>
           ) : (
             <DataTableMobileCards
               table={table}
               onRowClick={clickable ? handleRowClick : undefined}
               rowActions={rowActions}
               renderCard={renderMobileCard}
+              frame={frame}
             />
           )}
         </div>
