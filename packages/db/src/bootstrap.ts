@@ -40,6 +40,12 @@ async function dropSchema() {
   await sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`;
 }
 
+async function markResetToken(token: string) {
+  const value = JSON.stringify(token);
+  await sql`insert into settings (key, value, description) values (${RESET_TOKEN_KEY}, ${value}::jsonb, 'Açılışta kullanılan son veritabanı sıfırlama jetonu (PLANTERO_RESET_ON_BOOT)')
+    on conflict (key) do update set value = excluded.value, updated_at = now()`;
+}
+
 function run(script: string) {
   execFileSync('pnpm', ['run', script], { stdio: 'inherit', cwd: new URL('..', import.meta.url) });
 }
@@ -70,13 +76,13 @@ async function main() {
   const clean = process.env.PLANTERO_SEED_PROFILE === 'clean';
   console.log(`[bootstrap] tam seed başlıyor${clean ? ' (profil: clean — demo verisi seed sonrası temizlenecek)' : ''}`);
   // PLANTERO_SEED_PROFILE ortam değişkeni alt süreçte seed/index.ts tarafından okunur
-  run('seed');
-
   if (resetToken) {
-    await sql`insert into settings (key, value, description) values (${RESET_TOKEN_KEY}, ${sql.json(resetToken)}, 'Açılışta kullanılan son veritabanı sıfırlama jetonu (PLANTERO_RESET_ON_BOOT)')
-      on conflict (key) do update set value = excluded.value, updated_at = now()`;
+    // Jeton seed'den ÖNCE yazılır: seed yarıda kalsa bile bir sonraki açılış aynı jetonla veritabanını
+    // bir daha SİLMEZ (users boşsa yalnızca seed yeniden denenir).
+    await markResetToken(resetToken);
     console.log('[bootstrap] sıfırlama jetonu kaydedildi — aynı jetonla bir daha sıfırlanmaz');
   }
+  run('seed');
   console.log('[bootstrap] hazır');
 }
 
