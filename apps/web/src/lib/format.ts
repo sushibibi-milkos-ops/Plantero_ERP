@@ -171,6 +171,11 @@ export function formatTime(v: DateLike): string {
   return new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
 }
 
+/** `2027-01` → Ocak 2027 */
+export function formatMonth(period: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, month: 'long', year: 'numeric' }).format(new Date(`${period}-01T12:00:00Z`));
+}
+
 /** 2 Eylül 2026 */
 export function formatDateLong(v: DateLike): string {
   const d = toDate(v);

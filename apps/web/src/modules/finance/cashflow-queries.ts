@@ -1,7 +1,7 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
 import { db, cashflowAssumptions, cashflowLines, salesChannels, channelAssumptions } from '@plantero/db';
-import { businessDate, projectCashflow, getBreakEven, getCashPosition, getSensitivity, type Scenario, type CashflowLine, type BreakEvenResult, type CashPosition, type SensitivityResult } from '@plantero/core';
+import { businessDate, projectCashflow, getBreakEven, getCashPosition, getSensitivity, listConsolidatedInstallments, unpaidInstallmentsDueBy, type InstallmentTotal, type Scenario, type CashflowLine, type BreakEvenResult, type CashPosition, type SensitivityResult } from '@plantero/core';
 
 /** Ekrana giden düz (string) DTO — Decimal sunucu bileşeninden istemciye geçemez */
 export type CashflowLineDto = {
@@ -67,9 +67,9 @@ export async function listChannelRefs(): Promise<ChannelRef[]> {
 }
 
 /** Nakit akışı sayfası: 36 aylık projeksiyon (salt-okunur — DB'ye yazmaz) + gerçekleşen (varsa) birleştirilmiş */
-export async function getCashflowPage(scenario: Scenario): Promise<{ lines: CashflowLineDto[]; channels: ChannelRef[]; computedAt: Date | null; cash: CashPosition; today: string }> {
+export async function getCashflowPage(scenario: Scenario): Promise<{ lines: CashflowLineDto[]; channels: ChannelRef[]; computedAt: Date | null; cash: CashPosition; today: string; unpaidByBalanceDate: InstallmentTotal }> {
   const today = businessDate(new Date());
-  const [lines, cash, actualsRows, channels] = await Promise.all([
+  const [lines, cash, actualsRows, channels, installments] = await Promise.all([
     projectCashflow(db, scenario, { persist: false, today }),
     getCashPosition(db, { today }),
     // `scenario='base'` ZORUNLU: (scenario,period) benzersiz anahtarının aynı period için 3 satırı
@@ -80,7 +80,10 @@ export async function getCashflowPage(scenario: Scenario): Promise<{ lines: Cash
     // senaryodan bağımsız bir gerçektir (hangi senaryo görüntüleniyor olursa olsun aynı gerçek rakam).
     db.select({ period: cashflowLines.period, actualRevenue: cashflowLines.actualRevenue, actualCollections: cashflowLines.actualCollections, actualFixedExpenses: cashflowLines.actualFixedExpenses, actualNetCashflow: cashflowLines.actualNetCashflow, computedAt: cashflowLines.computedAt }).from(cashflowLines).where(eq(cashflowLines.scenario, 'base')),
     listChannelRefs(),
+    listConsolidatedInstallments(db),
   ]);
+  // Projeksiyonun bakiye tarihiyle aynı gün: ileri tarihli ekstre bugüne çekilir.
+  const balanceDate = cash.asOf && cash.asOf < today ? cash.asOf : today;
   const actualByPeriod = new Map(actualsRows.map((r) => [r.period, r]));
   let latestComputedAt: Date | null = null;
   for (const r of actualsRows) if (r.computedAt && (!latestComputedAt || r.computedAt > latestComputedAt)) latestComputedAt = r.computedAt;
@@ -90,7 +93,7 @@ export async function getCashflowPage(scenario: Scenario): Promise<{ lines: Cash
     return { ...toDto(l), actualRevenue: actual?.actualRevenue ?? null, actualCollections: actual?.actualCollections ?? null, actualFixedExpenses: actual?.actualFixedExpenses ?? null, actualNetCashflow: actual?.actualNetCashflow ?? null };
   });
 
-  return { lines: dtos, channels, computedAt: latestComputedAt, cash, today };
+  return { lines: dtos, channels, computedAt: latestComputedAt, cash, today, unpaidByBalanceDate: unpaidInstallmentsDueBy(installments, balanceDate) };
 }
 
 export type AssumptionRow = { key: string; value: string; label: string; description: string | null };

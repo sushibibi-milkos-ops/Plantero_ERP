@@ -22,7 +22,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
   const { senaryo } = await searchParams;
   const scenario: Scenario = senaryo === 'optimistic' || senaryo === 'pessimistic' ? senaryo : 'base';
 
-  const [{ lines, channels, computedAt, cash, today }, assumptions, channelAssumptions] = await Promise.all([
+  const [{ lines, channels, computedAt, cash, today, unpaidByBalanceDate }, assumptions, channelAssumptions] = await Promise.all([
     getCashflowPage(scenario),
     getAssumptions(),
     getChannelAssumptions(),
@@ -40,6 +40,9 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
 
   const accountName = (a: { bankName: string; code: string }) => `${a.bankName} (${a.code})`;
   const notes = [
+    hasBalance && unpaidByBalanceDate.count > 0
+      ? `Vadesi bakiye tarihine kadar gelen ${unpaidByBalanceDate.count} taksit (${formatMoney(unpaidByBalanceDate.total, 'TRY', { digits: 0 })}) ödenecek sayıldı; bankadan ödendiyse iki kez düşülmemesi için Muhasebe altındaki Banka ekranından eşleştirin.`
+      : null,
     cash.asOf && cash.asOf.slice(0, 7) < today.slice(0, 7) ? `Bakiye geçen aydan (${formatDate(cash.asOf)}); bu ayın tamamı hesaplandı.` : null,
     cash.staleAccounts.length ? `7 günden eski bakiye: ${cash.staleAccounts.map((a) => `${accountName(a)} ${formatDate(a.balanceDate)}`).join(', ')}.` : null,
     cash.missingAccounts.length ? `Ekstre tarihi olmayan TL hesapları: ${cash.missingAccounts.map(accountName).join(', ')}.` : null,

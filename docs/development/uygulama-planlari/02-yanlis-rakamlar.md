@@ -22,7 +22,8 @@
 - **Başlangıç bakiyesi**, aktif TL hesaplarının son ekstre bakiyelerinin toplamıdır. Dövizli hesaplar eklenmez, varsa ekranda belirtilir.
 - **Bu ay** yalnızca kalan günler için hesaplanır. Geçen günlerin parası zaten bakiyededir.
 - "Gerçekleşen ciro" satırı ve bütçe muhasebeden gelmeye devam eder (I45). Karışmaması için adı Nakit Akışı'nda "Gerçekleşen ciro (faturalanan)", Bütçe'de "Faturalanan ciro" olur.
-- "Bu ay" her ekranda ayın 1'inden bugüne kadardır. İleri tarihli sipariş, günü gelince sayılır.
+- Vadesinden önce ödenen taksit, kendi ayında "Ay içi düzeltme" satırında geri eklenir. Kredi satırları takvimdeki gibi kalır.
+- Net cirodaki "Bu ay" her ekranda ayın 1'inden bugüne kadardır. İleri tarihli sipariş, günü gelince sayılır.
 
 ## Faz 1: Tek net ciro hesabı
 
@@ -106,4 +107,6 @@ Fazlar sırayla ilerler. Kullanıcı, 1. adımın denemesi sürerken bu adıma b
 - **İadesi kesilmiş fatura sonradan iptal edilebiliyor.** Aynı mal muhasebeden iki kez düşer. Engellenmesi aynı onaya bağlı.
 - Kalan ay günlere eşit bölünür. Kira gibi ayın belli gününde ödenen giderlerde ay içi rakam yaklaşıktır.
 - Banka bakiyesi elle yüklenen ekstreye bağlıdır. Ekstre yüklenmezse rakam eskir, ekran bunu tarihle belirtir.
+- Taksit yalnızca banka mutabakatıyla "ödendi" olur, ekranda bunun için düğme yok. Bankadan ödenip eşleştirilmeyen taksit nakit akışında ikinci kez düşer. Nakit Akışı ve Krediler ekranlarındaki not bunu hatırlatır.
+- Geçmiş ayların gerçekleşen tutarları kayıtlı durur ama 36 aylık pencere bu aydan başladığı için Nakit Akışı'nda görünmez.
 - Geri alma: şema ve veri taşıma olmadığından her commit tek başına geri alınabilir.
