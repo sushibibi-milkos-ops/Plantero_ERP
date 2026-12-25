@@ -30,7 +30,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   const current: ChainNode = { type: 'invoice', id: invoice.id, docNo: invoice.docNo, status: invoice.status, date: invoice.invoiceDate, amount: invoice.grandTotal, partnerName: partner.name };
 
   const canCredit = userCan(user, 'accounting.invoice') && ['posted', 'partially_paid', 'paid'].includes(invoice.status) && !['sales_return', 'purchase_return'].includes(invoice.kind) && !detail.linkedCreditNoteId;
-  const canCancel = userCan(user, 'accounting.invoice') && invoice.status !== 'cancelled' && Number(invoice.paidAmount) === 0;
+  const canCancel = userCan(user, 'accounting.invoice') && invoice.status !== 'cancelled' && Number(invoice.paidAmount) === 0 && !detail.hasActiveCreditNote;
   const canSendEInvoice = userCan(user, 'accounting.einvoice') && isEInvoiceSendable(invoice);
 
   return (

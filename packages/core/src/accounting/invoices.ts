@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
 import type Decimal from 'decimal.js';
 import {
   invoices, invoiceLines, partners, purchaseOrderLines, salesOrderLines, documentLinks, stockMoves, type DbOrTx,
@@ -179,7 +179,8 @@ export type CreateCreditNoteInput = {
  * doğrudan hammadde, hiç fiziksel sevkiyat yok) atlanır: iade edilecek fiziksel mal hiç sevk edilmemiştir.
  */
 export async function createCreditNote(tx: DbOrTx, input: CreateCreditNoteInput, ctx: ActorCtx): Promise<AccountingInvoiceResult> {
-  const [source] = await tx.select().from(invoices).where(eq(invoices.id, input.invoiceId)).limit(1);
+  // Satır kilidi: aynı anda gelen iade ve iptal birbirini görmeden geçip satışı iki kez düşürmesin
+  const [source] = await tx.select().from(invoices).where(eq(invoices.id, input.invoiceId)).limit(1).for('update');
   if (!source) throw new NotFoundError('Fatura', input.invoiceId);
   if (!['posted', 'partially_paid', 'paid'].includes(source.status)) {
     throw new DomainError('INVOICE_NOT_POSTED', `${source.docNo} kayıtlı değil (durum: ${source.status}); iade faturası kesilemez`, { invoiceId: source.id });
@@ -238,9 +239,14 @@ export async function createCreditNote(tx: DbOrTx, input: CreateCreditNoteInput,
   // hesabı — 320.999 ya da gider hesabı (alacak) — orijinal kaydın tam simetriği.
   const lines: JournalLineInput[] = [];
   if (isSales) {
-    if (!D(source.subtotal).isZero()) lines.push({ accountCode: '610', debit: D(source.subtotal), description: `İade faturası ${docNo}: ${input.reason}` });
-    if (!D(source.vatTotal).isZero()) lines.push({ accountCode: '391', debit: D(source.vatTotal), description: `İade faturası ${docNo} KDV` });
-    lines.push({ accountCode: '120', credit: D(source.grandTotalTry), partnerId: partner.id, description: `İade faturası ${docNo}: ${partner.name}` });
+    // Fiş TL tutulur: tutarlar kaynak faturanın KENDİ kuruyla ve `sales/invoicing.ts` ile aynı yuvarlamayla
+    // çevrilir, böylece iade satış fişini kuruşuna kapatır (iade günündeki kur kullanılmaz).
+    const grandTotalTry = D(source.grandTotalTry);
+    const vatTotalTry = round4(D(source.vatTotal).mul(D(source.exchangeRate)));
+    const subtotalTry = round4(grandTotalTry.minus(vatTotalTry));
+    if (!subtotalTry.isZero()) lines.push({ accountCode: '610', debit: subtotalTry, description: `İade faturası ${docNo}: ${input.reason}` });
+    if (!vatTotalTry.isZero()) lines.push({ accountCode: '391', debit: vatTotalTry, description: `İade faturası ${docNo} KDV` });
+    lines.push({ accountCode: '120', credit: grandTotalTry, partnerId: partner.id, description: `İade faturası ${docNo}: ${partner.name}` });
 
     // Fiziksel iade (P2/I50 kök neden düzeltmesi — bkz. yukarıdaki fonksiyon başı yorumu): yalnızca
     // GERÇEKTEN sevk edilmiş satırlar (deliveryLineId dolu) için kaynak sevkiyat hareketlerini bul ve
@@ -350,13 +356,23 @@ export async function createCreditNote(tx: DbOrTx, input: CreateCreditNoteInput,
 /**
  * Hiç tahsil/ödenmemiş bir faturayı ters kayıtla iptal eder. Sipariş/mal-kabul satırlarındaki
  * `invoicedQty`'yi (varsa) geri düşürür — yeniden faturalanabilir kalsın diye.
+ * Geçerli bir iadesi olan fatura iptal edilemez: iade satışı zaten kapatmıştır, iptal onu ikinci kez düşerdi.
  */
 export async function cancelInvoice(tx: DbOrTx, invoiceId: string, ctx: ActorCtx, opts: { reason?: string } = {}): Promise<{ invoice: typeof invoices.$inferSelect }> {
-  const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1);
+  const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1).for('update');
   if (!invoice) throw new NotFoundError('Fatura', invoiceId);
   if (invoice.status === 'cancelled') throw new DomainError('INVOICE_ALREADY_CANCELLED', `${invoice.docNo} zaten iptal edilmiş`, { invoiceId });
   if (!isZero4(D(invoice.paidAmount))) {
     throw new DomainError('INVOICE_HAS_PAYMENTS', `${invoice.docNo} için tahsilat/ödeme yapılmış (${invoice.paidAmount}); önce tahsilatı geri alın`, { invoiceId, paidAmount: invoice.paidAmount });
+  }
+  const [creditNote] = await tx
+    .select({ docNo: invoices.docNo })
+    .from(documentLinks)
+    .innerJoin(invoices, eq(invoices.id, documentLinks.targetId))
+    .where(and(eq(documentLinks.sourceType, 'invoice'), eq(documentLinks.sourceId, invoiceId), eq(documentLinks.targetType, 'invoice'), ne(invoices.status, 'cancelled')))
+    .limit(1);
+  if (creditNote) {
+    throw new DomainError('INVOICE_HAS_CREDIT_NOTE', `${invoice.docNo} için ${creditNote.docNo} iade faturası kesilmiş; iadesi olan fatura iptal edilemez`, { invoiceId, creditNoteDocNo: creditNote.docNo });
   }
 
   if (invoice.journalEntryId) await reverseJournalEntry(tx, invoice.journalEntryId, ctx, { description: `${invoice.docNo} iptal edildi${opts.reason ? `: ${opts.reason}` : ''}` });

@@ -131,6 +131,8 @@ export type InvoiceDetail = {
   lines: InvoiceLineRow[];
   payments: Array<{ id: string; docNo: string; direction: string; paymentDate: string; amount: string; allocatedAmount: string }>;
   linkedCreditNoteId: string | null;
+  /** İptal edilmemiş bir iadesi var mı — varsa fatura iptal edilemez (`cancelInvoice` ile aynı kural) */
+  hasActiveCreditNote: boolean;
   sourceInvoiceId: string | null;
 };
 
@@ -158,14 +160,14 @@ export async function getInvoiceDetail(id: string): Promise<InvoiceDetail | null
     .orderBy(desc(payments.paymentDate));
 
   const { documentLinks } = schema;
-  const [asSource] = await db.select({ targetId: documentLinks.targetId }).from(documentLinks).where(and(eq(documentLinks.sourceType, 'invoice'), eq(documentLinks.sourceId, id), eq(documentLinks.targetType, 'invoice'))).limit(1);
+  const [asSource] = await db.select({ targetId: documentLinks.targetId, status: invoices.status }).from(documentLinks).innerJoin(invoices, eq(invoices.id, documentLinks.targetId)).where(and(eq(documentLinks.sourceType, 'invoice'), eq(documentLinks.sourceId, id), eq(documentLinks.targetType, 'invoice'))).limit(1);
   const [asTarget] = await db.select({ sourceId: documentLinks.sourceId }).from(documentLinks).where(and(eq(documentLinks.targetType, 'invoice'), eq(documentLinks.targetId, id), eq(documentLinks.sourceType, 'invoice'))).limit(1);
 
   return {
     invoice, partner: partner!,
     lines: lineRows.map((r) => ({ id: r.l.id, productName: r.productName, description: r.l.description, qty: r.l.qty, uomCode: r.uomCode, unitPrice: r.l.unitPrice, vatRate: r.l.vatRate, lineSubtotal: r.l.lineSubtotal, lineVat: r.l.lineVat, lineTotal: r.l.lineTotal, accountCode: r.l.accountCode, lotId: r.l.lotId })),
     payments: allocRows.map((r) => ({ id: r.p.id, docNo: r.p.docNo, direction: r.p.direction, paymentDate: r.p.paymentDate, amount: r.p.amount, allocatedAmount: r.allocAmount })),
-    linkedCreditNoteId: asSource?.targetId ?? null, sourceInvoiceId: asTarget?.sourceId ?? null,
+    linkedCreditNoteId: asSource?.targetId ?? null, hasActiveCreditNote: Boolean(asSource && asSource.status !== 'cancelled'), sourceInvoiceId: asTarget?.sourceId ?? null,
   };
 }
 

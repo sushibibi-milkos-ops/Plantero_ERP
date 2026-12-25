@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { exchangeRates, invoiceLines, invoices, journals, salesChannels, type Tx } from '@plantero/db';
-import { linkDocuments } from '../documents/chain.js';
+import { exchangeRates, invoiceLines, journals, salesChannels, type Tx } from '@plantero/db';
 import { getChannelRevenue, getDailyChannelRevenue, sumRevenue, type RevenueMeasures } from './channels.js';
 import { createSalesDoc, confirmOrder, cancelOrder } from './orders.js';
 import { createInvoiceFromOrder } from './invoicing.js';
@@ -126,13 +125,7 @@ describe('sales/revenue — net ciro', () => {
           .onConflictDoUpdate({ target: [exchangeRates.currency, exchangeRates.rateDate], set: { buying, selling: buying } });
       }
       const { order } = await makeOrder(tx, b, channelId, '2001-03-10', { currency: 'EUR' });
-      const { invoice } = await createInvoiceFromOrder(tx, order.id, ctx);
-      // `createCreditNote` dövizli satış faturasında dengesiz fiş üretip reddediyor (bu fazın dışında),
-      // bu yüzden iade belgesi ve bağı elle kurulur; sınanan yalnızca ciro hesabıdır.
-      const [note] = await tx.insert(invoices).values({
-        docNo: `IADE-${b.s}`, kind: 'sales_return', status: 'posted', partnerId: b.customer.id, invoiceDate: today(), dueDate: today(), currency: 'EUR',
-      }).returning();
-      await linkDocuments(tx, { sourceType: 'invoice', sourceId: invoice.id, targetType: 'invoice', targetId: note!.id }, ctx);
+      await invoiceAndReturn(tx, order.id);
 
       // 1.000 EUR × 30; kesintiler (100 + 45 EUR) × 30 = 4.350 TL
       expect(plain(await channelTotal(tx, channelId, '2001-03-10'))).toEqual({ orderCount: 1, subtotal: '30000.0000', returns: '30000.0000', netRevenue: '-4350.0000' });

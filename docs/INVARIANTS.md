@@ -66,7 +66,7 @@ Kararların kaynağı [çatı spec](development/plantero-erp-spec.md), 10. böl�
 | I13 | Dövizli faturanın TL tutarı = döviz tutarı × kur. Kur farkı, faturaya dağıtılan döviz tutarı × (tahsilat kuru − fatura kuru) olarak 646 veya 656 hesabına yazılır. |
 | I17 | Son 24 saatte oluşturulan her kritik kaydın denetim kaydı vardır. |
 | I18 | Tedarikçi bakiyesi = alış faturaları − dağıtılan ödemeler = 320 alt hesap bakiyesi (VUK). |
-| I20 | Dövizli satış faturasının kuru, fatura tarihindeki veya öncesindeki en yakın TCMB alış kurudur. |
+| I20 | Dövizli satış faturasının kuru, fatura tarihindeki veya öncesindeki en yakın TCMB alış kurudur. İade faturası, asıl faturanın kurunu taşır. |
 | I21 | Aylık KDV zinciri kopmaz: devralınan KDV önceki ayın devredenine eşittir. Ödenecek ve devreden KDV standart mahsupla hesaplanır, 360 ve 190 bakiyeleriyle aynıdır. |
 | I33 | Tahsilat, ödeme, banka hareketi ve kaydedilmiş fiş gelecek tarihli olamaz. |
 | I37 | Stok veya üretimden doğan fiş muhasebeden ters kayıtla iptal edilemez, düzeltme stok tarafından yapılır. |

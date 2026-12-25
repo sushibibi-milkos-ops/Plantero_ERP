@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { eq, and } from 'drizzle-orm';
-import { journals, salesChannels, invoices, invoiceLines, deliveryLines, stockMoves, auditLog, type Tx } from '@plantero/db';
+import { exchangeRates, journals, salesChannels, invoices, invoiceLines, deliveryLines, stockMoves, auditLog, type Tx } from '@plantero/db';
 import { createExpensePurchaseInvoice, createCreditNote, cancelInvoice, getAging } from './invoices.js';
 import { postJournalEntry, getPartnerBalance } from './journal.js';
 import { createAndReceive } from '../stock/receipts.js';
 import { createLot, postStockMove, getOnHand } from '../stock/ledger.js';
 import { reserveFefo, confirmPick, shipDelivery } from '../stock/deliveries.js';
 import { createSalesDoc, confirmOrder } from '../sales/orders.js';
-import { createInvoiceFromDelivery } from '../sales/invoicing.js';
+import { createInvoiceFromDelivery, createInvoiceFromOrder } from '../sales/invoicing.js';
 import { nextDocNo } from '../sequences.js';
 import { D, toDb, round4 } from '../money.js';
 import { withRollback, seedBase, ctx, d, today, expectReject, balanceProbe, type Base } from '../__tests__/helpers.js';
@@ -238,6 +238,60 @@ describe('accounting/invoices — gider faturası, iade, iptal, yaşlandırma', 
 
       const returnMoves = await tx.select().from(stockMoves).where(eq(stockMoves.refId, note.id));
       expect(returnMoves).toHaveLength(0);
+    });
+  });
+
+  it('createCreditNote (dövizli satış): fiş TL ve dengeli, satışı faturanın kendi kuruyla kuruşuna kapatır', async () => {
+    await withRollback(async (tx) => {
+      const b = await seedBase(tx);
+      await ensureJournals(tx);
+      const setRate = (rate: string) => tx.insert(exchangeRates).values({ currency: 'EUR', rateDate: today(), buying: rate, selling: rate })
+        .onConflictDoUpdate({ target: [exchangeRates.currency, exchangeRates.rateDate], set: { buying: rate, selling: rate } });
+      await setRate('37.1234');
+      // İhracat kanalı KDV'siz keser; KDV satırının da çevrildiği görülsün diye toptan kanal kullanılır
+      const [channel] = await tx.insert(salesChannels).values({ code: `EUR-${b.s}`, name: `Toptan ${b.s}`, kind: 'wholesale' }).returning();
+      const { order } = await createSalesDoc(tx, {
+        docType: 'order', partnerId: b.customer.id, channelId: channel!.id, warehouseId: b.wh.id, currency: 'EUR',
+        lines: [{ productId: b.finished.id, qty: d(3), unitPrice: d('19.99') }, { productId: b.finished.id, qty: d(7), unitPrice: d('3.33') }],
+      }, ctx);
+      await confirmOrder(tx, order.id, ctx);
+      const probe = await balanceProbe(tx);
+      const { invoice: source } = await createInvoiceFromOrder(tx, order.id, ctx);
+      expect(D(source.vatTotal).gt(0)).toBe(true);
+      const vatTry = (await probe.bal('391', 'VUK')).neg();
+      const revenueTry = D(source.grandTotalTry).minus(vatTry);
+
+      // İade günündeki kur değişse de iade, faturanın kuruyla kapanır
+      await setRate('45');
+      const { invoice: note } = await createCreditNote(tx, { invoiceId: source.id, reason: 'İhracat iadesi' }, ctx);
+
+      expect(note).toMatchObject({ currency: 'EUR', grandTotal: source.grandTotal, grandTotalTry: source.grandTotalTry, exchangeRate: source.exchangeRate });
+      for (const ledger of ['VUK', 'UFRS'] as const) {
+        expect((await probe.bal('120', ledger)).toFixed(4)).toBe('0.0000');
+        expect((await probe.bal('391', ledger)).toFixed(4)).toBe('0.0000');
+        expect((await probe.bal('610', ledger)).toFixed(4)).toBe(revenueTry.toFixed(4));
+      }
+      expect((await getPartnerBalance(tx, b.customer.id)).net.toFixed(4)).toBe('0.0000');
+    });
+  });
+
+  it('cancelInvoice: geçerli iadesi olan fatura iptal edilemez; iade iptal edilince edilebilir', async () => {
+    await withRollback(async (tx) => {
+      const b = await seedBase(tx);
+      await ensureJournals(tx);
+      const probe = await balanceProbe(tx);
+      const source = await makeRealSalesInvoice(tx, b, { subtotal: '500', vat: '5' });
+      const { invoice: note } = await createCreditNote(tx, { invoiceId: source.id, reason: 'Müşteri iadesi' }, ctx);
+
+      const err = await expectReject(tx, (sp) => cancelInvoice(sp, source.id, ctx));
+      expect((err as { code?: string }).code).toBe('INVOICE_HAS_CREDIT_NOTE');
+      expect((err as Error).message).toContain(note.docNo);
+      expect((await probe.bal('120', 'VUK')).toFixed(4)).toBe('0.0000');
+
+      await cancelInvoice(tx, note.id, ctx);
+      const { invoice: cancelled } = await cancelInvoice(tx, source.id, ctx);
+      expect(cancelled.status).toBe('cancelled');
+      for (const code of ['120', '600', '610', '391']) expect((await probe.bal(code, 'VUK')).toFixed(4)).toBe('0.0000');
     });
   });
 
