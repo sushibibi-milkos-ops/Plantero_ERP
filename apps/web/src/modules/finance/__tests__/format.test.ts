@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatInputNumber, parseAssumptionInput } from '../format';
+import { formatInputNumber, parseInputNumber } from '../format';
 
 describe('formatInputNumber', () => {
   it('anlamsız sıfırları atar, ondalığı virgülle yazar', () => {
@@ -16,36 +16,36 @@ describe('formatInputNumber', () => {
   it('gösterilen metin varsayım alanının ayrıştırmasıyla aynı sayıya döner', () => {
     for (const stored of ['12000.0000', '12000.5000', '2.5000', '1.1250', '0.0000']) {
       for (const kind of ['money', 'rate'] as const) {
-        expect(Number(parseAssumptionInput(formatInputNumber(stored), kind))).toBe(Number(stored));
+        expect(Number(parseInputNumber(formatInputNumber(stored), kind))).toBe(Number(stored));
       }
     }
   });
 });
 
-describe('parseAssumptionInput', () => {
+describe('parseInputNumber', () => {
   it('tutarda binlik noktayı tanır: "15.000" 15 değil 15000', () => {
-    expect(parseAssumptionInput('15.000', 'money')).toBe('15000');
-    expect(parseAssumptionInput('1.250.000', 'money')).toBe('1250000');
-    expect(parseAssumptionInput('₺15.000', 'money')).toBe('15000');
-    expect(parseAssumptionInput('-15.000', 'money')).toBe('-15000');
-    expect(parseAssumptionInput('12.000,5', 'money')).toBe('12000.5');
+    expect(parseInputNumber('15.000', 'money')).toBe('15000');
+    expect(parseInputNumber('1.250.000', 'money')).toBe('1250000');
+    expect(parseInputNumber('₺15.000', 'money')).toBe('15000');
+    expect(parseInputNumber('-15.000', 'money')).toBe('-15000');
+    expect(parseInputNumber('12.000,5', 'money')).toBe('12000.5');
   });
 
   it('tutarda binlik olmayan noktayı ondalık sayar', () => {
-    expect(parseAssumptionInput('12000.50', 'money')).toBe('12000.5');
-    expect(parseAssumptionInput('0.125', 'money')).toBe('0.125');
+    expect(parseInputNumber('12000.50', 'money')).toBe('12000.5');
+    expect(parseInputNumber('0.125', 'money')).toBe('0.125');
   });
 
   it('yüzde ve çarpanda tek nokta ondalıktır', () => {
-    expect(parseAssumptionInput('1.125', 'rate')).toBe('1.125');
-    expect(parseAssumptionInput('2,5', 'rate')).toBe('2.5');
-    expect(parseAssumptionInput('2.5', 'rate')).toBe('2.5');
+    expect(parseInputNumber('1.125', 'rate')).toBe('1.125');
+    expect(parseInputNumber('2,5', 'rate')).toBe('2.5');
+    expect(parseInputNumber('2.5', 'rate')).toBe('2.5');
   });
 
   it('okunamayan metni reddeder', () => {
     for (const raw of ['abc', '1.50.000', '1,2,3', '-']) {
-      expect(parseAssumptionInput(raw, 'money')).toBeNull();
-      expect(parseAssumptionInput(raw, 'rate')).toBeNull();
+      expect(parseInputNumber(raw, 'money')).toBeNull();
+      expect(parseInputNumber(raw, 'rate')).toBeNull();
     }
   });
 });

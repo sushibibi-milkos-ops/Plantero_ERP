@@ -13,7 +13,7 @@ import { updateAssumptionAction } from '../cashflow-actions';
 import type { AssumptionRow, ChannelAssumptionRow } from '../cashflow-queries';
 import { formatMoney, formatPct } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { formatInputNumber, parseAssumptionInput } from '../format';
+import { formatInputNumber, parseInputNumber } from '../format';
 
 const PCT_KEYS = new Set(['weighted_margin_pct', 'net_vat_pct', 'corporate_tax_rate', 'monthly_growth_pct', 'fixed_cost_increase_pct']);
 const MONEY_KEYS = new Set(['cash_buffer']);
@@ -43,7 +43,7 @@ function AssumptionField({ row }: { row: AssumptionRow }) {
                 setValue(shown);
                 return;
               }
-              const parsed = parseAssumptionInput(value, MONEY_KEYS.has(row.key) ? 'money' : 'rate');
+              const parsed = parseInputNumber(value, MONEY_KEYS.has(row.key) ? 'money' : 'rate');
               if (parsed === null) {
                 toast.error('Geçersiz sayı');
                 setValue(shown);

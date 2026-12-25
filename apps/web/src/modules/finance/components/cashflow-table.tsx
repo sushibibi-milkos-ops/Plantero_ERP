@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type ChangeEvent, type FocusEvent } from 'react';
+import { useRef, useState, useTransition, type ChangeEvent, type FocusEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatMoney, formatDate } from '@/lib/format';
@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/empty-state';
 import { SectionCard } from '@/components/section-card';
 import { applyCashflowOverrideAction } from '../cashflow-actions';
 import type { CashflowLineDto, ChannelRef } from '../cashflow-queries';
+import { parseInputNumber } from '../format';
 
 type Scenario = 'base' | 'optimistic' | 'pessimistic';
 
@@ -35,6 +36,8 @@ function EditableCell({ value, label, onCommit, disabled }: { value: string; lab
   const [draft, setDraft] = useState(rounded);
   const [focused, setFocused] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Escape'teki blur aynı olay içinde çalışır: state henüz eski, vazgeçildiğini yalnızca ref söyler
+  const cancelled = useRef(false);
 
   return (
     <input
@@ -50,22 +53,23 @@ function EditableCell({ value, label, onCommit, disabled }: { value: string; lab
       onBlur={() => {
         setFocused(false);
         const trimmed = draft.trim();
-        if (trimmed === '' || trimmed === rounded) {
+        if (cancelled.current || trimmed === '' || trimmed === rounded) {
+          cancelled.current = false;
           setDraft(rounded);
           return;
         }
-        const parsed = Number(trimmed.replace(/\./g, '').replace(',', '.'));
-        if (!Number.isFinite(parsed)) {
+        const parsed = parseInputNumber(trimmed, 'money');
+        if (parsed === null) {
           toast.error('Geçersiz sayı');
           setDraft(rounded);
           return;
         }
-        startTransition(() => onCommit(String(parsed)));
+        startTransition(() => onCommit(parsed));
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur();
         if (e.key === 'Escape') {
-          setDraft(rounded);
+          cancelled.current = true;
           e.currentTarget.blur();
         }
       }}
