@@ -33,7 +33,7 @@ export function DetailFieldGroups({ groups, className }: { groups: DetailFieldGr
 
   return (
     <div className={cn(className)}>
-      {/* iPad: geniş ekranda iki sütunlu gruplu listeler (kutular bölünmez), mobilde tek sütun */}
+      {/* Geniş ekranda iki sütunlu gruplu listeler (kutular bölünmez), mobilde tek sütun */}
       <div className="lg:columns-2 lg:gap-x-5">
         {groups.map((g) => {
           const visible = g.fields.filter((f) => showEmpty || f.value);

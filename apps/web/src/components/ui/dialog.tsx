@@ -61,7 +61,11 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto overscroll-contain rounded-[18px] border border-border/40 bg-popover p-5 pt-6 sm:p-6 shadow-lg duration-[250ms] ease-drawer outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] flex-col gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-5 shadow-lg duration-[250ms] ease-drawer outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg sm:p-6",
+          // Flex sütun: yapışkan altlık grid alanında çalışmaz. Çocuklar ve gövdeyi saran form ezilmez.
+          "*:shrink-0 [&>form]:flex [&>form]:flex-col",
+          // Kapatma düğmesi varken başlık metni altına girmesin
+          "has-[>[data-slot=dialog-close]]:**:data-[slot=dialog-header]:pr-14",
           className
         )}
         {...props}
@@ -70,9 +74,9 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="group absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus:outline-hidden disabled:pointer-events-none md:top-3.5 md:right-3.5 md:size-8 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+            className="group absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-md text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus:outline-hidden disabled:pointer-events-none md:top-3.5 md:right-3.5 md:size-8 [&_svg]:pointer-events-none [&_svg]:shrink-0"
           >
-            <span className="grid size-8 place-items-center rounded-full bg-fill transition-[opacity,background-color] group-hover:bg-fill/70">
+            <span className="grid size-8 place-items-center rounded-md transition-colors group-hover:bg-accent group-hover:text-foreground">
               <XIcon className="size-4" />
             </span>
             <span className="sr-only">Kapat</span>
@@ -87,7 +91,11 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
+      // Negatif kenar boşluğu: ayraç çizgisi pencerenin iki kenarına değsin
+      className={cn(
+        "-mx-5 flex flex-col gap-1.5 border-b border-border/60 px-5 pb-4 text-left sm:-mx-6 sm:px-6",
+        className
+      )}
       {...props}
     />
   )
@@ -104,8 +112,14 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
+      // Gri altlık, uzun formda pencerenin dibine yapışır. Alt değerler negatif: yapışkan konum
+      // kaydırma kabının iç boşluğundan hesaplanır.
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-col-reverse gap-2 border-t border-border/60 bg-muted px-5 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:flex-row sm:justify-end sm:px-6",
+        // FormActions kendi çizgisini getirmesin
+        "*:data-[slot=form-actions]:border-0 *:data-[slot=form-actions]:pt-0",
+        // İkincil (ghost) düğmeler gri zeminde çerçeveli görünür
+        "[&_[data-variant=ghost]]:border [&_[data-variant=ghost]]:border-border [&_[data-variant=ghost]]:bg-field",
         className
       )}
       {...props}
@@ -113,7 +127,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">Kapat</Button>
         </DialogPrimitive.Close>
       )}
     </div>
@@ -127,7 +141,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-tight font-semibold tracking-[-0.2px]", className)}
+      className={cn("text-base leading-snug font-semibold", className)}
       {...props}
     />
   )

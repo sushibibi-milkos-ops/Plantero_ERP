@@ -60,6 +60,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-fill: var(--fill);
+  --color-field: var(--field);
+  --color-field-disabled: var(--field-disabled);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-chart-1: var(--chart-1);
@@ -127,8 +129,11 @@
   --border: oklch(0.875 0.004 286);
   --input: oklch(0.84 0.005 286);
   --ring: oklch(0.58 0.17 255);
-  /* Düz açık gri dolgu: arama alanı, nötr rozet, iskelet */
+  /* Düz açık gri dolgu: nötr rozet, iskelet */
   --fill: oklch(0.955 0.003 286);
+  /* Alan ve çerçeveli düğme yüzeyi */
+  --field: oklch(1 0 0);
+  --field-disabled: var(--muted);
   /* Tint zemin üstündeki metin için koyultulmuş tonlar (rozet: tint %15 zemin + bu metin) */
   --ink-primary: oklch(0.24 0.012 270);
   --ink-brand: oklch(0.42 0.12 152);
@@ -184,6 +189,9 @@
   --input: oklch(0.4 0.004 286);
   --ring: oklch(0.7 0.14 255);
   --fill: oklch(0.29 0.003 286);
+  /* Yarı saydam: sayfa, kart ve pencere üstünde kabından hep bir ton açık kalır */
+  --field: oklch(1 0 0 / 5%);
+  --field-disabled: transparent;
   --ink-primary: oklch(0.96 0 0);
   --ink-brand: oklch(0.8 0.15 152);
   --ink-success: oklch(0.8 0.15 152);

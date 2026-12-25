@@ -1,16 +1,16 @@
 import { cn } from '@/lib/utils';
 import { getStatusInfo, type StatusKind, type StatusTone } from '@/lib/status';
 
-// iPadOS "tinted" kapsül: tint %15 zemin + koyultulmuş tint metin (--ink-*: AA kontrast).
+// Pastel zemin + aynı tonda ince çerçeve + koyultulmuş tint metin (--ink-*: AA kontrast).
 const TONE_CLASSES: Record<StatusTone, { badge: string; dot: string }> = {
-  neutral: { badge: 'bg-fill text-foreground/80 border-transparent', dot: 'bg-foreground/45' },
-  muted: { badge: 'bg-fill text-muted-foreground border-transparent', dot: 'bg-muted-foreground/60' },
-  info: { badge: 'bg-info/15 text-(--ink-info) border-transparent', dot: 'bg-info' },
-  success: { badge: 'bg-success/15 text-(--ink-success) border-transparent', dot: 'bg-success' },
-  warning: { badge: 'bg-warning/18 text-(--ink-warning) border-transparent', dot: 'bg-warning' },
-  danger: { badge: 'bg-destructive/12 text-(--ink-danger) border-transparent', dot: 'bg-destructive' },
+  neutral: { badge: 'bg-fill text-foreground/80 border-border', dot: 'bg-foreground/45' },
+  muted: { badge: 'bg-fill text-muted-foreground border-border', dot: 'bg-muted-foreground/60' },
+  info: { badge: 'bg-info/12 text-(--ink-info) border-info/30', dot: 'bg-info' },
+  success: { badge: 'bg-success/12 text-(--ink-success) border-success/30', dot: 'bg-success' },
+  warning: { badge: 'bg-warning/18 text-(--ink-warning) border-warning/40', dot: 'bg-warning' },
+  danger: { badge: 'bg-destructive/10 text-(--ink-danger) border-destructive/25', dot: 'bg-destructive' },
   // `primary` tonu marka yeşili basar: "Onaylandı"/"Devam ediyor" koyu nötr ana düğme rengine düşmesin
-  primary: { badge: 'bg-brand/15 text-(--ink-brand) border-transparent', dot: 'bg-brand' },
+  primary: { badge: 'bg-brand/12 text-(--ink-brand) border-brand/30', dot: 'bg-brand' },
 };
 
 /** `emphasis="subtle"` metin/nokta rengini korur ama dolguyu kaldırır (bkz. work_order özel durumu aşağıda). */
@@ -25,7 +25,7 @@ const TONE_TEXT: Record<StatusTone, string> = {
 };
 
 /**
- * Durum rozeti: sözlükten TR etiket + ton. iPadOS tinted kapsül (tint %15 zemin + tint metin) + nokta, 24px yükseklik.
+ * Durum rozeti: sözlükten TR etiket + ton. Kapsül (pastel zemin + ince çerçeve) + nokta, 24px yükseklik.
  * `kind` verilirse enuma özel etiket kullanılır; `label` ile ezilebilir.
  */
 export function StatusBadge({

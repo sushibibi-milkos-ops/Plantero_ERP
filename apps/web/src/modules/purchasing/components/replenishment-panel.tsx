@@ -69,11 +69,11 @@ export function ReplenishmentPanel({
           id="only-critical"
           checked={onlyCritical}
           onCheckedChange={(v) => setOnlyCritical(v === true)}
-          className="group/chk inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:size-11"
+          className="group/chk inline-flex size-4 shrink-0 items-center justify-center rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:size-11"
         >
           <span
             aria-hidden
-            className="pointer-events-none grid size-4 shrink-0 place-content-center rounded-[4px] border border-input shadow-xs group-data-[state=checked]/chk:border-primary group-data-[state=checked]/chk:bg-primary group-data-[state=checked]/chk:text-primary-foreground dark:bg-input/30"
+            className="pointer-events-none grid size-4 shrink-0 place-content-center rounded-sm border border-input shadow-xs group-data-[state=checked]/chk:border-primary group-data-[state=checked]/chk:bg-primary group-data-[state=checked]/chk:text-primary-foreground dark:bg-input/30"
           >
             <CheckboxPrimitive.Indicator className="grid place-content-center text-current">
               <Check className="size-3.5" />

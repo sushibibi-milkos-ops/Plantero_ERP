@@ -20,7 +20,7 @@ export default async function SettingsPage() {
       <PageHeader title="Ayarlar" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SECTIONS.filter((s) => userCan(user, s.permission)).map((s) => (
-          <Link key={s.href} href={s.href} data-pressable className="rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+          <Link key={s.href} href={s.href} data-pressable className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
             <Card className="h-full transition-colors hover:bg-accent/50">
               <CardHeader>
                 <CardTitle>{s.title}</CardTitle>

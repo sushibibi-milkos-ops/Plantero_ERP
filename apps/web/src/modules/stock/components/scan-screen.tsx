@@ -93,7 +93,7 @@ export function ScanScreen() {
           // kenarlık/halka override edilmiyor.
           placeholder="Barkod / lot / lokasyon…"
           disabled={pending}
-          className="h-14 pl-11 text-[15px] font-mono text-ellipsis"
+          className="h-14 pl-11 text-[15px] font-mono text-ellipsis md:h-14 md:text-[15px]"
         />
       </div>
 
@@ -114,7 +114,7 @@ export function ScanScreen() {
             <div className="rounded-lg bg-muted/50 p-3"><div className="text-xs text-muted-foreground">Eldeki (tüm depolar)</div><div className="mt-0.5"><QtyCell value={result.onHandQty} className="text-base font-medium" /></div></div>
             <div className="rounded-lg bg-muted/50 p-3"><div className="text-xs text-muted-foreground">Değer</div><div className="mt-0.5"><MoneyCell value={result.onHandValue} className="text-base font-medium" /></div></div>
           </div>
-          <Button asChild className="h-11 w-full"><Link href="/depo/stok">Stokta gör</Link></Button>
+          <Button asChild className="h-11 w-full md:h-11"><Link href="/depo/stok">Stokta gör</Link></Button>
         </div>
       ) : result.kind === 'lot' ? (
         <div className="space-y-4 rounded-2xl border border-border/70 bg-card p-5">
@@ -134,8 +134,8 @@ export function ScanScreen() {
             ))}
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="outline" className="h-11 flex-1"><Link href={`/depo/lotlar/${result.lot.id}`}>Lot detayı</Link></Button>
-            <Button asChild className="h-11 flex-1"><Link href={`/depo/etiket?lot=${result.lot.id}`} target="_blank"><Printer className="size-4" /> Etiket</Link></Button>
+            <Button asChild variant="outline" className="h-11 flex-1 md:h-11"><Link href={`/depo/lotlar/${result.lot.id}`}>Lot detayı</Link></Button>
+            <Button asChild className="h-11 flex-1 md:h-11"><Link href={`/depo/etiket?lot=${result.lot.id}`} target="_blank"><Printer className="size-4" /> Etiket</Link></Button>
           </div>
         </div>
       ) : (
@@ -156,8 +156,8 @@ export function ScanScreen() {
             ))}
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="outline" className="h-11 flex-1"><Link href="/depo/transfer/yeni"><ArrowLeftRight className="size-4" /> Taşı</Link></Button>
-            <Button asChild className="h-11 flex-1"><Link href={`/depo/etiket?loc=${result.location.id}`} target="_blank"><Printer className="size-4" /> Etiket</Link></Button>
+            <Button asChild variant="outline" className="h-11 flex-1 md:h-11"><Link href="/depo/transfer/yeni"><ArrowLeftRight className="size-4" /> Taşı</Link></Button>
+            <Button asChild className="h-11 flex-1 md:h-11"><Link href={`/depo/etiket?loc=${result.location.id}`} target="_blank"><Printer className="size-4" /> Etiket</Link></Button>
           </div>
         </div>
       )}
@@ -184,7 +184,7 @@ export function ScanScreen() {
       <div className="text-center">
         {/* Önceki `size="sm"` 32px'lik dokunma hedefi veriyordu (44px eşiğinin altında) — operatör
             ekranındaki tek çıkış yolu (Tur 3 P2 bulgusu). */}
-        <Button asChild variant="outline" size="lg" className="h-11 w-full sm:w-auto">
+        <Button asChild variant="outline" size="lg" className="h-11 w-full sm:w-auto md:h-11">
           <Link href="/depo/stok"><Boxes className="size-4" /> Stok ekranına dön</Link>
         </Button>
       </div>

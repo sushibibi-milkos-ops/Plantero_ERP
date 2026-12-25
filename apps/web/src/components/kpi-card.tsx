@@ -149,7 +149,7 @@ export function KpiCard({
     // aynı taban çizgisinde durur (Tur 2 bulgusu: 115px vs 134px karışık yükseklik).
     <>
       <div className="truncate text-[13px] font-medium text-muted-foreground">{title}</div>
-      <div className="mt-1 truncate text-[22px] leading-none font-bold tracking-[-0.4px] tabular-nums">{valueNode}</div>
+      <div className="mt-1 truncate text-[22px] leading-none font-semibold tracking-[-0.4px] tabular-nums">{valueNode}</div>
       {deltaNode}
     </>
   ) : (
@@ -166,7 +166,7 @@ export function KpiCard({
       </div>
       <div className="mt-2 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[28px] leading-none font-bold tracking-[-0.5px] tabular-nums">{valueNode}</div>
+          <div className="truncate text-2xl leading-none font-semibold tracking-[-0.4px] tabular-nums">{valueNode}</div>
           {deltaNode}
         </div>
         {/* Kök neden (Tur 1 P0 kokpit-kpi-clip-01): sparkline sabit ~96px genişlik alıyordu — kart
@@ -188,11 +188,13 @@ export function KpiCard({
 
   const cls = cn(
     'group relative block text-left',
+    // İçe çizilen halka: şerit kabı (overflow-hidden) dış halkayı kırpar
+    (href || onClick) && 'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
     isStrip
       ? [
           // Mobil: kendi küçük kartı (152×72 — 140'ta uzun başlıklar aşırı kırpılıyordu, Tur 4 P1),
           // yatay kaydırma şeridinde snap-start.
-          'h-[88px] w-[172px] shrink-0 snap-start rounded-[14px] border border-border/50 bg-card px-3.5 py-2.5',
+          'h-[88px] w-[172px] shrink-0 snap-start rounded-lg border border-border bg-card px-3.5 py-2.5',
           // Masaüstü: çerçevesiz/gölgesiz taban + SOL kenarlıkla dikey hairline (`divide-x` kaldırıldı —
           // `md:border-0` onu her zaman sıfırlıyordu, ikisi aynı anda tanımlıyken kazanan üretilen
           // CSS'in kaynak sırasına bağlıydı ve pratikte hiç ayraç görünmüyordu, Tur 4 P1 bulgusu).
@@ -202,7 +204,7 @@ export function KpiCard({
           // birkaç kart 1600px şeride yayılır). Aksi halde eskisi gibi `flex-1`.
           stripCompact ? 'md:min-w-[196px] md:shrink-0 md:flex-none md:grow-0' : 'md:flex-1 md:shrink',
         ]
-      : '@container rounded-[14px] border border-border/50 bg-card p-4 shadow-xs',
+      : '@container rounded-lg border border-border bg-card p-4',
     // active:bg-*: `data-pressable` zaten globals.css'in gövde-genelindeki basma seçicisinden ölçek
     // (scale) animasyonu alıyor (shell-button-active-state-01 kök nedeniyle AYNI sınıf) — buradaki
     // zemin koyulaşması RowLink/Button'daki gibi İKİNCİ, TAMAMLAYICI bir basma sinyali; ölçekle

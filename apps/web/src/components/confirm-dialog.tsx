@@ -12,7 +12,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
 
 /**
  * Onay diyaloğu. Kontrollü (`open`/`onOpenChange`) ya da `trigger` ile kontrolsüz.
@@ -71,25 +70,22 @@ export function ConfirmDialog({
     <Dialog open={isOpen} onOpenChange={setOpen}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="sm:max-w-md" showCloseButton={false}>
-        <DialogHeader className="space-y-2">
+        <DialogHeader>
           <div className="flex items-start gap-3">
-            <div
-              className={cn(
-                'grid size-9 shrink-0 place-items-center rounded-full',
-                destructive ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary',
-              )}
-            >
-              <AlertTriangle className="size-4" />
-            </div>
+            {destructive ? (
+              <div className="grid size-9 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive">
+                <AlertTriangle className="size-4" />
+              </div>
+            ) : null}
             <div className="space-y-1">
-              <DialogTitle className="text-base">{title}</DialogTitle>
+              <DialogTitle>{title}</DialogTitle>
               {description ? <DialogDescription>{description}</DialogDescription> : null}
             </div>
           </div>
         </DialogHeader>
         {children ? <div>{children}</div> : null}
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        <DialogFooter className="gap-2 sm:gap-2">
+        <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
             {cancelLabel}
           </Button>

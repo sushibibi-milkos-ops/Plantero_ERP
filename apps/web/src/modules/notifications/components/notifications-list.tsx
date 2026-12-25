@@ -81,13 +81,13 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             şeritte ilk sekmeyi kalıcı kırpan bir hataya yol açtığı için (bkz. approval-queue.tsx
             yorum satırı, sharedComponentRequests) burada da elle yazılmış sürüm korundu —
             tutarlılık ve kanıtlanmış doğruluk için. */}
-        <div role="tablist" aria-label="Bildirim filtresi" className="flex items-center gap-1 rounded-lg bg-muted p-0.5">
+        <div role="tablist" aria-label="Bildirim filtresi" className="flex items-center gap-1 rounded-md border border-border bg-muted p-0.5">
           <button
             type="button"
             role="tab"
             aria-selected={filter === 'all'}
             onClick={() => setFilter('all')}
-            className={cn('h-11 rounded-md px-3 text-[13px] font-medium transition-colors md:h-8', filter === 'all' ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}
+            className={cn('h-11 rounded-sm px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8', filter === 'all' ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}
           >
             Tümü <span className="tabular-nums text-muted-foreground">({items.length})</span>
           </button>
@@ -96,7 +96,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             role="tab"
             aria-selected={filter === 'unread'}
             onClick={() => setFilter('unread')}
-            className={cn('h-11 rounded-md px-3 text-[13px] font-medium transition-colors md:h-8', filter === 'unread' ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}
+            className={cn('h-11 rounded-sm px-3 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8', filter === 'unread' ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}
           >
             Okunmamış <span className="tabular-nums text-muted-foreground">({unreadCount})</span>
           </button>
@@ -136,8 +136,8 @@ export function NotificationsList({ notifications }: { notifications: Notificati
               </div>
             );
             // Tur 4 P2 bildirimler-09: odak halkası tarayıcı varsayılanıydı (outline:auto); /onaylar
-            // kuyruk satırıyla aynı odak dili — focus-visible:ring-2/inset/primary-50.
-            const linkClass = 'block outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50';
+            // kuyruk satırıyla aynı odak dili.
+            const linkClass = 'block outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring';
             return (
               <li key={n.id}>
                 {n.href ? (

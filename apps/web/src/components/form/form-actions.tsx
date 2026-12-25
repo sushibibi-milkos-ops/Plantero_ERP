@@ -26,8 +26,9 @@ export function FormActions({
 }) {
   return (
     <div
+      data-slot="form-actions"
       className={cn(
-        'flex items-center justify-end gap-2 border-t border-border pt-4',
+        'flex items-center justify-end gap-2 border-t border-border/60 pt-4',
         // Mobilde alt tab bar'ın üstünde yapışkan (bottom-16) — "Kaydet" hep görünür kalır (Tur 1
         // bulgusu: md:static'te uzun formlarda düğme gözden kayboluyordu). Masaüstünde ise md:static:
         // Tur 2-4 P0 bulgusu — md:bottom-0 sticky, kısa/orta boy formlarda (form içeriği toplam

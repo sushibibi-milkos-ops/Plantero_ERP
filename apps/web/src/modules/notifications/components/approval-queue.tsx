@@ -151,7 +151,7 @@ export function ApprovalQueue({ items }: { items: ApprovalQueueItem[] }) {
             ilk sekmenin başını KALICI olarak kırpan bir hataya yol açtı (ölçüm: buton[0].rect.x=-5px,
             scrollLeft sonsuza kadar 0'da kilitli — negatif taşma sola kaydırarak ulaşılamıyor). Kök
             neden ortak bileşende; sharedComponentRequests'te bildirildi, geri alındı. */}
-        <div role="tablist" aria-label="Onay türü" className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg bg-muted p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div role="tablist" aria-label="Onay türü" className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-md border border-border bg-muted p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => (
             <button
               key={t.key}
@@ -160,7 +160,7 @@ export function ApprovalQueue({ items }: { items: ApprovalQueueItem[] }) {
               aria-selected={kindFilter === t.key}
               onClick={() => setKindFilter(t.key)}
               className={cn(
-                'h-11 shrink-0 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors md:h-8',
+                'h-11 shrink-0 rounded-sm px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:h-8',
                 kindFilter === t.key ? 'bg-background text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -196,7 +196,7 @@ export function ApprovalQueue({ items }: { items: ApprovalQueueItem[] }) {
               className={cn(
                 'cursor-default outline-none',
                 isSelected ? 'bg-accent/40' : 'hover:bg-accent/20',
-                'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50',
+                'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
               )}
             >
               {/* Yoğun satır — masaüstünde tek satır 40px (Linear tablo yoğunluğu). Mobilde (<sm) satır

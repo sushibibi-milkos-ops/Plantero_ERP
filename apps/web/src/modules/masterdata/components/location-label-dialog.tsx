@@ -71,7 +71,8 @@ export function LocationLabelDialog({
           <div className="text-sm text-muted-foreground">{name}</div>
         </div>
 
-        <DialogFooter className="print:hidden">
+        {/* Altında barkod formu varsa altlık en dipte değil: düz satır olarak kalır */}
+        <DialogFooter className={canManage ? 'static mx-0 mb-0 border-t-0 bg-transparent p-0 sm:mx-0 sm:mb-0 sm:p-0 print:hidden' : 'print:hidden'}>
           <Button type="button" variant="outline" onClick={() => window.print()}>
             <Printer className="size-4" /> Yazdır
           </Button>

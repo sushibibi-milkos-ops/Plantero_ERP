@@ -129,11 +129,9 @@ export function DateInput({
           <PopoverTrigger asChild>
             <button
               type="button"
-              // size-11 md:size-9: metin alanı gibi (h-11 md:h-9) 390px'te GERÇEK 44px dokunma hedefi —
-              // önceki "size-9 md:size-7" mobilde hâlâ 36px'te kalıyordu (Tur 5 P1 bulgusu: mal-kabul/yeni
-              // takvim tetikleyicisi 36x36px ölçüldü).
+              // size-11: 390px'te gerçek 44px dokunma hedefi; md:size-7: 36px'lik alanın içine sığar.
               // outline-none focus-visible:ring-*: kök neden (P2 shell-datefield-focus-01, kriter 8).
-              className="grid size-11 place-items-center rounded text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:size-9"
+              className="grid size-11 place-items-center rounded text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 md:size-7"
               aria-label="Takvim"
               disabled={disabled}
             >

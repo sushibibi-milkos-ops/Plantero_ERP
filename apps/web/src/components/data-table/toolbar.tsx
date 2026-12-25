@@ -57,7 +57,7 @@ export function DataTableToolbar<TData>({
             value={globalFilter}
             onChange={(e) => table.setGlobalFilter(e.target.value)}
             placeholder={searchPlaceholder}
-            className="h-11 pl-9 text-[17px] md:h-9 md:text-[15px]"
+            className="pl-9"
             aria-label="Tabloda ara"
           />
           {globalFilter ? (
@@ -87,7 +87,7 @@ export function DataTableToolbar<TData>({
               <Button
                 variant="outline"
                 size="sm"
-                className={cn('h-11 border border-border bg-card text-[14px] md:h-9', selected.size && 'border-primary/40 bg-primary/10 text-(--ink-primary)')}
+                className={cn('h-11 text-[14px] md:h-9', selected.size && 'border-primary/40 bg-primary/10 text-(--ink-primary)')}
               >
                 <ListFilter className="size-3.5" />
                 {f.title}
@@ -144,7 +144,7 @@ export function DataTableToolbar<TData>({
         {columnToggle ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon-sm" className="hidden md:inline-flex" aria-label="Sütunlar">
+              <Button variant="outline" size="icon-sm" className="hidden md:inline-flex md:size-9" aria-label="Sütunlar">
                 <Columns3 className="size-3.5" />
               </Button>
             </DropdownMenuTrigger>

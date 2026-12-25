@@ -60,25 +60,25 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          // Yan panel: düz opak yüzey, yumuşak gölge. Açılış 350ms spring-benzeri eğri (ease-drawer), kapanış 250ms.
+          // Yan panel: düz opak yüzey, 1px kenar çizgisi. Açılış 350ms (ease-drawer), kapanış 250ms.
           // Giriş ve çıkış AYNI yoldan (slide-in-from-X / slide-out-to-X).
           "material-thick fixed z-50 flex flex-col gap-4 overscroll-contain text-popover-foreground shadow-lg transition ease-drawer data-[state=closed]:animate-out data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:duration-350",
           side === "right" &&
-            "inset-y-0 right-0 h-full w-3/4 rounded-l-[20px] border-l border-border/40 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
+            "inset-y-0 right-0 h-full w-3/4 border-l border-border data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
-            "inset-y-0 left-0 h-full w-3/4 rounded-r-[20px] border-r border-border/40 data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
+            "inset-y-0 left-0 h-full w-3/4 border-r border-border data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
           side === "top" &&
-            "inset-x-0 top-0 h-auto rounded-b-[20px] border-b border-border/40 data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
+            "inset-x-0 top-0 h-auto border-b border-border data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
           side === "bottom" &&
-            "inset-x-0 bottom-0 h-auto max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-[20px] border-t border-border/40 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+            "inset-x-0 bottom-0 h-auto max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-2xl border-t border-border data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
           className
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="group absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus:outline-hidden disabled:pointer-events-none md:top-3.5 md:right-3.5 md:size-8">
-            <span className="grid size-8 place-items-center rounded-full bg-fill transition-[opacity,background-color] group-hover:bg-fill/70">
+          <SheetPrimitive.Close className="group absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-md text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus:outline-hidden disabled:pointer-events-none md:top-3.5 md:right-3.5 md:size-8">
+            <span className="grid size-8 place-items-center rounded-md transition-colors group-hover:bg-accent group-hover:text-foreground">
               <XIcon className="size-4" />
             </span>
             <span className="sr-only">Kapat</span>
@@ -93,7 +93,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
+      className={cn("flex flex-col gap-1.5 border-b border-border/60 p-4 pr-14", className)}
       {...props}
     />
   )
@@ -103,7 +103,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn("mt-auto flex flex-col gap-2 border-t border-border/60 p-4", className)}
       {...props}
     />
   )
@@ -116,7 +116,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-lg font-semibold tracking-[-0.2px] text-foreground", className)}
+      className={cn("text-base leading-snug font-semibold text-foreground", className)}
       {...props}
     />
   )

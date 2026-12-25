@@ -62,7 +62,7 @@ function EditableCell({ value, onCommit, disabled }: { value: string; onCommit: 
       }}
       className={cn(
         'h-11 w-24 min-w-24 rounded border-b border-dashed border-foreground/25 bg-transparent px-1 text-right font-mono text-[12px] tabular-nums outline-none',
-        'focus:border-primary focus:ring-1 focus:ring-primary/30',
+        'focus:border-transparent focus:ring-1 focus:ring-ring',
         'md:h-7 md:py-0.5',
         pending && 'opacity-50',
       )}

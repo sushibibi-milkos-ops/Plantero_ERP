@@ -108,7 +108,7 @@ export function OpportunitiesMobileGroupedList({ rows, stages, onOpen }: { rows:
           {/* top-12: sayfa üst çubuğunun (h-12, sticky top-0) hemen altına sabitlenir — DataTable'ın
               kendi thead sticky konumuyla aynı kalıp (bkz. data-table.tsx). id: Tur 10 P1
               satis-firsatlar-01 — kanban-board.tsx'teki huni çipi mobilde bu başlığa kaydırır. */}
-          <div id={`firsat-asama-${stage.id}`} className="sticky top-12 z-10 flex items-center gap-1.5 bg-background/95 py-1.5 text-[12px] font-medium text-muted-foreground backdrop-blur-sm">
+          <div id={`firsat-asama-${stage.id}`} className="sticky top-12 z-10 flex items-center gap-1.5 bg-background py-1.5 text-[12px] font-medium text-muted-foreground">
             {stage.name}
             <span className="rounded-full bg-muted px-1.5 py-px text-[11px] tabular-nums">{stageRows.length}</span>
           </div>

@@ -72,7 +72,7 @@ function trIncludes(hay: unknown, needle: string): boolean {
 }
 
 /**
- * iPadOS liste yoğunluğunda veri tablosu: 44px satır, 14px metin, hairline ayraç, beyaz yuvarlak kart.
+ * Veri tablosu: masaüstünde 40px, telefonda 44px satır; 14px metin, ince ayraç, çerçeveli kutu.
  * Sıralama, global arama (TR duyarsız), faceted filtreler, sütun gizleme,
  * sayfalama ya da sanallaştırma, satır tıklama, satır aksiyon menüsü,
  * yükleniyor iskeleti, boş durum, mobilde kart görünümü.
@@ -228,7 +228,7 @@ export function DataTable<T>({
           key={cell.id}
           style={widthStyle(meta)}
           className={cn(
-            'h-11 px-3 align-middle text-[14px] whitespace-nowrap first:pl-4 last:pr-4',
+            'h-11 px-3 align-middle text-[14px] whitespace-nowrap first:pl-4 last:pr-4 md:h-10',
             meta?.align === 'right' && 'text-right',
             meta?.align === 'center' && 'text-center',
             meta?.className,
@@ -249,7 +249,7 @@ export function DataTable<T>({
       : undefined,
     tabIndex: clickable ? 0 : undefined,
     className: cn(
-      'group/row h-11 border-b border-border/60 transition-colors last:border-0',
+      'group/row h-11 border-b border-border/60 transition-colors last:border-0 md:h-10',
       // focus-visible eskiden yalnızca hover ile aynı arka plan tonunu ekleyip outline'ı kaldırıyordu
       // — klavyeyle gezen kullanıcı hangi satırda olduğunu göremiyordu (hover'dan ayırt edilemiyordu).
       // Görünür bir halka geri eklendi; arka plan tonu ek bir sinyal olarak kalır.
@@ -295,12 +295,11 @@ export function DataTable<T>({
         total={totalFiltered}
       />
 
-      {/* Masaüstü tablo — Linear tabloyu kutuya koymaz: sayfa zemininde yalnızca satır altı hairline
-          kullanılır (başlık `border-b`, satırlar `border-border/50`), çevresinde gri kutu yok.
+      {/* Masaüstü tablo.
           contain-paint: kart içi taşan içeriğin ICB'ye (documentElement) sızmasını engeller (bir
           sütunun min-content genişliği sayfa genişliğini aşsa bile sayfa yatay kaymaz; kaydırma
           yalnızca aşağıdaki overflow-x-auto kapsayıcısında olur). */}
-      <div className={cn('contain-paint rounded-[14px] border border-border/50 bg-card', !mobileTable && 'hidden md:block')}>
+      <div className={cn('contain-paint rounded-lg border border-border bg-card', !mobileTable && 'hidden md:block')}>
         {rows.length === 0 ? (
           <div>
             <table className="w-full">
@@ -352,7 +351,7 @@ export function DataTable<T>({
       {!mobileTable ? (
         <div className="md:hidden">
           {rows.length === 0 ? (
-            <div className="rounded-[14px] border border-border/50 bg-card">{empty}</div>
+            <div className="rounded-lg border border-border bg-card">{empty}</div>
           ) : (
             <DataTableMobileCards
               table={table}

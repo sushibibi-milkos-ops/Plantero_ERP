@@ -22,7 +22,7 @@ export function DetailFieldGroupsGrid({ groups, className }: { groups: DetailFie
 
   return (
     <div className={cn(className)}>
-      {/* iPadOS inset grouped: her grup beyaz yuvarlak bir kart; lg+ iki sütun (kartlar bölünmez). */}
+      {/* Her grup ayrı bir kart; lg+ iki sütun (kartlar bölünmez). */}
       <div className="lg:columns-2 lg:gap-x-5">
         {groups.map((g) => {
           const visible = g.fields.filter((f) => showEmpty || f.value);
