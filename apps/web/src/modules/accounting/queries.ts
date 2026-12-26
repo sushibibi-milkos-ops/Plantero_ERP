@@ -2,7 +2,8 @@ import 'server-only';
 import type Decimal from 'decimal.js';
 import { and, asc, desc, eq, inArray, like, or, sql } from 'drizzle-orm';
 import { db, schema } from '@plantero/db';
-import { D, ZERO, round4, listPeriods as coreListPeriods, getAging as coreGetAging, STOCK_LINKED_REF_TYPES } from '@plantero/core';
+import { D, ZERO, round4, listPeriods as coreListPeriods, getAging as coreGetAging, getOpenInvoicesForPartner, STOCK_LINKED_REF_TYPES } from '@plantero/core';
+import { invoiceDisplayStatus } from '@/lib/status';
 
 const {
   invoices, invoiceLines, partners, products, salesChannels, payments, paymentAllocations,
@@ -116,11 +117,13 @@ export async function listInvoices(kinds: Array<'sales' | 'purchase' | 'sales_re
     .where(inArray(invoices.kind, kinds))
     .orderBy(desc(invoices.invoiceDate), desc(invoices.createdAt));
   const today = new Date().toISOString().slice(0, 10);
+  // İadenin ve iptal edilen faturanın kalanı tahsil edilecek ya da ödenecek tutar değildir, gecikmez
+  const canBeOverdue = (i: typeof invoices.$inferSelect) => (i.kind === 'sales' || i.kind === 'purchase') && i.status !== 'cancelled';
   return rows.map((r) => ({
-    id: r.i.id, docNo: r.i.docNo, kind: r.i.kind, status: r.i.status, partnerId: r.i.partnerId, partnerName: r.partnerName,
+    id: r.i.id, docNo: r.i.docNo, kind: r.i.kind, status: invoiceDisplayStatus(r.i), partnerId: r.i.partnerId, partnerName: r.partnerName,
     channelName: r.channelName, invoiceDate: r.i.invoiceDate, dueDate: r.i.dueDate, currency: r.i.currency, grandTotal: r.i.grandTotal,
     residual: r.i.residual, eInvoiceType: r.i.eInvoiceType, eInvoiceStatus: r.i.eInvoiceStatus,
-    daysOverdue: D(r.i.residual).gt(0) && r.i.dueDate < today ? Math.round((new Date(today).getTime() - new Date(r.i.dueDate).getTime()) / 86_400_000) : 0,
+    daysOverdue: canBeOverdue(r.i) && D(r.i.residual).gt(0) && r.i.dueDate < today ? Math.round((new Date(today).getTime() - new Date(r.i.dueDate).getTime()) / 86_400_000) : 0,
   }));
 }
 
@@ -199,11 +202,7 @@ export async function listAccountingPayments(): Promise<AccountingPaymentRow[]> 
 export type OpenInvoiceRow = { id: string; docNo: string; invoiceDate: string; dueDate: string; currency: string; grandTotal: string; residual: string };
 
 export async function listOpenInvoicesForPartner(partnerId: string, direction: 'inbound' | 'outbound'): Promise<OpenInvoiceRow[]> {
-  const kinds = direction === 'inbound' ? (['sales', 'sales_return'] as const) : (['purchase', 'purchase_return'] as const);
-  const rows = await db
-    .select().from(invoices)
-    .where(and(eq(invoices.partnerId, partnerId), inArray(invoices.kind, kinds), inArray(invoices.status, ['posted', 'partially_paid']), sql`${invoices.residual} > 0`))
-    .orderBy(asc(invoices.dueDate));
+  const rows = await getOpenInvoicesForPartner(db, partnerId, direction);
   return rows.map((r) => ({ id: r.id, docNo: r.docNo, invoiceDate: r.invoiceDate, dueDate: r.dueDate, currency: r.currency, grandTotal: r.grandTotal, residual: r.residual }));
 }
 

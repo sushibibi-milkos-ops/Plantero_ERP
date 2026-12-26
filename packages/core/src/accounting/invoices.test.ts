@@ -123,7 +123,7 @@ describe('accounting/invoices — gider faturası, iade, iptal, yaşlandırma', 
 
       const { invoice: note } = await createCreditNote(tx, { invoiceId: source.id, reason: 'Hatalı sevkiyat' }, ctx);
       expect(note.kind).toBe('sales_return');
-      expect(note.status).toBe('posted');
+      expect(note.status).toBe('paid'); // kaynak hiç ödenmemişti: iade tamamen mahsup edildi
       expect(note.grandTotal).toBe(source.grandTotal);
 
       expect((await probe.bal('610', 'VUK')).toFixed(4)).toBe('1000.0000');
@@ -155,7 +155,7 @@ describe('accounting/invoices — gider faturası, iade, iptal, yaşlandırma', 
 
       const { invoice: note } = await createCreditNote(tx, { invoiceId: invoice.id, reason: 'Kalite sorunu — tedarikçiye iade' }, ctx);
       expect(note.kind).toBe('purchase_return');
-      expect(note.status).toBe('posted');
+      expect(note.status).toBe('paid'); // kaynak hiç ödenmemişti: iade tamamen mahsup edildi
 
       // KRİTİK KANIT: eski davranış burada 320.999'u 1250 TL alacaklandırıp kalıcı bir GRNI bakiyesi
       // açıyordu (I25 ihlali) — artık gerçek bir return_out hareketi onu tam netliyor, net sıfır.
@@ -206,7 +206,7 @@ describe('accounting/invoices — gider faturası, iade, iptal, yaşlandırma', 
 
       const { invoice: note } = await createCreditNote(tx, { invoiceId: source.id, reason: 'Müşteri iadesi' }, ctx);
       expect(note.kind).toBe('sales_return');
-      expect(note.status).toBe('posted');
+      expect(note.status).toBe('paid'); // kaynak hiç ödenmemişti: iade tamamen mahsup edildi
 
       // KRİTİK KANIT: mal fiziksel olarak GERİ GELDİ — return_in hareketi üretildi, stok eski haline döndü.
       expect((await getOnHand(tx, { productId: b.finished.id, warehouseId: b.wh.id })).qty.toFixed(4)).toBe('30.0000');

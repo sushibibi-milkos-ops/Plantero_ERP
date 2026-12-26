@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DOCUMENT_TYPE_LABELS, documentHref, getStatusInfo, statusOptions, type StatusKind } from '../status';
+import { DOCUMENT_TYPE_LABELS, documentHref, getStatusInfo, invoiceDisplayStatus, statusOptions, type StatusKind } from '../status';
 
 // Bir kind içinde muted/neutral hariç hiçbir ton tekrar etmemeli — aksi halde bir tablo sütununda
 // iki farklı durum aynı renkte görünür ve durum bilgisi taşımaz (Tur 1 bulgusu: sales_order'da
@@ -24,6 +24,24 @@ describe('lib/status — belge bağlantıları', () => {
   it.each(Object.keys(DOCUMENT_TYPE_LABELS))('%s: bağlantı var olan bir sayfaya gider', (type) => {
     const route = documentHref(type, '[id]');
     expect(existsSync(join(__dirname, '../../app/(app)', route, 'page.tsx')), route).toBe(true);
+  });
+});
+
+describe('lib/status — faturanın gösterilen durumu', () => {
+  const shown = (kind: string, status: string, paidAmount: string) =>
+    getStatusInfo(invoiceDisplayStatus({ kind, status, paidAmount, grandTotal: '100.0000' }), 'invoice').label;
+
+  it('parayla kapanan ile iadeyle kapanan fatura ayrı yazılır', () => {
+    expect(shown('sales', 'paid', '100.0000')).toBe('Tahsil edildi');
+    expect(shown('sales', 'paid', '0.0000')).toBe('İade edildi');
+    expect(shown('sales', 'paid', '40.0000')).toBe('İade edildi');
+    expect(shown('sales_return', 'paid', '0.0000')).toBe('Mahsup edildi');
+  });
+
+  it('açık ve iptal edilen faturanın durumu değişmez', () => {
+    expect(shown('sales', 'posted', '0.0000')).toBe('Kesildi');
+    expect(shown('sales', 'partially_paid', '40.0000')).toBe('Kısmen tahsil');
+    expect(shown('sales', 'cancelled', '0.0000')).toBe('İptal');
   });
 });
 

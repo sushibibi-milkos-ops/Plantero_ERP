@@ -8,6 +8,7 @@ export * from './accounting/mapping.js';
 export * from './accounting/journal.js';
 export * from './accounting/vat.js';
 export * from './accounting/invoices.js';
+export * from './accounting/invoice-balance.js';
 export * from './accounting/periods.js';
 export * from './accounting/einvoice.js';
 export * from './accounting/reconciliation.js';

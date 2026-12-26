@@ -16,6 +16,7 @@ Route kökü `/muhasebe`, izinler `accounting.*`, core `packages/core/src/accoun
 
 ## Core servisleri
 - `invoices.ts`: `createPurchaseInvoice`, `postInvoice` (satış + alış; ledger 'both'; KDV satırları taxes'tan; dövizli: exchange_rates günün kuru, grandTotalTry), `createCreditNote`, `cancelInvoice` (ters fiş), `getAging(partnerId?)` (0-30/31-60/61-90/90+).
+- `invoice-balance.ts`: `updateInvoiceBalance` faturanın ödenen, kalan ve durum alanlarını yazan tek yerdir. İade, tahsilat ve bunların iptali onu çağırır.
 - `payments.ts`: `recordPayment` (allocations, residual, status, partner balance), `unapplyPayment`.
 - `fx.ts`: `getRate(currency, date)` (yoksa integrations tcmb fetch → exchange_rates), `postFxDifference(invoice, payment)`.
 - `bank.ts`: `importStatement(bankAccountId, source, parsed)`, `syncOpenBanking`.

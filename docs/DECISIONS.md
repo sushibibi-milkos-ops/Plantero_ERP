@@ -14,6 +14,12 @@ Ortak çalışmayı etkileyen kararların kısa kaydı. Yeni bir işe başlamada
 
 ## Kayıtlar
 
+### 26 Aralık 2026: İade, faturanın açık kısmını kapatır
+
+İade kesilince asıl faturanın ödenmemiş kısmı kapanır. Önceden ödenmiş kısım iadenin kalanı olarak durur: satışta müşteriye borç, alışta tedarikçiden alacak. İadeye tahsilat veya ödeme bağlanmaz. Kural `invoice-balance.ts` içindedir, I10 denetler.
+
+**Neden:** İade edilen fatura geciken alacakta, hatırlatmalarda ve ödenecekte açık görünüyordu.
+
 ### 26 Aralık 2026: Ana Sayfa iş listesidir
 
 Ana Sayfa önce bugün ilgilenilecek işleri, sonra en fazla dört rakamı ve tek grafiği gösterir. Rol sırayı, izin ise görünen veriyi belirler. Veri önbelleğe alınmaz. Kurallar [modül dökümanındadır](modules/kokpit.md).

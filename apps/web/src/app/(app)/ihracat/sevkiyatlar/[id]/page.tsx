@@ -17,6 +17,7 @@ import { DocumentChain } from '@/components/document-chain';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate, formatQty, formatRate } from '@/lib/format';
 import { canOpen } from '@/lib/nav';
+import { invoiceDisplayStatus } from '@/lib/status';
 import { D } from '@plantero/core';
 
 export const metadata: Metadata = { title: 'Sevkiyat Detayı' };
@@ -176,14 +177,14 @@ export default async function ExportShipmentDetailPage({ params }: { params: Pro
                       <span className="link flex items-center gap-1.5">
                         <FileText className="size-3.5 text-muted-foreground" /> {invoice.docNo}
                       </span>
-                      <StatusBadge status={invoice.status} kind="invoice" />
+                      <StatusBadge status={invoiceDisplayStatus(invoice)} kind="invoice" />
                     </Link>
                   ) : (
                     <div className="flex min-h-11 items-center justify-between gap-2 font-mono text-[13px]">
                       <span className="flex items-center gap-1.5">
                         <FileText className="size-3.5 text-muted-foreground" /> {invoice.docNo}
                       </span>
-                      <StatusBadge status={invoice.status} kind="invoice" />
+                      <StatusBadge status={invoiceDisplayStatus(invoice)} kind="invoice" />
                     </div>
                   )}
                   <div className="grid grid-cols-2 gap-3 text-[13px]">

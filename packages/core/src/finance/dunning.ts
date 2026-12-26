@@ -124,6 +124,11 @@ export async function approveDunningDraft(tx: DbOrTx, dunningActionId: string, c
   if (!action) throw new NotFoundError('Hatırlatma taslağı', dunningActionId);
   if (action.status === 'sent') return action;
   if (action.status !== 'draft' && action.status !== 'pending_approval') throw new ValidationError(`${action.status} durumundaki taslak onaylanamaz`);
+  // Taslak beklerken fatura ödenmiş, iade edilmiş ya da iptal edilmiş olabilir
+  const [invoice] = await tx.select({ docNo: invoices.docNo, status: invoices.status }).from(invoices).where(eq(invoices.id, action.invoiceId)).limit(1);
+  if (invoice && invoice.status !== 'posted' && invoice.status !== 'partially_paid') {
+    throw new ValidationError(`${invoice.docNo} faturasının tahsil edilecek tutarı kalmadı; hatırlatma gönderilemez, taslağı reddedin`, { invoiceId: action.invoiceId });
+  }
 
   const [updated] = await tx.update(dunningActions).set({ status: 'approved', approvedBy: ctx.userId }).where(eq(dunningActions.id, dunningActionId)).returning();
   if (action.approvalId) await tx.update(approvals).set({ status: 'approved', decidedBy: ctx.userId, decidedAt: new Date() }).where(eq(approvals.id, action.approvalId));

@@ -16,7 +16,7 @@ import { DocumentChain } from '@/components/document-chain';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDate } from '@/lib/format';
 import { canOpen } from '@/lib/nav';
-import { getStatusInfo } from '@/lib/status';
+import { getStatusInfo, invoiceDisplayStatus } from '@/lib/status';
 
 export const metadata: Metadata = { title: 'Sipariş Detayı' };
 export const dynamic = 'force-dynamic';
@@ -157,7 +157,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                       ) : (
                         <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{inv.docNo}</span>
                       )}
-                      <StatusBadge status={inv.status} kind="invoice" />
+                      <StatusBadge status={invoiceDisplayStatus(inv)} kind="invoice" />
                     </div>
                     <div className="text-xs text-muted-foreground">{formatDate(inv.invoiceDate)} · Vade {formatDate(inv.dueDate)}</div>
                     <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-border pt-1.5 text-[13px]">
@@ -189,7 +189,7 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                             <span className="font-mono text-xs">{inv.docNo}</span>
                           )}
                         </TableCell>
-                        <TableCell><StatusBadge status={inv.status} kind="invoice" /></TableCell>
+                        <TableCell><StatusBadge status={invoiceDisplayStatus(inv)} kind="invoice" /></TableCell>
                         <TableCell className="text-xs text-muted-foreground">{formatDate(inv.invoiceDate)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{formatDate(inv.dueDate)}</TableCell>
                         <TableCell className="text-right"><MoneyCell value={inv.grandTotal} currency={inv.currency} /></TableCell>

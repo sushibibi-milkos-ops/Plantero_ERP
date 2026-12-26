@@ -123,6 +123,9 @@ const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
     posted: { label: 'Kesildi', tone: 'info' },
     partially_paid: { label: 'Kısmen tahsil', tone: 'warning' },
     paid: { label: 'Tahsil edildi', tone: 'success' },
+    // Veri tabanında yok, `invoiceDisplayStatus` türetir
+    returned: { label: 'İade edildi', tone: 'neutral' },
+    offset: { label: 'Mahsup edildi', tone: 'neutral' },
     cancelled: { label: 'İptal', tone: 'danger' },
   },
   e_invoice: {
@@ -402,6 +405,15 @@ export function getStatusInfo(status: string | null | undefined, kind?: StatusKi
     console.warn(`[status] "${status}" için${kind ? ` (kind: ${kind})` : ''} Türkçe etiket tanımlı değil — lib/status.ts'e eklenmeli.`);
   }
   return { label: '—', tone: 'muted' };
+}
+
+/**
+ * Faturanın ekranda gösterilecek durumu. Kapanan fatura her zaman `paid` kaydedilir; tamamı ödenmeden
+ * kapandıysa parayla değil iadeyle kapanmıştır ve "Tahsil edildi" yazılmaz.
+ */
+export function invoiceDisplayStatus(invoice: { kind: string; status: string; paidAmount: string; grandTotal: string }): string {
+  if (invoice.status !== 'paid' || Number(invoice.paidAmount) >= Number(invoice.grandTotal)) return invoice.status;
+  return invoice.kind === 'sales_return' || invoice.kind === 'purchase_return' ? 'offset' : 'returned';
 }
 
 /** Bir enumun tüm seçenekleri (filtre menüleri için) */

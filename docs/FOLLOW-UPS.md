@@ -10,7 +10,8 @@ Bilinen şema ve servis eksikleri ile sınırlamalar. İlgili alt spec yazılır
 ## Servis talepleri
 - Satın alma: reddedilen lot için gerçek tedarikçi iade faturası / kredi notu servisi (320.cari karşı) — QC `returnToSupplier` şu an yalnızca niyet bayrağı. (Kalite → Tedarik)
 - Satın alma siparişi PDF eki: `renderPdf` (Playwright) web bundle'ını kırıyor; PDF üretimi `apps/worker` içinde BullMQ job'ı olmalı (`send-purchase-order-pdf`), web aksiyonu kuyruğa atar. (Tedarik)
-- İade edilen fatura açık kalıyor: `createCreditNote` cari hesabı kapatıyor ama kaynak faturanın `residual` ve `status` alanını değiştirmiyor. Bu yüzden iade edilen tutar geciken alacakta, yaşlandırmada, tahsilat hatırlatmasında ve yaklaşan ödemelerde görünmeye devam eder. Çözüm iadeyi kaynak faturayla mahsup etmek ve bunu denetleyen bir kural eklemek (`residual = grand_total − paid_amount` kuralıyla birlikte ele alınmalı). (Muhasebe)
+- Müşteriye geri ödeme kaydedilemiyor: tahsil edilmiş fatura iade edilince tutar iadenin kalanında müşteriye borç olarak durur, ama `recordPayment` müşteriye ödeme ve tedarikçiden tahsilat kabul etmez. Bu tutar başka bir faturadan da düşülemez. (Muhasebe)
+- İade faturası iptal edilince yalnızca muhasebe kaydı geri alınır, iadenin stok hareketi kalır. İptal edilen iadenin yerine yeni iade de kesilemez. (Muhasebe → Depo)
 - Kritik stok motoru: web aksiyonu ile worker job'ı aynı akışı iki kez kodluyor (core, @plantero/ai'yı katman kuralı gereği çağıramıyor); 'kritik stok' bildirimi yalnızca gece koşusunda üretiliyor.
 
 ## Bilinen sınırlamalar (kod düzeltmesi gerektirmez, sözleşmede belgeli)

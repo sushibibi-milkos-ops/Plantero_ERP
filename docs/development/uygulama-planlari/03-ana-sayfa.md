@@ -26,7 +26,7 @@ Bugünkü Ana Sayfa bir gösterge panosu: yöneticide 4 rakam ve 10 kutu var, ku
 
 ## Tanımlar ve varsayımlar
 
-Bunlar varsayımdır, yanlış olanı düzeltmek yeterli.
+Bunlar varsayımdır, yanlış olanı düzeltmek yeterli. 3 gün kuralı 26 Aralık 2026'da onaylandı.
 
 1. **Geciken sipariş:** Onaylanmış, tamamı gönderilmemiş ve istenen teslim tarihi geçmiş sipariş. Teslim tarihi girilmemişse sipariş tarihinden **3 gün** sonra gecikmiş sayılır. Örnek veride hiçbir siparişte teslim tarihi yok, bu kural olmasa liste hep boş kalırdı.
 2. **Onay bekleyen sipariş:** Taslak durumundaki sipariş. Teklifler girmez.
@@ -100,9 +100,9 @@ Dosyalar: `app/(app)/kokpit/{page,loading}.tsx`, `modules/kokpit/components/`, `
 - Dönem seçilince sayfa başa atlıyordu, özel aralıkta ters tarih uyarısız kabul ediliyordu.
 - Aynı banka hareketinin önerileri birbirinin aynı satırlar olarak görünüyordu, artık tek satır ("3 onay").
 - Depo listesinde geciken siparişin fişi gecikmiş görünmüyordu.
+- İade edilen fatura geciken alacakta ve ödenecekte açık kalıyordu, ayrı dalda düzeltildi ([karar](../../DECISIONS.md)).
 
 **Dokunulmayan eski sorunlar**
-- İade edilen fatura geciken alacakta ve ödenecekte açık kalıyor ([açık kalemler](../../FOLLOW-UPS.md)). Örnek veride iade yok.
 - 400 günden eski alacak toplama girmiyor. Tahsilat Takibi de aynı kuralı kullanıyor.
 - "Tümü" bağlantıları listeyi süzmeden açar, talep satırı da talep listesini açar.
 

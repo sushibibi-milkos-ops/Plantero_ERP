@@ -4,6 +4,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { db, schema, type ParsedProduct } from '@plantero/db';
 import { rollupBomCost, D, toDb } from '@plantero/core';
+import { invoiceDisplayStatus } from '@/lib/status';
 import { buildBomTree, type BomTree, type BomTreeLoader, type LoadedBom, type LoadedProduct } from './bom-tree';
 
 export type { BomTree, BomTreeNode, BomNodeKind } from './bom-tree';
@@ -459,12 +460,12 @@ export async function listPartnerOrders(partnerId: string): Promise<PartnerDocRo
 export async function listPartnerInvoices(partnerId: string): Promise<PartnerDocRow[]> {
   try {
     const rows = await db
-      .select({ docNo: schema.invoices.docNo, date: schema.invoices.invoiceDate, status: schema.invoices.status, amount: schema.invoices.grandTotal, currency: schema.invoices.currency })
+      .select()
       .from(schema.invoices)
       .where(eq(schema.invoices.partnerId, partnerId))
       .orderBy(desc(schema.invoices.invoiceDate))
       .limit(20);
-    return rows.map((r) => ({ docNo: r.docNo, date: r.date, status: r.status, amount: r.amount, currency: r.currency }));
+    return rows.map((r) => ({ docNo: r.docNo, date: r.invoiceDate, status: invoiceDisplayStatus(r), amount: r.grandTotal, currency: r.currency }));
   } catch {
     return [];
   }

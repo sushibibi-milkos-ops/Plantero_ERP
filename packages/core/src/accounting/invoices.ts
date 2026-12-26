@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import type Decimal from 'decimal.js';
 import {
   invoices, invoiceLines, partners, purchaseOrderLines, salesOrderLines, documentLinks, stockMoves, type DbOrTx,
@@ -8,6 +8,7 @@ import { businessDate, addDays } from '../dates.js';
 import { nextDocNo } from '../sequences.js';
 import { linkDocuments, indexDocument } from '../documents/chain.js';
 import { postJournalEntry, reverseJournalEntry, type JournalLineInput } from '../accounting/journal.js';
+import { getActiveCreditNote, getCreditNoteSourceId, lockInvoices, updateInvoiceBalance } from '../accounting/invoice-balance.js';
 import { postStockMove } from '../stock/ledger.js';
 import { getSuppliersLocation, getCustomersLocation } from '../stock/locations.js';
 import { writeAudit } from '../audit/index.js';
@@ -330,13 +331,15 @@ export async function createCreditNote(tx: DbOrTx, input: CreateCreditNoteInput,
     refType: 'invoice', refId: note!.id, refNo: docNo, partnerId: partner.id, currency: source.currency, exchangeRate: D(source.exchangeRate), lines, origin: 'chain',
   }, ctx);
 
-  const [posted] = await tx
+  await tx
     .update(invoices)
     .set({ status: 'posted', postedAt: new Date(), postedBy: ctx.userId ?? null, journalEntryId: vukId ?? null, updatedBy: ctx.userId ?? null })
-    .where(eq(invoices.id, note!.id))
-    .returning();
+    .where(eq(invoices.id, note!.id));
 
   await linkDocuments(tx, { sourceType: 'invoice', sourceId: source.id, targetType: 'invoice', targetId: note!.id, amount: D(source.grandTotal) }, ctx);
+  // Bağ kurulduktan sonra: iade, kaynağın ödenmemiş kısmını kapatır
+  const settledSource = await updateInvoiceBalance(tx, source.id, ctx);
+  const [posted] = await tx.select().from(invoices).where(eq(invoices.id, note!.id)).limit(1);
   await indexDocument(tx, { type: 'invoice', recordId: note!.id, docNo, partnerId: partner.id, status: 'posted', origin: 'chain', title: `İade Faturası ${docNo}`, amount: D(source.grandTotal), docDate: new Date(invoiceDate) });
 
   // P1 düzeltmesi (docs/DESIGN-SCORECARD.md Tur 7, I17): `createExpensePurchaseInvoice`'un aksine
@@ -344,6 +347,10 @@ export async function createCreditNote(tx: DbOrTx, input: CreateCreditNoteInput,
   // stok/muhasebe servislerindeki "core kendi kendini denetler" ilkesiyle aynı, ürettiği `invoices`
   // satırı için kendi audit izini bırakır.
   await writeAudit(tx, { action: 'create', tableName: 'invoices', recordId: note!.id, summary: `İade faturası ${docNo}: ${partner.name} — ${input.reason} (kaynak ${source.docNo})`, after: posted }, ctx);
+  await writeAudit(tx, {
+    action: 'update', tableName: 'invoices', recordId: source.id, summary: `${source.docNo} ${docNo} iadesiyle mahsup edildi`,
+    before: { residual: source.residual, status: source.status }, after: { residual: settledSource.residual, status: settledSource.status },
+  }, ctx);
 
   const finalLines = await tx.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, note!.id)).orderBy(invoiceLines.sequence);
   return { invoice: posted!, lines: finalLines };
@@ -359,18 +366,15 @@ export async function createCreditNote(tx: DbOrTx, input: CreateCreditNoteInput,
  * Geçerli bir iadesi olan fatura iptal edilemez: iade satışı zaten kapatmıştır, iptal onu ikinci kez düşerdi.
  */
 export async function cancelInvoice(tx: DbOrTx, invoiceId: string, ctx: ActorCtx, opts: { reason?: string } = {}): Promise<{ invoice: typeof invoices.$inferSelect }> {
+  const sourceId = await getCreditNoteSourceId(tx, invoiceId);
+  if (sourceId) await lockInvoices(tx, [sourceId]);
   const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId)).limit(1).for('update');
   if (!invoice) throw new NotFoundError('Fatura', invoiceId);
   if (invoice.status === 'cancelled') throw new DomainError('INVOICE_ALREADY_CANCELLED', `${invoice.docNo} zaten iptal edilmiş`, { invoiceId });
   if (!isZero4(D(invoice.paidAmount))) {
     throw new DomainError('INVOICE_HAS_PAYMENTS', `${invoice.docNo} için tahsilat/ödeme yapılmış (${invoice.paidAmount}); önce tahsilatı geri alın`, { invoiceId, paidAmount: invoice.paidAmount });
   }
-  const [creditNote] = await tx
-    .select({ docNo: invoices.docNo })
-    .from(documentLinks)
-    .innerJoin(invoices, eq(invoices.id, documentLinks.targetId))
-    .where(and(eq(documentLinks.sourceType, 'invoice'), eq(documentLinks.sourceId, invoiceId), eq(documentLinks.targetType, 'invoice'), ne(invoices.status, 'cancelled')))
-    .limit(1);
+  const creditNote = await getActiveCreditNote(tx, invoiceId);
   if (creditNote) {
     throw new DomainError('INVOICE_HAS_CREDIT_NOTE', `${invoice.docNo} için ${creditNote.docNo} iade faturası kesilmiş; iadesi olan fatura iptal edilemez`, { invoiceId, creditNoteDocNo: creditNote.docNo });
   }
@@ -393,7 +397,19 @@ export async function cancelInvoice(tx: DbOrTx, invoiceId: string, ctx: ActorCtx
     .where(eq(invoices.id, invoiceId))
     .returning();
 
-  await writeAudit(tx, { action: 'cancel', tableName: 'invoices', recordId: invoiceId, summary: `${invoice.docNo} iptal edildi${opts.reason ? `: ${opts.reason}` : ''}`, before: { status: invoice.status }, after: { status: 'cancelled' } }, ctx);
+  // İade iptal edildiyse mahsup da kalkar: kaynak faturanın ödenmemiş kısmı yeniden açılır
+  if (sourceId) {
+    const [source] = await tx.select().from(invoices).where(eq(invoices.id, sourceId)).limit(1);
+    if (source && source.status !== 'cancelled') {
+      const reopened = await updateInvoiceBalance(tx, source.id, ctx);
+      await writeAudit(tx, {
+        action: 'update', tableName: 'invoices', recordId: source.id, summary: `${source.docNo}: ${invoice.docNo} iadesi iptal edildi, mahsup kaldırıldı`,
+        before: { residual: source.residual, status: source.status }, after: { residual: reopened.residual, status: reopened.status },
+      }, ctx);
+    }
+  }
+
+  await writeAudit(tx, { action: 'cancel', tableName: 'invoices', recordId: invoiceId,summary: `${invoice.docNo} iptal edildi${opts.reason ? `: ${opts.reason}` : ''}`, before: { status: invoice.status }, after: { status: 'cancelled' } }, ctx);
   await indexDocument(tx, { type: 'invoice', recordId: invoiceId, docNo: invoice.docNo, partnerId: invoice.partnerId, status: 'cancelled', origin: invoice.origin, title: `Fatura ${invoice.docNo} (iptal)`, amount: D(invoice.grandTotal), docDate: new Date(invoice.invoiceDate) });
 
   return { invoice: updated! };

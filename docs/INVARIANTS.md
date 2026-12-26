@@ -61,7 +61,7 @@ Kararların kaynağı [çatı spec](development/plantero-erp-spec.md), 10. böl�
 |---|---|
 | I4 | Her fişte borç = alacak ve fiş toplamları satırlarla aynıdır. Kapalı döneme kayıt yapılmaz. VUK ve UFRS fişleri birbirine bağlıdır. |
 | I9 | Müşteri bakiyesi = satış faturaları − iadeler − dağıtılan tahsilatlar = 120 alt hesap bakiyesi (VUK). |
-| I10 | Faturada kalan = genel toplam − ödenen. Ödenen tutar ödeme dağıtımlarının toplamına eşittir ve fatura durumu buna uyar. |
+| I10 | Faturada kalan = genel toplam − ödenen − iadeyle mahsup. Geçerli iade, asıl faturanın ödenmemiş kısmını kapatır. Aynı tutar iadenin kalanından da düşer. Ödenen tutar ödeme dağıtımlarının toplamına eşittir ve fatura durumu buna uyar. |
 | I12 | 391 bakiyesi satış faturalarının, 191 bakiyesi alış faturalarının KDV'sine eşittir. İadeler düşülür, dönem bazında denetlenir. |
 | I13 | Dövizli faturanın TL tutarı = döviz tutarı × kur. Kur farkı, faturaya dağıtılan döviz tutarı × (tahsilat kuru − fatura kuru) olarak 646 veya 656 hesabına yazılır. |
 | I17 | Son 24 saatte oluşturulan her kritik kaydın denetim kaydı vardır. |
