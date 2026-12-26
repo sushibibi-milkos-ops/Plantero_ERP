@@ -12,7 +12,7 @@
 - Keep changes focused on the request.
 - Start with the affected files and nearby implementations. Read the relevant sections of [CLAUDE.md](CLAUDE.md), [architecture](docs/ARCHITECTURE.md), [module specifications](docs/modules/) and [invariants](docs/INVARIANTS.md) before changing business logic. Expand only as dependencies require.
 - Distinguish approved requirements from [assumptions](docs/ASSUMPTIONS.md), [open items](docs/FOLLOW-UPS.md) and dated reports in `docs/internal/`. Verify current behavior against code and tests. Flag conflicting requirements and update affected documentation when an approved contract changes.
-- Read [shared decisions](docs/WORK/DECISIONS.md) before starting new work. Record a decision there when it affects everyone working on the repository.
+- Read [shared decisions](docs/DECISIONS.md) before starting new work. Record a decision there when it affects everyone working on the repository.
 - Approved product decisions are in the [ERP spec](docs/development/plantero-erp-spec.md). When documents conflict, follow this order: this file, the ERP spec and its sub-specs, invariants, then the rest. Module specifications describe the current implementation, not the target screens or menu.
 - Evaluate proposed changes against usability, feasibility and maintenance costs. Explain material trade-offs briefly.
 
