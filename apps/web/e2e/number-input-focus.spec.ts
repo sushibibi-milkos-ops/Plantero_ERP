@@ -146,6 +146,8 @@ test('/satis/siparisler/yeni — miktardan hemen sonra yazılan birim fiyat kayb
   await expect(price).toHaveValue('125,50');
   await expect(page.getByText('Elle girildi')).toBeVisible();
   await expect(page.getByText('₺1.255,00').first()).toBeVisible();
+  // Satır toplamı doğruyken Özet ₺0,00'da kalabiliyordu
+  await expect(page.getByText('Ara toplam', { exact: true }).locator('..')).toContainText('₺1.255,00');
 
   // Miktar sonradan değişince de elle yazılan fiyat korunur
   await qty.click();

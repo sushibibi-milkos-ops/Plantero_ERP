@@ -219,7 +219,9 @@ export function SalesDocForm({
   }
 
   const channel = channelById.get(channelId);
-  const totals = useMemo(() => {
+  // `useMemo([watchedLines])` KULLANMA: alan bazlı `setValue` sonrası `watch('lines')` aynı dizi
+  // referansını döndürür, özet ₺0,00'da kalır.
+  const totals = (() => {
     let subtotal = 0, vat = 0;
     for (let i = 0; i < watchedLines.length; i++) {
       const l = watchedLines[i];
@@ -238,7 +240,7 @@ export function SalesDocForm({
     const other = docType === 'order' && channel ? subtotal * (Number(channel.otherDeductionPct) / 100) : 0;
     const netRevenue = subtotal - commission - shipping - other;
     return { subtotal, vat, grandTotal, commission, shipping, other, netRevenue };
-  }, [watchedLines, productById, channel, docType]);
+  })();
 
   async function onSubmit(values: FormValues) {
     // Buton fiyat çözümü sürerken zaten pasif (bkz. FormActions altta) — bu ikinci kontrol yalnızca
