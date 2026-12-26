@@ -9,7 +9,7 @@
 | 1 | Menü ve riskli davranışlar | Denemede | Yok | [Plan](01-menu-ve-riskli-davranislar.md) |
 | 2 | Yanlış rakamlar (nakit akışı, net ciro) | Denemede | Yok | [Plan](02-yanlis-rakamlar.md) |
 | 4 | UI ve animasyonlar (görsel yön) | Denemede | Yok | [Plan](04-ui-ve-animasyonlar.md) |
-| 4.1 | Etkileşim ve hareket (UI notlarındaki 7 madde) | Uygulanıyor | Yok | [Plan](04-1-etkilesim-ve-hareket.md) |
+| 4.1 | Etkileşim ve hareket (UI notlarındaki 7 madde) | Denemede | Yok | [Plan](04-1-etkilesim-ve-hareket.md) |
 | 3 | Ana Sayfa | Bekliyor | 1 ve 2. adımlar, görsel yön | Yazılmadı |
 | 5 | B2B ve numune | Bekliyor | B2B ve numune spec'i, görsel yön | Yazılmadı |
 | 6 | Giriş, davet ve yetkiler | Bekliyor | Veri tabanı değişikliği onayı, e-posta bağlantısı | Yazılmadı |

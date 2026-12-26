@@ -14,6 +14,12 @@ Ortak çalışmayı etkileyen kararların kısa kaydı. Yeni bir işe başlamada
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Etkileşim ve hareket
+
+Basma, hover, seçili öğe haresi, yan menü genişliği ve sütun genişliği ortak stil ve bileşenlerden gelir. Ekranlar kendi süresini veya küçülme oranını yazmaz. Kurallar [mimari dökümanındadır](ARCHITECTURE.md), 10. bölüm.
+
+**Neden:** Aynı küçülme iki ayrı yerde tanımlıydı ve üst üste biniyordu, hover süreleri de ekrandan ekrana değişiyordu.
+
 ### 25 Aralık 2026: Görsel yön
 
 Düz beyaz zemin, ince çizgiler, tek koyu ana düğme ve az animasyon. Yeşil yalnızca marka ve olumlu durum içindir. Örnek ekranlar Siparişler, Sipariş detayı ve Nakit Akışı'dır. Kurallar [mimari dökümanındadır](ARCHITECTURE.md), 10. bölüm.

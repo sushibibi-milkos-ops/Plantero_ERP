@@ -1,6 +1,6 @@
 # 04.1 Etkileşim ve hareket
 
-**Durum:** Uygulanıyor. Plan 26 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
+**Durum:** Denemede. Plan 26 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
 
 ## Neden
 
@@ -105,6 +105,27 @@ Dosyalar: `components/data-table/{data-table,column-header,toolbar}.tsx`, geniş
 
 - Dal `ui/visual-direction` olarak kalır. Fazlar sırayla ilerler, kontrolü geçen her faz ayrı commit edilir. Push yapılmaz.
 - Kodu Sonnet alt ajanı yazar (high). Diff ve ekran görüntülerini Claude inceler. Codex kullanılmaz.
+
+## Kontrol sonuçları (26 Aralık 2026)
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `typecheck`, `lint`, derleme | Temiz |
+| Birim testleri (web) | 192/192 |
+| Tarayıcı testleri | 148/148, üç parça halinde |
+| 114 sayfa taraması (açık/koyu; 1440, 768 ve 375px) | Yatay taşma ve yeni konsol hatası yok. Aşağıdaki düzeltmelerden önce yapıldı |
+| Menü animasyonu | Siparişler ve Nakit Akışı'nda akıcı, en uzun kare 34ms |
+
+**Denemede bulunup düzeltilenler**
+- Yeni Sipariş'teki Özet ₺0,00'da kalıyordu. Sebep aynı daldaki birim fiyat düzeltmesiydi (`1ca1866`). Kaydedilen tutar doğruydu.
+- Daraltılan miktar sütununda baştaki rakamlar kırpılıyordu. Rozetler ve lot numarası "…" olmadan kesiliyordu.
+- 768px'te menü genişken Nakit Akışı'ndaki "Varsayımlar" düğmesi ekrandan taşıyordu.
+
+**Dokunulmayan eski sorun:** Liste sayfaları yazdırılınca sağdaki sütunlar ve alttaki satırlar kesiliyor. Sütun genişliği değiştirilmeden de oluyor.
+
+**Denenmedi:** Gerçek telefon, Safari ve Firefox.
+
+**Bilinen sınırlar:** 640px'ten geniş sütun daha fazla genişletilemez. "Sütunlar" menüsü olmayan tablolarda genişlik yalnızca çift tıklamayla sıfırlanır.
 
 ## Kalan riskler
 
