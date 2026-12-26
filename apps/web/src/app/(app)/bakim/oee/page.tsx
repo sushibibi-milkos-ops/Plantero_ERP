@@ -22,16 +22,16 @@ export default async function OeePage({ searchParams }: { searchParams: Promise<
     <>
       <PageHeader title="OEE" description="Son 30 gün — kullanılabilirlik × performans × kalite">
         {/* Kök neden (Tur 4 P2 bakim-oee-03): çipler düz `<Link>` idi — globals.css'teki basılı-durum
-            ölçeği (`active:scale-[0.97]`) yalnızca `button`/`[role=button]`/`a[data-pressable]`
-            seçicileriyle eşleşiyor, bu çiplere hiç uygulanmıyordu (basılı geri bildirimi yok). */}
-        <div className="flex flex-wrap items-center gap-2">
+            küçülmesi yalnızca `button`/`[role=button]`/`a[data-pressable]` seçicileriyle eşleşiyor,
+            bu çiplere hiç uygulanmıyordu (basılı geri bildirimi yok). */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/bakim/oee"
             data-pressable
             aria-current={!sp.lineId ? 'true' : undefined}
             className={cn(
               'inline-flex h-11 items-center rounded-md px-3 text-[13px] font-medium md:h-8',
-              !sp.lineId ? 'bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
+              !sp.lineId ? 'selected-halo bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
             )}
           >
             Tüm hatlar
@@ -44,7 +44,7 @@ export default async function OeePage({ searchParams }: { searchParams: Promise<
               aria-current={sp.lineId === l.id ? 'true' : undefined}
               className={cn(
                 'inline-flex h-11 items-center rounded-md px-3 text-[13px] font-medium md:h-8',
-                sp.lineId === l.id ? 'bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
+                sp.lineId === l.id ? 'selected-halo bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
               )}
             >
               {l.code}

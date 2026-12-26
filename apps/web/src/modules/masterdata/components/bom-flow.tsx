@@ -85,7 +85,8 @@ export function BomFlow({
           canManage ? (
             <Link
               href="/ana-veri/receteler"
-              className="inline-flex h-11 items-center rounded-md border border-border/70 px-3 text-[13px] font-medium transition-transform duration-150 ease-out hover:bg-accent active:scale-[0.97] md:h-8"
+              data-pressable
+              className="inline-flex h-11 items-center rounded-md border border-border/70 px-3 text-[13px] font-medium hover:bg-accent md:h-8"
             >
               Reçete oluştur
             </Link>
@@ -122,7 +123,7 @@ export function BomFlow({
           <button
             type="button"
             onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(collapsibleKeys))}
-            className="inline-flex h-11 items-center gap-1.5 rounded-md px-2 text-[12px] text-muted-foreground transition-[transform,background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.97] md:h-8"
+            className="inline-flex h-11 items-center gap-1.5 rounded-md px-2 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground md:h-8"
           >
             {allCollapsed ? <ChevronsUpDown className="size-3.5" strokeWidth={1.75} /> : <ChevronsDownUp className="size-3.5" strokeWidth={1.75} />}
             {allCollapsed ? 'Tümünü genişlet' : 'Tümünü daralt'}
@@ -373,7 +374,7 @@ function NodeCard({
       data-depth={node.depth}
       data-kind={node.product.type}
       className={cn(
-        'flex w-full items-stretch rounded-lg border border-border/70 bg-card transition-[border-color,background-color] duration-150 ease-out md:w-[224px] md:shrink-0',
+        'flex w-full items-stretch rounded-lg border border-border/70 bg-card md:w-[224px] md:shrink-0',
         node.product.type === 'finished' && 'border-foreground/25',
         href && 'hover:border-foreground/25',
       )}
@@ -392,7 +393,7 @@ function NodeCard({
           aria-expanded={toggle.open}
           aria-label={toggle.open ? `${node.product.name} alt ağacını daralt` : `${node.product.name} alt ağacını genişlet`}
           title={toggle.open ? 'Alt ağacı daralt' : 'Alt ağacı genişlet'}
-          className="grid w-11 shrink-0 place-items-center rounded-r-lg border-l border-border/60 text-muted-foreground outline-none transition-[background-color,color] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:w-9"
+          className="grid w-11 shrink-0 place-items-center rounded-r-lg border-l border-border/60 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:w-9"
         >
           <ChevronDown className={cn('size-4 transition-transform duration-200 ease-out', toggle.open ? 'rotate-90 max-md:rotate-0' : '-rotate-90')} strokeWidth={1.75} />
         </button>

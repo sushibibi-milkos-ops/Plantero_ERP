@@ -153,7 +153,7 @@ export function LotsTable({ lots }: { lots: LotRow[] }) {
     <>
       {/* Başlıktaki statik "195 serbest · 3 karantinada · 2 red" metni tıklanabilir çipe çevrildi
           (Tur 4 P1 bulgusu suggestedFix) — aynı bilgi artık bir eylem de taşıyor. */}
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3 flex flex-wrap gap-2.5">
         {chipOrder.map((s) => {
           const info = getStatusInfo(s, 'lot');
           const active = statusFilter === s;
@@ -166,8 +166,8 @@ export function LotsTable({ lots }: { lots: LotRow[] }) {
               className={cn(
                 // h-11 md:h-7: 390px'te 28px dokunma hedefi eşiğin altındaydı (Tur 5 P1 bulgusu) —
                 // masaüstünde yoğun çip şeridi (h-7) korunur.
-                'inline-flex h-11 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition-colors md:h-7',
-                active ? 'border-primary/50 bg-primary/5 text-foreground' : 'border-border/60 text-muted-foreground hover:bg-accent/40 hover:text-foreground',
+                'inline-flex h-11 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium md:h-7',
+                active ? 'selected-halo border-primary/50 bg-primary/5 text-foreground' : 'border-border/60 text-muted-foreground hover:bg-accent/40 hover:text-foreground',
               )}
             >
               <span aria-hidden className={cn('size-1.5 rounded-full', active ? 'bg-primary' : 'bg-muted-foreground/50')} />

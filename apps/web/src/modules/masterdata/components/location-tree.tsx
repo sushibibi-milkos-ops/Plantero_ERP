@@ -132,7 +132,7 @@ function Node({
         <Button
           size="icon"
           variant="ghost"
-          className="size-7 shrink-0 opacity-100 transition-opacity duration-150 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
+          className="size-7 shrink-0 opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
           onClick={() => setLabelOpen(true)}
           title="Etiket yazdır / barkod ata"
         >
@@ -144,7 +144,7 @@ function Node({
             <Button
               size="icon"
               variant="ghost"
-              className="size-7 shrink-0 opacity-100 transition-opacity duration-150 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
+              className="size-7 shrink-0 opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
               onClick={() => setAddOpen(true)}
               title="Alt lokasyon ekle"
             >

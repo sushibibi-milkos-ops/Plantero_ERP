@@ -29,7 +29,7 @@ export function LinkTabs({
               // dolgu (px-2, toplam +16px) tutamacı büyütür, alt çizgi (`-bottom-px` işaretçi) ve
               // `-mb-px` hizası değişmez (dolgu içeriye, kenarlığa göre konum sabit kalır).
               // h-11 md:h-9: 390px'te gerçek 44px dokunma hedefi (Tur 2 P1 arge-board-10) — masaüstünde eski boyut.
-              'relative -mb-px flex h-11 items-center rounded-sm px-2 text-[13px] font-medium transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-9 md:px-0.5',
+              'relative -mb-px flex h-11 items-center rounded-sm px-2 text-[13px] font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-9 md:px-0.5',
               t.active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}
           >

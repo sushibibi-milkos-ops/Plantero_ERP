@@ -103,6 +103,10 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Süre yazmayan `transition-*` sınıfları da hover'da 200ms olsun. Açılan katmanların
+     `animate-in/out` süresi bundan etkilenmez. */
+  --default-transition-duration: 200ms;
 }
 
 /* Açık tema: beyaz zemin, düz yüzeyler, koyu nötr ana eylem; yeşil (`brand`) yalnızca marka ve
@@ -249,22 +253,52 @@
   ::selection {
     background: color-mix(in oklch, var(--ring) 28%, transparent);
   }
-  /* Basılabilir her şey: basınca hafif küçülür (yalnızca transform animasyonu) */
+  /* Hover: renk ve opaklık 200ms. Bağlantı, satır, menü ögesi ve hover sınıfı taşıyan her öğe.
+     `:where` özgüllüğü sıfır tutar, alttaki basma kuralı hep ezer. ⌘K satırları (cmdk) anlık kalır.
+     Kendi `transition-*` sınıfı olan öğede o sınıf geçerlidir. */
+  :where(
+    a,
+    summary,
+    label,
+    tr,
+    th,
+    td,
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"]:not([cmdk-item]),
+    [class*="hover:"]
+  ) {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity;
+    transition-duration: 200ms;
+  }
+  /* Basılabilir her şey: hover 200ms, basma hareketi 140ms. box-shadow seçili öğe haresi için. */
   button,
   [role="button"],
   a[data-pressable] {
-    transition: transform 140ms var(--ease-out);
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      text-decoration-color 200ms ease,
+      fill 200ms ease,
+      stroke 200ms ease,
+      opacity 200ms ease,
+      box-shadow 200ms ease,
+      transform 140ms var(--ease-out);
   }
-  /* :not(:focus-visible) — Enter/Boşluk ile klavyeden tetiklenen aktivasyon Chromium'da :active'i de
+  /* Küçülme yalnızca buradan gelir: öğeye ayrıca `active:scale-*` eklemek üst üste biner.
+     `data-no-press` (arama) küçülmez.
+     :not(:focus-visible) — Enter/Boşluk ile klavyeden tetiklenen aktivasyon Chromium'da :active'i de
      tetikler; bu ölçek animasyonu yalnızca işaretleyici (fare/dokunma) basışında oynamalı, klavye
      odaklı aktivasyonda değil (Tur 4 P2 bulgusu — Linear'ın klavye akışı kesintisiz kalmalı). */
   /* Hareket azaltıldığında hiç uygulanmaz: `transform: none` ile ezmek sürüklenen öğelerin
      satır içi konumunu da bozardı. */
   @media (prefers-reduced-motion: no-preference) {
-    button:active:not(:disabled):not(:focus-visible),
-    [role="button"]:not([aria-disabled="true"]):active:not(:focus-visible),
-    a[data-pressable]:active:not(:focus-visible) {
-      transform: scale(0.97);
+    button:active:not(:disabled):not(:focus-visible):not([data-no-press]),
+    [role="button"]:not([aria-disabled="true"]):active:not(:focus-visible):not([data-no-press]),
+    a[data-pressable]:active:not(:focus-visible):not([data-no-press]) {
+      transform: scale(0.98);
     }
   }
   input[type="number"]::-webkit-outer-spin-button,
@@ -311,6 +345,13 @@
   }
 }
 
+/* Tablo sütunu çekilirken imleç satır ve düğmelerin üstünde de değişmez, metin seçilmez */
+html[data-column-resizing],
+html[data-column-resizing] * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
 /* ------------------------------------------------------------------ */
 /* Yardımcı sınıflar                                                   */
 /* ------------------------------------------------------------------ */
@@ -344,6 +385,15 @@
   @variant hover {
     text-decoration-color: var(--foreground);
   }
+}
+/* Seçili kalan bağımsız düğme ve kart: 6px hare. Yer kaplamaz. Gölge katmanına yazılır ki
+   odak halkası (`ring-*`, aynı box-shadow) üstte ayrıca görünsün. */
+@utility selected-halo {
+  @apply shadow-[0_0_0_6px_color-mix(in_oklab,var(--primary)_35%,transparent)];
+}
+/* Bitişik KPI şeridi: dışa taşan hare komşu karta biner ve kap onu kırpar */
+@utility selected-halo-inset {
+  @apply shadow-[inset_0_0_0_6px_color-mix(in_oklab,var(--primary)_35%,transparent)];
 }
 /* Üst çubuk, alt sekmeler ve yan panel yüzeyi: düz ve opak */
 @utility material {
@@ -445,9 +495,9 @@
   [data-vaul-drawer][data-state="closed"] {
     animation-name: fadeOut !important;
   }
-  /* `active:scale-*` sınıfları (`scale` özelliği) */
-  :active {
-    scale: none !important;
+  /* ⌘K satır vurgusu anlık: yukarıdaki genel kural ona da geçiş vermesin */
+  [cmdk-item] {
+    transition-duration: 0s !important;
   }
   /* İstisna: yukarıdaki 120ms genel kısaltma, süregiden "işleniyor" göstergelerini de
      yakalayıp saniyede ~8 tur döndürüyordu — bu, hareket azaltma isteğinin amacının

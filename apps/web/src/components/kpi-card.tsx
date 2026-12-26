@@ -209,7 +209,8 @@ export function KpiCard({
       (isStrip
         ? 'hover:bg-accent/40 active:bg-accent/60 md:hover:bg-accent/30 md:active:bg-accent/45'
         : 'hover:bg-accent/30 active:bg-accent/50'),
-    active && (isStrip ? 'bg-primary/8 md:bg-primary/8' : 'border-primary/60 ring-2 ring-primary/20'),
+    // Seçili hare: şerit kartları bitişik olduğu için orada içe çizilir
+    active && (isStrip ? 'selected-halo-inset bg-primary/8 md:bg-primary/8' : 'selected-halo border-primary/60'),
     className,
   );
 

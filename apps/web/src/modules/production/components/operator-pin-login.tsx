@@ -51,7 +51,7 @@ export function OperatorPinLogin({ users }: { users: OperatorUserRow[] }) {
               key={u.id}
               type="button"
               onClick={() => setUserId(u.id)}
-              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border/70 bg-card p-3 text-center transition-transform active:scale-[0.97]"
+              className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border/70 bg-card p-3 text-center"
             >
               <span className="grid size-11 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{initials(u.fullName)}</span>
               <span className="text-sm font-medium">{u.fullName}</span>
@@ -107,7 +107,7 @@ function PinKey({ children, onClick, disabled, ...rest }: { children: React.Reac
       onClick={onClick}
       disabled={disabled}
       {...rest}
-      className="grid h-16 place-items-center rounded-xl border border-border/70 bg-card text-xl font-medium tabular-nums transition-transform active:scale-[0.95] disabled:opacity-40"
+      className="grid h-16 place-items-center rounded-xl border border-border/70 bg-card text-xl font-medium tabular-nums disabled:opacity-40"
     >
       {children}
     </button>

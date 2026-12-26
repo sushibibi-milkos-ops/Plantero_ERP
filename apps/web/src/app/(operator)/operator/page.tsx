@@ -80,7 +80,7 @@ export default async function OperatorHome() {
                     // durumda içeriği dikey ortalıyor — eskiden üç kısa öğe (başlık/"Aktif iş emri
                     // yok"/"Hattı aç") kartın uçlarına itilip aradaki ~130px bilgi taşımayan boşlukta
                     // kalıyordu (Tur 5 bulgusu, P1).
-                    'flex min-h-52 flex-col gap-3 rounded-xl border p-4 transition-transform active:scale-[0.98] lg:min-h-64',
+                    'flex min-h-52 flex-col gap-3 rounded-xl border p-4 lg:min-h-64',
                     // Çalışan hat boşta/duraklatılmış hatlarla aynı görsel ağırlıktaydı — fabrika
                     // zemininde hangi hattın çalıştığı kartlara bakmadan, göz gezdirerek ayırt
                     // edilemiyordu (Tur 4 bulgusu, P1).

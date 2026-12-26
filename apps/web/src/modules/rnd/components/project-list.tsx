@@ -147,7 +147,8 @@ export function ProjectList({
             <Link
               key={p.id}
               href={`/arge/projeler/${p.id}/board`}
-              className="group flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4 transition-[transform,box-shadow] duration-150 ease-out hover:border-border hover:shadow-sm active:scale-[0.99]"
+              data-pressable
+              className="group flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4 hover:border-border hover:shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

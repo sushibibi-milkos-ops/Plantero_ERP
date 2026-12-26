@@ -477,7 +477,7 @@ function ChannelForecastTable({ channelForecast, channels }: { channelForecast: 
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                     disabled={applyingId === f.id}
                     aria-label={`${nameById.get(f.channelId ?? '') ?? f.channelName ?? ''} — ${formatMonth(f.period)} tahminini uygula`}
                     onClick={() => applyRow(f)}

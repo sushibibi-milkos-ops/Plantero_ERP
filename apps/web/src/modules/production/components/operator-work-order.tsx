@@ -184,7 +184,7 @@ function ActionTile({ label, icon: Icon, onClick, disabled, primary, tone, class
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-transform active:scale-[0.97] disabled:opacity-50',
+        'flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold disabled:opacity-50',
         primary ? 'border-transparent bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)]' : 'border-border/70 bg-card',
         tone === 'warning' && !primary && 'border-warning/40 text-[oklch(0.5_0.14_70)] dark:text-warning',
         // "Bitir": geri alınamaz ama onay diyaloğu zaten koruyor — dolu birincil yerine yalnızca

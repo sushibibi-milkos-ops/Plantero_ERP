@@ -38,14 +38,15 @@ export default async function NetRevenuePage({ searchParams }: { searchParams: P
       >
         {/* Tur 10 P1 satis-net-ciro-03: h-8 (32px) 44px eşiğinin altındaydı; bu 5 kontrol sayfanın
             TEK filtresi. Masaüstünde eski yoğun h-8 korunur. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {PRESETS.map((p) => (
             <Link
               key={p}
               href={`/satis/net-ciro?period=${p}`}
+              data-pressable
               className={cn(
                 'inline-flex h-11 items-center rounded-md px-3 text-[13px] font-medium md:h-8',
-                period === p ? 'bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
+                period === p ? 'selected-halo bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
               )}
             >
               {PERIOD_LABELS[p]}
