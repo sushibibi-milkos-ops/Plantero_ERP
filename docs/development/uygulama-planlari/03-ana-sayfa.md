@@ -1,6 +1,6 @@
 # 03 Ana Sayfa
 
-**Durum:** Uygulanıyor. Plan 26 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
+**Durum:** Denemede. Plan 26 Aralık 2026'da onaylandı. Sıra ve genel durum: [Uygulama takibi](00-uygulama-takibi.md).
 
 ## Neden
 
@@ -83,6 +83,30 @@ Dosyalar: `app/(app)/kokpit/{page,loading}.tsx`, `modules/kokpit/components/`, `
 
 - 3. adım, önceki UI değişikliklerine dayanıyor ve onlar henüz `development`'a alınmadı. Bu yüzden `ui/visual-direction` üstünden `ui/home` dalı açıldı. Push yapılmaz.
 - Kodu Sonnet alt ajanı yazar (high), diff'i ve ekranları Claude inceler. Kontrolü geçen her faz ayrı commit edilir. Codex kullanılmaz.
+
+## Kontrol sonuçları (26 Aralık 2026)
+
+| Kontrol | Sonuç |
+| --- | --- |
+| `typecheck`, `lint`, derleme | Temiz |
+| Birim testleri | Web 216/216, Ana Sayfa sorguları 17/17 |
+| Tarayıcı testleri | 165/165. Son küçük düzeltmelerden sonra yalnızca etkilenenler yeniden çalıştırıldı (57/57) |
+| Sayılar | 8 sayı bağımsız SQL ile, onay sayısı Onay Merkezi'yle, net ciro Net Ciro sayfasıyla aynı |
+| Görünüm | Yönetici, satış, depo ve muhasebe; açık ve koyu tema; 1440, 768 ve 375px. Yatay taşma yok |
+| Açılış süresi | Sunucu yanıtı genelde 15-60 ms, ilk istek 60-410 ms (örnek veriyle) |
+
+**Denemede bulunup düzeltilenler**
+- Dönem düğmeleri yaklaşık iki tıktan birinde tepki vermiyordu. Net Ciro ve Roller'de de vardı. Sebep Next.js'in içindeki React'ti, kabukta çözüldü (`navigation-nudge.tsx`).
+- Dönem seçilince sayfa başa atlıyordu, özel aralıkta ters tarih uyarısız kabul ediliyordu.
+- Aynı banka hareketinin önerileri birbirinin aynı satırlar olarak görünüyordu, artık tek satır ("3 onay").
+- Depo listesinde geciken siparişin fişi gecikmiş görünmüyordu.
+
+**Dokunulmayan eski sorunlar**
+- İade edilen fatura geciken alacakta ve ödenecekte açık kalıyor ([açık kalemler](../../FOLLOW-UPS.md)). Örnek veride iade yok.
+- 400 günden eski alacak toplama girmiyor. Tahsilat Takibi de aynı kuralı kullanıyor.
+- "Tümü" bağlantıları listeyi süzmeden açar, talep satırı da talep listesini açar.
+
+**Denenmedi:** Gerçek telefon, Safari, Firefox ve ekran okuyucu. `finans` rolünün demo hesabı olmadığı için o yerleşim `muhasebe` ile denendi.
 
 ## Kalan riskler
 

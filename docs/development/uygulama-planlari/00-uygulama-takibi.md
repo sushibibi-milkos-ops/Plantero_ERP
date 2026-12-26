@@ -10,7 +10,7 @@
 | 2 | Yanlış rakamlar (nakit akışı, net ciro) | Denemede | Yok | [Plan](02-yanlis-rakamlar.md) |
 | 4 | UI ve animasyonlar (görsel yön) | Denemede | Yok | [Plan](04-ui-ve-animasyonlar.md) |
 | 4.1 | Etkileşim ve hareket (UI notlarındaki 7 madde) | Denemede | Yok | [Plan](04-1-etkilesim-ve-hareket.md) |
-| 3 | Ana Sayfa | Uygulanıyor | 1 ve 2. adımlar, görsel yön | [Plan](03-ana-sayfa.md) |
+| 3 | Ana Sayfa | Denemede | Yok | [Plan](03-ana-sayfa.md) |
 | 5 | B2B ve numune | Bekliyor | B2B ve numune spec'i, görsel yön | Yazılmadı |
 | 6 | Giriş, davet ve yetkiler | Bekliyor | Veri tabanı değişikliği onayı, e-posta bağlantısı | Yazılmadı |
 | 7 | Kanal siparişleri (Shopify ile başlar) | Bekliyor | Shopify erişimi | Yazılmadı |

@@ -14,6 +14,12 @@ Ortak çalışmayı etkileyen kararların kısa kaydı. Yeni bir işe başlamada
 
 ## Kayıtlar
 
+### 26 Aralık 2026: Ana Sayfa iş listesidir
+
+Ana Sayfa önce bugün ilgilenilecek işleri, sonra en fazla dört rakamı ve tek grafiği gösterir. Rol sırayı, izin ise görünen veriyi belirler. Veri önbelleğe alınmaz. Kurallar [modül dökümanındadır](modules/kokpit.md).
+
+**Neden:** Eski panoda çoğu kutu boştu ve işler en alttaydı. Tanımlanmamış roller de yönetici panosunu ve banka bakiyesini görebiliyordu.
+
 ### 26 Aralık 2026: Etkileşim ve hareket
 
 Basma, hover, seçili öğe haresi, yan menü genişliği ve sütun genişliği ortak stil ve bileşenlerden gelir. Ekranlar kendi süresini veya küçülme oranını yazmaz. Kurallar [mimari dökümanındadır](ARCHITECTURE.md), 10. bölüm.
