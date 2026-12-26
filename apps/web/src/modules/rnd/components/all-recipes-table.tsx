@@ -37,10 +37,10 @@ export function AllRecipesTable({ recipes }: { recipes: RecipeSummaryRow[] }) {
           const p = row.original;
           if (!p.latestUnitCost) return <span className="text-muted-foreground">—</span>;
           // Kök neden düzeltmesi (Tur 9 P2 arge-receteler-03): kardeş ekran /arge/projeler'de
-          // AYNI olgu (birim maliyet proje hedefinin üstünde) `text-warning` ile basılıyordu, burada
+          // AYNI olgu (birim maliyet proje hedefinin üstünde) `text-(--ink-warning)` ile basılıyordu, burada
           // nötr foreground kalıyordu — proje-list.tsx (project-list.tsx:85-87) ile BİREBİR aynı kural.
           const overTarget = p.targetUnitCost && Number(p.latestUnitCost) > Number(p.targetUnitCost);
-          return <MoneyCell value={p.latestUnitCost} digits={2} className={cn(overTarget && 'text-warning')} />;
+          return <MoneyCell value={p.latestUnitCost} digits={2} className={cn(overTarget && 'text-(--ink-warning)')} />;
         },
       },
       { id: 'versionCount', accessorFn: (r) => r.versionCount, header: 'Versiyonlar', meta: { width: 100, align: 'right', mobile: 'hidden' } },

@@ -1,69 +1,95 @@
 'use client';
 
-import { useState, useTransition, type ChangeEvent, type FocusEvent } from 'react';
+import { useRef, useState, useTransition, type ChangeEvent, type FocusEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { formatMoney, formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/empty-state';
+import { SectionCard } from '@/components/section-card';
 import { applyCashflowOverrideAction } from '../cashflow-actions';
 import type { CashflowLineDto, ChannelRef } from '../cashflow-queries';
+import { parseInputNumber } from '../format';
 
 type Scenario = 'base' | 'optimistic' | 'pessimistic';
 
+// Sağ iç boşluk iki hücre türünde aynı olmalı (düzenlenebilirde td + çerçeve + input), yoksa
+// rakamlar aynı hizada durmaz: telefonda 6px, masaüstünde 12px.
+const CELL = 'num h-9 px-1.5 text-right whitespace-nowrap md:px-3';
+const INPUT_CELL = 'px-1 py-0.5 text-right md:py-1';
+
+// Zemin satırdan hücrelere verilir: sabit ilk sütun satırıyla aynı opak rengi alır, altından kayan
+// rakamlar görünmez.
+const ROW = '[&>*]:bg-card hover:[&>*]:bg-muted';
+const TOTAL_ROW = 'font-semibold [&>*]:bg-fill';
+
+const money = (value: string | null) => (value === null ? '—' : formatMoney(value, 'TRY', { digits: 0 }));
+const monthLabel = (period: string) => formatDate(`${period}-01`).slice(3);
+
 /**
- * Düzenlenebilir para hücresi — odak dışında salt-okunur kardeşiyle (`Cell`) AYNI biçimde
- * (`formatMoney`, ayraçlı + ₺ simgeli) gösterilir; yalnızca odaklanınca ham/ayraçsız düzenleme
- * değerine geçer (format-on-blur). Kriter 6 kök neden düzeltmesi — Tur 2: önceden odak dışında bile
- * ham `String(Math.round(...))` basılıyordu (ör. '84000'), aynı sütundaki salt-okunur hücre
- * '₺örnek değer' basıyordu.
- *
- * Renk: primary/yeşil KALDIRILDI (kriter 4 — ekranda yeşil tek anlama iniyor: grafikteki net nakit
- * çubukları). Düzenlenebilirlik artık yalnızca kesikli alt çizgi + odakta halka ile anlatılıyor.
- * Dokunma hedefi: mobilde (varsayılan) 44px, md+ masaüstünde yoğun 28px'e döner (kriter 9).
+ * Düzenlenebilir para hücresi — odak dışında salt-okunur kardeşiyle (`Cell`) aynı biçimde
+ * gösterilir; yalnızca odaklanınca ham/ayraçsız düzenleme değerine geçer (format-on-blur).
+ * Düzenlenebilirliği rakam genişliğinde kesikli alt çizgi, üzerine gelince dolgu, odakta halka anlatır.
  */
-function EditableCell({ value, onCommit, disabled }: { value: string; onCommit: (next: string | null) => void; disabled?: boolean }) {
+function EditableCell({ value, label, onCommit, disabled }: { value: string; label: string; onCommit: (next: string | null) => void; disabled?: boolean }) {
   const rounded = String(Math.round(Number(value)));
   const [draft, setDraft] = useState(rounded);
   const [focused, setFocused] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Escape'teki blur aynı olay içinde çalışır: state henüz eski, vazgeçildiğini yalnızca ref söyler
+  const cancelled = useRef(false);
+  // Tıklayarak odaklanmada tarayıcı mouseup'ta seçimi kaldırır: ilk mouseup yutulur (NumberInput gibi)
+  const keepSelection = useRef(false);
 
   return (
     <input
+      aria-label={label}
       inputMode="decimal"
       disabled={disabled || pending}
       onFocus={(e: FocusEvent<HTMLInputElement>) => {
         setFocused(true);
         setDraft(rounded);
+        // Metin React'in çizimi beklenmeden yazılıp seçilir. Yoksa çizim seçimi siliyor, yazılan
+        // eski değere ekleniyor ("15.000" → "15.0000") ve 1000 kat küçük kaydediliyordu.
+        e.currentTarget.value = rounded;
         e.currentTarget.select();
+        keepSelection.current = true;
+      }}
+      onMouseUp={(e) => {
+        if (keepSelection.current) e.preventDefault();
+        keepSelection.current = false;
       }}
       onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value)}
       onBlur={() => {
         setFocused(false);
+        keepSelection.current = false;
         const trimmed = draft.trim();
-        if (trimmed === '' || trimmed === rounded) {
+        if (cancelled.current || trimmed === '' || trimmed === rounded) {
+          cancelled.current = false;
           setDraft(rounded);
           return;
         }
-        const parsed = Number(trimmed.replace(/\./g, '').replace(',', '.'));
-        if (!Number.isFinite(parsed)) {
+        const parsed = parseInputNumber(trimmed, 'money');
+        if (parsed === null) {
           toast.error('Geçersiz sayı');
           setDraft(rounded);
           return;
         }
-        startTransition(() => onCommit(String(parsed)));
+        startTransition(() => onCommit(parsed));
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur();
         if (e.key === 'Escape') {
-          setDraft(rounded);
+          cancelled.current = true;
           e.currentTarget.blur();
         }
       }}
       className={cn(
-        'h-11 w-24 min-w-24 rounded border-b border-dashed border-foreground/25 bg-transparent px-1 text-right font-mono text-[12px] tabular-nums outline-none',
-        'focus:border-primary focus:ring-1 focus:ring-primary/30',
-        'md:h-7 md:py-0.5',
+        // Telefonda 44px dokunma hedefi. Yazı orada globals.css ile 16px'e çıkar (iOS yakınlaştırmasın)
+        'num h-11 w-[94px] rounded-md border border-transparent bg-transparent px-px text-right text-[13px] outline-none md:h-7 md:w-28 md:px-[7px]',
+        // Çizgi rakama yakın durmalı: 3px ve fazlasında tarayıcı onu input içinde kırpıyor
+        'leading-6 underline decoration-muted-foreground decoration-dashed decoration-1 underline-offset-2',
+        'hover:bg-accent focus:border-ring focus:no-underline focus:ring-1 focus:ring-ring',
         pending && 'opacity-50',
       )}
       value={focused ? draft : formatMoney(value, 'TRY', { digits: 0 })}
@@ -71,14 +97,16 @@ function EditableCell({ value, onCommit, disabled }: { value: string; onCommit: 
   );
 }
 
-function Cell({ value, muted, bold }: { value: string; muted?: boolean; bold?: boolean }) {
-  return <td className={cn('px-3 py-1.5 text-right font-mono text-[12px] tabular-nums', muted && 'text-muted-foreground', bold && 'font-semibold')}>{formatMoney(value, 'TRY', { digits: 0 })}</td>;
+/** `value` null: hesaplanamıyor ya da o ay için yok — 0 değil "—" */
+function Cell({ value, muted }: { value: string | null; muted?: boolean }) {
+  return <td className={cn(CELL, muted && 'text-muted-foreground')}>{money(value)}</td>;
 }
 
 function RowLabel({ children, indent, className }: { children: React.ReactNode; indent?: boolean; className?: string }) {
   return (
-    <th scope="row" className={cn('sticky left-0 z-10 min-w-[200px] whitespace-nowrap bg-card px-3 py-1.5 text-left text-[12px] font-normal text-foreground', indent && 'pl-6 text-muted-foreground', className)}>
-      {children}
+    <th scope="row" className={cn('sticky left-0 z-10 border-r py-1 pr-2 pl-3 text-left font-normal md:pr-3', indent && 'pl-5 text-muted-foreground md:pl-6', className)}>
+      {/* Telefonda sütun dar tutulur ve adlar sarar: yanında en az iki ay görünsün */}
+      <div className="w-[108px] break-words md:w-auto md:min-w-44 md:whitespace-nowrap">{children}</div>
     </th>
   );
 }
@@ -98,143 +126,136 @@ export function CashflowTable({ lines, channels, scenario, canEdit }: { lines: C
     })();
   };
 
-  const rowClass = 'border-b border-border/50 hover:bg-muted/30';
-  const sectionRowClass = 'border-b border-border/60 bg-muted/20';
-
   if (lines.length === 0) {
     return (
-      <div className="rounded-xl border border-border/70 bg-card">
-        <EmptyState title="Projeksiyon üretilmedi" description="Bu senaryo için henüz nakit akışı satırı yok." />
-      </div>
+      <SectionCard title="Aylık tablo">
+        <EmptyState compact title="Projeksiyon üretilmedi" description="Bu senaryo için henüz nakit akışı satırı yok." />
+      </SectionCard>
     );
   }
 
+  const inputCell = (period: string, rowName: string, value: string, field: 'revenue' | 'otherInflows' | 'investments', channelCode?: string) =>
+    canEdit ? (
+      <td key={period} className={INPUT_CELL}>
+        <EditableCell value={value} label={`${rowName}, ${monthLabel(period)}`} onCommit={(v) => commitOverride(period, field, v, channelCode)} />
+      </td>
+    ) : (
+      <Cell key={period} value={value} />
+    );
+
   return (
-    <div className="overflow-x-auto rounded-xl border border-border/70 bg-card">
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="border-b border-border/60">
-            <th className="sticky left-0 z-20 min-w-[200px] bg-card px-3 py-2 text-left text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Dönem</th>
-            {lines.map((l) => (
-              <th key={l.period} className="min-w-24 whitespace-nowrap px-3 py-2 text-right text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                {formatDate(`${l.period}-01`).slice(3)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {channels.map((c) => (
-            <tr key={c.id} className={rowClass}>
-              <RowLabel indent>Ciro — {c.name}</RowLabel>
+    <SectionCard title="Aylık tablo">
+      <div className="scrollbar-thin overflow-x-auto">
+        {/* border-separate: birleşik kenarlıklar sabit sütunla birlikte yerinde kalmıyor */}
+        <table className="w-full border-separate border-spacing-0 text-[13px] [&_tbody_tr:last-child>*]:border-b-0 [&_td]:border-b [&_th]:border-b">
+          <thead>
+            <tr className="[&>*]:bg-card">
+              <th className="sticky left-0 z-20 border-r py-2 pr-2 pl-3 text-left font-medium text-muted-foreground">Dönem</th>
               {lines.map((l) => (
-                <td key={l.period} className="px-3 py-1.5 text-right">
-                  {canEdit ? (
-                    <EditableCell value={l.revenueByChannel[c.code] ?? '0'} onCommit={(v) => commitOverride(l.period, 'revenue', v, c.code)} />
-                  ) : (
-                    <span className="font-mono text-[12px] tabular-nums">{formatMoney(l.revenueByChannel[c.code] ?? '0', 'TRY', { digits: 0 })}</span>
-                  )}
+                <th key={l.period} className="min-w-[102px] px-1.5 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:min-w-28 md:px-3">
+                  {monthLabel(l.period)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {channels.map((c) => (
+              <tr key={c.id} className={ROW}>
+                <RowLabel indent>Ciro — {c.name}</RowLabel>
+                {lines.map((l) => inputCell(l.period, `Ciro — ${c.name}`, l.revenueByChannel[c.code] ?? '0', 'revenue', c.code))}
+              </tr>
+            ))}
+            <tr className={TOTAL_ROW}>
+              <RowLabel className="font-semibold">Toplam ciro</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.revenueTotal} />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Tahsilat</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.collections} />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Değişken gider</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.variableCosts} muted />)}
+            </tr>
+            <tr className={TOTAL_ROW}>
+              <RowLabel className="font-semibold">Brüt kâr</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.grossProfit} />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Sabit giderler</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.fixedExpenses} muted />)}
+            </tr>
+            <tr className={TOTAL_ROW}>
+              <RowLabel className="font-semibold">FAVÖK</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.ebitda} />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Kredi faizi + BSMV</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.loanInterest} muted />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Kurumlar vergisi</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.corporateTax} muted />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Kredi anapara</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.loanPrincipal} muted />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Net KDV ödemesi</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.netVat} muted />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Diğer girişler</RowLabel>
+              {lines.map((l) => inputCell(l.period, 'Diğer girişler', l.otherInflows, 'otherInflows'))}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Yatırım / diğer çıkışlar</RowLabel>
+              {lines.map((l) => inputCell(l.period, 'Yatırım / diğer çıkışlar', l.investments, 'investments'))}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Ay içi düzeltme</RowLabel>
+              {/* İlk sütun içinde bulunulan aydır; sonrakilerde yalnızca önceden ödenen taksit varsa dolar. */}
+              {lines.map((l, i) => <Cell key={l.period} value={i === 0 || Number(l.monthAdjustment) !== 0 ? l.monthAdjustment : null} muted />)}
+            </tr>
+            <tr className={TOTAL_ROW}>
+              <RowLabel className="font-semibold">Net nakit akışı</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.netCashflow} />)}
+            </tr>
+            <tr className={ROW}>
+              <RowLabel>Dönem başı nakit</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.openingCash} muted />)}
+            </tr>
+            <tr className={TOTAL_ROW}>
+              <RowLabel className="font-semibold">Dönem sonu nakit</RowLabel>
+              {lines.map((l) => (
+                // Gri dolgu üstünde text-destructive okunaklılık sınırının altında kalıyor
+                <td key={l.period} className={cn(CELL, Number(l.closingCash) < 0 && 'text-(--ink-danger)')}>
+                  {money(l.closingCash)}
                 </td>
               ))}
             </tr>
-          ))}
-          <tr className={sectionRowClass}>
-            <RowLabel className="font-semibold">TOPLAM CİRO</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.revenueTotal} bold />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Tahsilat</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.collections} />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Değişken gider</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.variableCosts} muted />)}
-          </tr>
-          <tr className={sectionRowClass}>
-            <RowLabel className="font-semibold">Brüt kâr</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.grossProfit} bold />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Sabit giderler</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.fixedExpenses} muted />)}
-          </tr>
-          <tr className={sectionRowClass}>
-            <RowLabel className="font-semibold">FAVÖK</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.ebitda} bold />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Kredi faizi + BSMV</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.loanInterest} muted />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Kurumlar vergisi</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.corporateTax} muted />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Kredi anapara</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.loanPrincipal} muted />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Net KDV ödemesi</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.netVat} muted />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Diğer girişler</RowLabel>
-            {lines.map((l) => (
-              <td key={l.period} className="px-3 py-1.5 text-right">
-                {canEdit ? <EditableCell value={l.otherInflows} onCommit={(v) => commitOverride(l.period, 'otherInflows', v)} /> : <span className="font-mono text-[12px] tabular-nums">{formatMoney(l.otherInflows, 'TRY', { digits: 0 })}</span>}
-              </td>
-            ))}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Yatırım / diğer çıkışlar</RowLabel>
-            {lines.map((l) => (
-              <td key={l.period} className="px-3 py-1.5 text-right">
-                {canEdit ? <EditableCell value={l.investments} onCommit={(v) => commitOverride(l.period, 'investments', v)} /> : <span className="font-mono text-[12px] tabular-nums">{formatMoney(l.investments, 'TRY', { digits: 0 })}</span>}
-              </td>
-            ))}
-          </tr>
-          <tr className={cn(sectionRowClass, 'border-t-2 border-t-border')}>
-            <RowLabel className="font-semibold">NET NAKİT AKIŞI</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.netCashflow} bold />)}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Dönem başı nakit</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.openingCash} muted />)}
-          </tr>
-          <tr className={cn(sectionRowClass, 'border-b-2 border-b-border')}>
-            <RowLabel className="font-semibold">DÖNEM SONU NAKİT</RowLabel>
-            {lines.map((l) => (
-              <td key={l.period} className={cn('px-3 py-1.5 text-right font-mono text-[12px] font-semibold tabular-nums', Number(l.closingCash) < 0 && 'text-destructive')}>
-                {formatMoney(l.closingCash, 'TRY', { digits: 0 })}
-              </td>
-            ))}
-          </tr>
-          <tr className={rowClass}>
-            <RowLabel>Hedef ciro (başabaş)</RowLabel>
-            {lines.map((l) => <Cell key={l.period} value={l.breakEvenRevenue} muted />)}
-          </tr>
-          {lines.some((l) => l.actualRevenue !== null) ? (
-            <>
-              <tr className={rowClass}>
-                <RowLabel className="font-medium text-foreground">Gerçekleşen ciro</RowLabel>
-                {lines.map((l) => (
-                  <td key={l.period} className="px-3 py-1.5 text-right font-mono text-[12px] font-medium text-foreground tabular-nums">
-                    {l.actualRevenue !== null ? formatMoney(l.actualRevenue, 'TRY', { digits: 0 }) : <span className="text-muted-foreground">—</span>}
-                  </td>
-                ))}
-              </tr>
-              <tr className={rowClass}>
-                <RowLabel className="font-medium text-foreground">Gerçekleşen net nakit</RowLabel>
-                {lines.map((l) => (
-                  <td key={l.period} className="px-3 py-1.5 text-right font-mono text-[12px] font-medium text-foreground tabular-nums">
-                    {l.actualNetCashflow !== null ? formatMoney(l.actualNetCashflow, 'TRY', { digits: 0 }) : <span className="text-muted-foreground">—</span>}
-                  </td>
-                ))}
-              </tr>
-            </>
-          ) : null}
-        </tbody>
-      </table>
-    </div>
+            <tr className={ROW}>
+              <RowLabel>Hedef ciro (başabaş)</RowLabel>
+              {lines.map((l) => <Cell key={l.period} value={l.breakEvenRevenue} muted />)}
+            </tr>
+            {lines.some((l) => l.actualRevenue !== null) ? (
+              <>
+                <tr className={cn(ROW, 'font-medium')}>
+                  <RowLabel className="font-medium">Gerçekleşen ciro (faturalanan)</RowLabel>
+                  {lines.map((l) => <Cell key={l.period} value={l.actualRevenue} muted={l.actualRevenue === null} />)}
+                </tr>
+                <tr className={cn(ROW, 'font-medium')}>
+                  <RowLabel className="font-medium">Gerçekleşen net nakit</RowLabel>
+                  {lines.map((l) => <Cell key={l.period} value={l.actualNetCashflow} muted={l.actualNetCashflow === null} />)}
+                </tr>
+              </>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
+      {/* Açıklama dokunmatikte de okunabilsin diye tooltip değil, düz metin. */}
+      <p className="border-t border-border px-4 py-2.5 text-xs text-muted-foreground">Ay içi düzeltme: bu ayın banka bakiyesine zaten yansımış kısmı çıkarılır, gecikmiş taksitler eklenir. Vadesinden önce ödenen taksit kendi ayında geri eklenir.</p>
+    </SectionCard>
   );
 }

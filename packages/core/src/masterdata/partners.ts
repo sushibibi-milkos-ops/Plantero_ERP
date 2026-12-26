@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { partners, partnerAddresses, partnerContacts, supplierProducts, schema, type DbOrTx } from '@plantero/db';
 import { DomainError, NotFoundError, ValidationError } from '../auth/errors.js';
 import { nextSequence } from '../sequences.js';
@@ -202,7 +202,7 @@ export async function getPartnerSummary(
     const rows = await tx
       .select({ n: sql<number>`count(*)`, sum: sql<string>`coalesce(sum(${schema.invoices.residual}), 0)` })
       .from(schema.invoices)
-      .where(and(eq(schema.invoices.partnerId, partnerId), sql`${schema.invoices.status} not in ('paid', 'cancelled')`));
+      .where(and(eq(schema.invoices.partnerId, partnerId), inArray(schema.invoices.kind, ['sales', 'purchase']), sql`${schema.invoices.status} not in ('paid', 'cancelled')`));
     if (rows[0]) {
       openInvoiceCount = Number(rows[0].n) || 0;
       openInvoiceAmount = rows[0].sum ?? '0';

@@ -28,7 +28,7 @@ export function Sparkline({
   const area = `${path} L${pts[pts.length - 1]![0].toFixed(1)},${height} L${pts[0]![0].toFixed(1)},${height} Z`;
   const last = pts[pts.length - 1]!;
   const color = {
-    primary: 'var(--primary)',
+    primary: 'var(--brand)',
     success: 'var(--success)',
     danger: 'var(--destructive)',
     muted: 'var(--muted-foreground)',

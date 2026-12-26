@@ -47,7 +47,7 @@ export function LoanCards({ loans, canEdit }: { loans: LoanCardRow[]; canEdit: b
                     hedefinin çok altında. `-my-3.5 py-3.5` dokunma alanını görsel boyutu değiştirmeden
                     büyütür (kutu daha yüksek ama negatif kenar boşluğu satır yüksekliğini geri alır);
                     py-2.5 (39.5px toplam) yetersiz kaldığı için py-3.5'e (47.5px) çıkarıldı. */}
-                <Link href={`/finans/krediler/${l.id}`} className="-my-3.5 truncate py-3.5 text-[13px] font-semibold hover:text-primary hover:underline">{l.bankName}</Link>
+                <Link href={`/finans/krediler/${l.id}`} className="-my-3.5 truncate py-3.5 text-[13px] font-semibold hover:underline">{l.bankName}</Link>
               </div>
               <div className="line-clamp-2 text-[11px] text-muted-foreground">{l.productName}</div>
             </div>
@@ -287,7 +287,7 @@ export function LoanInstallmentsTable({ installments }: { installments: Array<{ 
           {installments.map((i) => (
             <tr key={i.id} className="border-b border-border/40 last:border-0 hover:bg-muted/30">
               <td className="sticky left-0 z-10 whitespace-nowrap bg-card px-3 py-1.5 shadow-[1px_0_0_0_var(--border)]">
-                <span className="mr-1.5 font-mono text-[11px] tabular-nums text-muted-foreground/60">{i.seq}</span>
+                <span className="mr-1.5 font-mono text-[11px] tabular-nums text-muted-foreground">{i.seq}</span>
                 {formatDate(i.dueDate)}
               </td>
               <td className="px-3 py-1.5 text-right font-mono whitespace-nowrap tabular-nums">{formatMoney(i.installment, 'TRY', { digits: 0 })}</td>

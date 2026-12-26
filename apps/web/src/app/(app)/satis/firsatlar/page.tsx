@@ -5,7 +5,7 @@ import { KanbanBoard } from '@/modules/sales/components/kanban-board';
 import { NewOpportunityDialog } from '@/modules/sales/components/new-opportunity-dialog';
 import { PageHeader } from '@/components/page-header';
 
-export const metadata: Metadata = { title: 'Fırsatlar' };
+export const metadata: Metadata = { title: 'B2B Talepleri' };
 export const dynamic = 'force-dynamic';
 
 export default async function OpportunitiesPage() {
@@ -17,7 +17,7 @@ export default async function OpportunitiesPage() {
   return (
     <>
       <PageHeader
-        title="Fırsatlar"
+        title="B2B Talepleri"
         description={`${cards.length} fırsat · huni ve kazanma oranı`}
         actions={userCan(user, 'sales.quote') ? <NewOpportunityDialog stages={stages} customers={customers} channels={channels} /> : undefined}
       />

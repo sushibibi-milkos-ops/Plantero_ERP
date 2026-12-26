@@ -17,14 +17,15 @@ export const QUEUES = {
   maintenanceScheduler: { name: 'maintenance-scheduler', cron: '0 5 * * *' },
   oeeDaily: { name: 'oee-daily', cron: '30 23 * * *' },
   cashflowRecompute: { name: 'cashflow-recompute', cron: '0 3 * * *' },
-  // Bir önceki ayı kapatır: ayın 1'i, banka/mutabakat işlerinden sonra 04:00'te çalışır.
-  vatMonthlyClose: { name: 'vat-monthly-close', cron: '0 4 1 * *' },
   // Anlık kuyruklar: cron yok, iş kalemleri diğer modüllerin server action'larından `queue.add(...)` ile eklenir.
   einvoiceSend: { name: 'einvoice-send', cron: null },
   notifications: { name: 'notifications', cron: null },
 } as const satisfies Record<string, QueueDef>;
 
 export type QueueKey = keyof typeof QUEUES;
+
+/** Kaldırılan işlerin zamanlaması Redis'te yaşamaya devam eder; açılışta silinir. */
+export const RETIRED_SCHEDULERS: readonly string[] = ['vat-monthly-close'];
 
 export const CRON_QUEUE_NAMES = Object.values(QUEUES)
   .filter((q) => q.cron !== null)

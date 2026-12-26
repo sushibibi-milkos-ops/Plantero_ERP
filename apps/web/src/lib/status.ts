@@ -95,8 +95,8 @@ const GENERIC: Record<string, StatusInfo> = {
 const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
   // Yaşam döngüsü boyunca monoton ilerleyen, çakışmayan bir ton skalası: her ton (muted/neutral
   // hariç) yalnızca BİR durumda kullanılır — aynı sütunda iki durum asla aynı renkte görünmez
-  // (bkz. status.test.ts). NOT: `primary` ve `success` token'ları aynı yeşil aile (globals.css'te
-  // ikisi de hue 152) olduğundan "farklı ton" olsalar da göz için neredeyse ayırt edilemezler —
+  // (bkz. status.test.ts). NOT: `primary` tonu (`--brand` basar) ve `success` aynı yeşil aile
+  // (globals.css'te ikisi de hue 152) olduğundan "farklı ton" olsalar da göz için neredeyse ayırt edilemezler —
   // bu yüzden ikisi asla aynı kind içinde birlikte kullanılmaz (yalnızca `delivered` yeşili taşır).
   // draft/sent/confirmed/invoiced/closed/lost "sessiz" gri ailesinde (muted/neutral, tekrar
   // serbest — henüz fiziksel bir şey olmamış ya da idari/kapanış durumları); accepted (mavi),
@@ -123,6 +123,9 @@ const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
     posted: { label: 'Kesildi', tone: 'info' },
     partially_paid: { label: 'Kısmen tahsil', tone: 'warning' },
     paid: { label: 'Tahsil edildi', tone: 'success' },
+    // Veri tabanında yok, `invoiceDisplayStatus` türetir
+    returned: { label: 'İade edildi', tone: 'neutral' },
+    offset: { label: 'Mahsup edildi', tone: 'neutral' },
     cancelled: { label: 'İptal', tone: 'danger' },
   },
   e_invoice: {
@@ -211,7 +214,7 @@ const BY_KIND: Partial<Record<StatusKind, Record<string, StatusInfo>>> = {
   // Tur 20 P1 bulgusu (/satin-alma/siparisler): bu kind'de `success` (yeşil) üç ayrı durumda
   // (approved/received/invoiced) kullanılıyordu — gerçek veride siparişlerin büyük çoğunluğu er ya
   // da geç 'invoiced'e ulaştığından bir liste ekranının satırlarının ~%85'i aynı yeşil dolgu
-  // basıyordu. Bu yeşil aynı zamanda `--primary` (logo, birincil buton, aktif menü) ile aynı renk
+  // basıyordu. Bu yeşil aynı zamanda `--brand` (logo, aktif menü ikonu) ile aynı renk
   // ailesi (globals.css hue 152) olduğundan hem "marka" hem "bitti" anlamını taşıyıp, gerçekten
   // aksiyon isteyen satırları (Onay bekliyor/warning, Tedarikçiye gönderildi/info) yeşil duvarın
   // içinde görünmez kılıyordu (kriter 4 ihlali: "yeşil yalnızca başarı/vurgu ikisinden biri").
@@ -404,6 +407,15 @@ export function getStatusInfo(status: string | null | undefined, kind?: StatusKi
   return { label: '—', tone: 'muted' };
 }
 
+/**
+ * Faturanın ekranda gösterilecek durumu. Kapanan fatura her zaman `paid` kaydedilir; tamamı ödenmeden
+ * kapandıysa parayla değil iadeyle kapanmıştır ve "Tahsil edildi" yazılmaz.
+ */
+export function invoiceDisplayStatus(invoice: { kind: string; status: string; paidAmount: string; grandTotal: string }): string {
+  if (invoice.status !== 'paid' || Number(invoice.paidAmount) >= Number(invoice.grandTotal)) return invoice.status;
+  return invoice.kind === 'sales_return' || invoice.kind === 'purchase_return' ? 'offset' : 'returned';
+}
+
 /** Bir enumun tüm seçenekleri (filtre menüleri için) */
 export function statusOptions(kind: StatusKind): Array<{ value: string; label: string; tone: StatusTone }> {
   const dict = BY_KIND[kind] ?? {};
@@ -461,12 +473,12 @@ const DOCUMENT_HREF_MAP: Record<string, { base: string; hasDetail: boolean }> = 
   maintenance_order: { base: '/bakim/is-emirleri', hasDetail: true },
   journal_entry: { base: '/muhasebe/yevmiye', hasDetail: true },
   bank_transaction: { base: '/finans/banka', hasDetail: false },
-  opportunity: { base: '/satis/firsatlar', hasDetail: true },
+  opportunity: { base: '/satis/firsatlar', hasDetail: false },
 };
 
 /** Belge tipi → detay sayfası yolu (yalnızca liste sayfası olan tipler için id eklenmez). */
 export function documentHref(type: string, id: string): string {
   const entry = DOCUMENT_HREF_MAP[type];
-  if (!entry) return '/kokpit';
+  if (!entry) return '/';
   return entry.hasDetail ? `${entry.base}/${id}` : entry.base;
 }

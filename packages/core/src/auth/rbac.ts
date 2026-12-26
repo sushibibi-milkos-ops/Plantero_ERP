@@ -109,15 +109,16 @@ export const ROLE_PRESETS: Record<RoleCode, readonly string[]> = {
     ...views('accounting', 'sales', 'purchasing', 'masterdata', 'cockpit', 'export'),
     'accounting.reconcile',
   ],
+  // accounting.invoice siparişten fatura kesmek için; şirket finansını görme izni bilerek yok.
   satis: [
     ...byModule('sales'),
-    ...views('masterdata', 'stock', 'accounting', 'finance', 'export', 'cockpit'),
-    'accounting.invoice', 'finance.dunning',
+    ...views('masterdata', 'stock', 'export', 'cockpit'),
+    'accounting.invoice',
   ],
   satin_alma: [
     ...byModule('purchasing'),
-    ...views('masterdata', 'stock', 'quality', 'accounting', 'production'),
-    'masterdata.manage', 'accounting.invoice',
+    ...views('masterdata', 'stock', 'quality', 'production'),
+    'masterdata.manage',
   ],
   // cockpit.view (depo/uretim_sefi/kalite/bakim, dördü de): docs/modules/kokpit.md bu 4 rol için
   // AÇIKÇA kendi kart setini ister ("depo/üretim şefi/.../kalite/bakım rolleri için kendi kart
@@ -135,7 +136,7 @@ export const ROLE_PRESETS: Record<RoleCode, readonly string[]> = {
   ],
   uretim_sefi: [
     ...byModule('production'),
-    'stock.view', 'stock.transfer', 'stock.count',
+    'stock.view', 'stock.pick', 'stock.transfer', 'stock.count',
     ...views('masterdata', 'quality', 'maintenance', 'purchasing', 'sales', 'rnd', 'cockpit'),
     'maintenance.report', 'quality.inspect',
   ],
@@ -155,7 +156,7 @@ export const ROLE_PRESETS: Record<RoleCode, readonly string[]> = {
   ],
   ihracat: [
     ...byModule('export'),
-    ...views('sales', 'stock', 'masterdata', 'accounting', 'finance'),
+    ...views('sales', 'stock', 'masterdata'),
     'sales.quote', 'sales.order', 'accounting.invoice',
   ],
 };

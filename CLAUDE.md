@@ -1,33 +1,31 @@
-# Plantero ERP — Proje Kuralları (tüm agent'lar önce bunu okur)
+# CLAUDE.md
 
-Plantero ERP, stok, üretim ve finans akışlarını tek veritabanında birleştirir. Geliştirme verisi `data/debug/` dizinindeki sentetik dosyalardan yüklenir.
+Follow the shared repository instructions in AGENTS.md below.
 
-## Monorepo
-- `apps/web` — Next.js 15 App Router, React 19, Tailwind v4, shadcn/ui. Tüm ekranlar `src/app/(app)/<modul>/...`, modül mantığı `src/modules/<modul>/{actions.ts,queries.ts,components/}`.
-- `apps/worker` — BullMQ işçileri (gece mutabakat, pazaryeri senkron, hatırlatmalar, TCMB kuru, kritik stok motoru).
-- `packages/db` — Drizzle şeması (`src/schema/*.ts`, **dondurulmuş**, sadece orkestratör değiştirir), seed (`src/seed/*.ts`), bütünlük kontrolleri (`src/checks/*.sql`), Excel import (`src/import/*.ts`).
-- `packages/core` — domain servisleri: `stock/ledger.ts` (postStockMove — tek stok yazma noktası), `accounting/journal.ts` (postJournalEntry — tek muhasebe yazma noktası), `documents/chain.ts` (belge zinciri), `lots/trace.ts`, `auth/`, `audit/`, `money.ts`, `sequences.ts`.
-- `packages/integrations` — Bizimhesap (e-Fatura/e-Arşiv/e-İrsaliye), Trendyol, Hepsiburada, açık bankacılık + MT940/CSV, TCMB, WhatsApp, e-posta. Her entegrasyon `sandbox` modunda deterministik sahte veri üretir; gerçek kimlik bilgisi `.env`'de yoksa sandbox.
-- `packages/ai` — Anthropic SDK; mutabakat eşleştirme, sipariş taslağı, tahsilat hatırlatma metni, satış/nakit tahmini. `ANTHROPIC_API_KEY` yoksa deterministik kural tabanlı fallback.
+@AGENTS.md
 
-## Komutlar
-- `pnpm install` · `pnpm dev` (web :3000 + worker) · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm test` (vitest) · `pnpm e2e` (Playwright)
-- DB: `pnpm db:push` (şemayı uygula) · `pnpm db:seed` · `pnpm db:reset` (drop+push+seed) · `pnpm db:check` (bütünlük SQL'leri) · `pnpm db:studio`
-- Ekran görüntüsü: `pnpm shot /route` → `artifacts/screens/<slug>/{desktop,mobile}.png`
-- Ortam: `.env` (DATABASE_URL=postgres://postgres:postgres@localhost:5432/plantero, REDIS_URL=redis://localhost:6379). Postgres 16 ve Redis lokal çalışır.
+Read referenced documents only as required by the current task; do not preload every linked file.
 
-## Değişmez kurallar
-1. Stok yazımı yalnızca `postStockMove`; muhasebe yazımı yalnızca `postJournalEntry`; ikisi aynı transaction'da (`db.transaction`).
-2. Lotlu üründe lotsuz hareket yok. Karantina/red lotu sevk edilemez ve üretime giremez. FEFO: en erken SKT önce.
-3. Her belge `document_links` ile kaynağına bağlı; miktar zinciri: teslim ≤ sipariş, fatura ≤ teslim.
-4. Para `numeric(18,4)`, `decimal.js` ile hesap; float yasak. Tarih/saat UTC `timestamptz`, ekranda `Europe/Istanbul`.
-5. Her server action: `requirePermission` + `withAudit`. Audit satırı: tablo, kayıt id, eylem, önce/sonra JSON, kullanıcı, zaman.
-6. Ürün adları ve barkodlar Excel'den geldiği gibi kalır; asla normalize edilmez.
-7. Çift defter: her yevmiye `ledger` = `VUK` | `UFRS`; stok/satış/alış kayıtları iki deftere de düşer (fark yalnızca değerleme/politika kalemlerinde).
-8. KDV: satış %1 (gıda), alış %20 ağırlıklı; devreden KDV 190/191/391 hesaplarında izlenir.
+## File changes
 
-## UI kuralları (kısa)
-`.claude/skills/{design-engineering,apple-design,animate,pick-ui-library}/SKILL.md` geçerlidir. Linear tablo + Stripe finans çıtası. Kurumsal-sıkıcı ERP görünümü yasak. Tam mobil uyum (375px). Ortak bileşenler: `PageHeader`, `DataTable`, `KpiCard`, `StatusBadge`, `EmptyState`, `MoneyCell`, `LotBadge`, `ExpiryBadge` (`apps/web/src/components`).
+- Always make file modifications with the dedicated file tools: `Edit` for existing files, `Write` for new files. Prefer `Edit` over `Write` when modifying an existing file.
+- Never use Bash to edit files, including `sed -i`, `awk`, `perl -i`, shell redirects, heredocs, or Python/Node scripts that rewrite files.
+- Use Bash for running commands, tests, builds, Git operations, and searches. Prefer `Read`, `Grep`, and `Glob` for file inspection.
+- For changes across multiple files, use repeated `Edit` calls, with `replace_all` for repeated strings within a file.
+- Exception: use Bash only when the dedicated tools cannot perform the operation (e.g. moving or renaming files, running a project generator script). For a bulk transformation that would take many edits, explain why and ask before proceeding.
 
-## Test hesapları
-`docs/TEST-ACCOUNTS.md` (admin@plantero.local / Plantero!2026 vb.)
+## Project map
+
+Plantero ERP keeps stock, production and finance in one database. Development data comes from synthetic files in `data/debug/`.
+
+- `apps/web` (Next.js 15, React 19, Tailwind v4, shadcn/ui) and `apps/worker` (BullMQ jobs).
+- `packages/core` (domain services) and `packages/db` (Drizzle schema, seeds, SQL checks, Excel import).
+- `packages/integrations` and `packages/ai`. Without real credentials, integrations return sandbox data and AI falls back to rule-based logic.
+
+## UI
+
+- Follow the skills in `.claude/skills/{design-engineering,apple-design,animate,pick-ui-library}/`.
+- Support 375px mobile widths. Reuse the shared components in `apps/web/src/components` (`PageHeader`, `DataTable`, `KpiCard`, `StatusBadge`, `EmptyState`, `MoneyCell`, `LotBadge`, `ExpiryBadge`).
+- Follow the visual direction in `docs/ARCHITECTURE.md` (section 10). Sales orders, the order detail and the cash flow page are the reference screens. Other screens are restyled in a separate plan; do not restyle them unless asked.
+
+Test accounts: `docs/TEST-ACCOUNTS.md`.

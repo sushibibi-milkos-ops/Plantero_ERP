@@ -44,7 +44,7 @@ export function OrderActions({ id, status, hasDeliveries, canConfirm = true, can
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 print:hidden">
       {status === 'draft' && canConfirm ? (
         <Button size="sm" onClick={confirm} disabled={pending}>
           {pending ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />} Onayla
@@ -57,7 +57,7 @@ export function OrderActions({ id, status, hasDeliveries, canConfirm = true, can
       ) : null}
       {status === 'draft' && !hasDeliveries && canConfirm ? (
         <ConfirmDialog
-          trigger={<Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive"><XCircle className="size-3.5" /> İptal et</Button>}
+          trigger={<Button size="sm" variant="outline" className="hover:text-destructive"><XCircle className="size-3.5" /> İptal et</Button>}
           title="Sipariş iptal edilsin mi?"
           description="Bu işlem geri alınamaz."
           destructive
@@ -68,11 +68,8 @@ export function OrderActions({ id, status, hasDeliveries, canConfirm = true, can
           }}
         />
       ) : null}
-      {/* Belge zinciri sonuna gelmiş (faturalandı/iptal/kapalı) siparişte yukarıdaki eylemlerin
-          hiçbiri koşulu sağlamaz — sayfa başlığı hiç eylemsiz kalmasın diye yazdırma her zaman var. */}
-      {/* Tur 10 P1 satis-siparis-detay-01: h-11 md:h-8 — 32px, 44px dokunma eşiğinin altındaydı
-          (bkz. line-cards.tsx aynı kalıp). */}
-      <Button size="sm" variant="outline" className="h-11 md:h-8" onClick={() => window.print()}>
+      {/* Faturalandı/iptal/kapalı siparişte başka eylem kalmaz; yazdırma her durumda var */}
+      <Button size="sm" variant="outline" onClick={() => window.print()}>
         <Printer className="size-3.5" /> Yazdır
       </Button>
     </div>

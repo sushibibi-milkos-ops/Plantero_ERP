@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { NumberInput, toFocusText, parseTrNumber } from '../number-input';
@@ -113,7 +113,7 @@ describe('NumberInput — odak → yazma → değer (tur 14 P0 regresyonu)', () 
     cleanup();
   });
 
-  it('odaklanıp hiç yazmadan çıkınca değer maxDigits\'e yuvarlanır (önceki davranışla aynı)', () => {
+  it('odaklanıp hiç yazmadan çıkınca değer değişmez, 4 ondalık korunur', () => {
     const r = render(<Harness initial="919.9999" maxDigits={2} minDigits={2} />);
     const input = r.getByLabelText('tutar') as HTMLInputElement;
     act(() => {
@@ -122,8 +122,40 @@ describe('NumberInput — odak → yazma → değer (tur 14 P0 regresyonu)', () 
     act(() => {
       input.blur();
     });
-    expect(r.getByTestId('value').textContent).toBe('920.00');
+    expect(r.getByTestId('value').textContent).toBe('919.9999');
+    expect(input.value).toBe('920,00');
     cleanup();
+  });
+
+  describe('odaktayken dışarıdan gelen değer (ör. fiyat hesabı)', () => {
+    const setup = () => {
+      const onChange = vi.fn();
+      const view = (value: string) => <NumberInput value={value} onChange={onChange} maxDigits={2} minDigits={2} aria-label="fiyat" />;
+      const r = render(view('0'));
+      const input = r.getByLabelText('fiyat') as HTMLInputElement;
+      act(() => input.focus());
+      return { input, onChange, arrive: (v: string) => r.rerender(view(v)) };
+    };
+    afterEach(cleanup);
+
+    it('henüz yazılmadıysa yeni değer gösterilir, seçili kalır ve çıkınca korunur', () => {
+      const { input, onChange, arrive } = setup();
+      arrive('74.2574');
+      expect(input.value).toBe('74,26');
+      expect([input.selectionStart, input.selectionEnd]).toEqual([0, 5]);
+      act(() => input.blur());
+      expect(input.value).toBe('74,26');
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('yazılmaya başlandıysa yazılan metin kalır', () => {
+      const { input, onChange, arrive } = setup();
+      act(() => typeReplacingSelection(input, '125,50'));
+      arrive('74.2574');
+      expect(input.value).toBe('125,50');
+      act(() => input.blur());
+      expect(onChange).toHaveBeenLastCalledWith('125.50');
+    });
   });
 
   it('kanıt: eski davranış (odakta "919,9999" + sona ekleme) ayrıştırılamıyordu', () => {

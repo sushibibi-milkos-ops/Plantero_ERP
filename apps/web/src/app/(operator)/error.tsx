@@ -25,10 +25,10 @@ export default function OperatorError({ error, reset }: { error: Error & { diges
         <p className="mt-1 text-sm text-muted-foreground">Sayfa yüklenemedi. Wifi bağlantınızı kontrol edip tekrar deneyin.</p>
       </div>
       <div className="mt-2 flex w-full flex-col gap-2">
-        <Button onClick={reset} className="h-14 text-base">
+        <Button onClick={reset} className="h-14 text-base md:h-14">
           <RotateCcw className="size-5" /> Tekrar dene
         </Button>
-        <Button asChild variant="outline" className="h-14 text-base">
+        <Button asChild variant="outline" className="h-14 text-base md:h-14">
           <Link href="/operator">
             <ArrowLeft className="size-5" /> Hat seçimine dön
           </Link>

@@ -200,7 +200,7 @@ export function PlanningBoard({
       <div className="space-y-2 md:hidden">
         {mobileSegments.map((seg) =>
           seg.kind === 'empty' ? (
-            <div key={`empty-${seg.from}`} className="flex h-[34px] items-center gap-1.5 rounded-md border border-border/40 px-2.5 text-[12px] text-muted-foreground/70">
+            <div key={`empty-${seg.from}`} className="flex h-[34px] items-center gap-1.5 rounded-md border border-border/40 px-2.5 text-[12px] text-muted-foreground">
               <span>{seg.from === seg.to ? fmtDay(seg.from) : `${fmtDay(seg.from)} – ${fmtDay(seg.to)}`}</span>
               <span aria-hidden>·</span>
               <span>planlanan yok</span>
@@ -212,7 +212,7 @@ export function PlanningBoard({
               <div className="mb-2 flex items-center gap-1.5 px-0.5 text-[oklch(0.5_0.14_70)] dark:text-warning">
                 <CalendarX className="size-3.5" />
                 <span className="text-[12px] font-medium">Tarihsiz</span>
-                <span className="ml-auto font-mono text-[10px] text-muted-foreground/60">{seg.items.length} iş emri</span>
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground">{seg.items.length} iş emri</span>
               </div>
               <div className="space-y-1.5">
                 {seg.items.map(({ wo, line }) => (
@@ -225,10 +225,10 @@ export function PlanningBoard({
               <div className="mb-2 flex items-center gap-2 px-0.5">
                 <span className={cn('text-[12px] font-medium text-muted-foreground', seg.date === todayIso && 'text-primary')}>{fmtDay(seg.date)}</span>
                 {seg.date === todayIso ? <span className="rounded-full bg-primary/10 px-1.5 py-px text-[11px] font-medium text-primary">Bugün</span> : null}
-                <span className="ml-auto font-mono text-[10px] text-muted-foreground/60">{seg.items.length ? `${seg.items.length} iş emri` : ''}</span>
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground">{seg.items.length ? `${seg.items.length} iş emri` : ''}</span>
               </div>
               {seg.items.length === 0 ? (
-                <div className="px-0.5 py-1.5 text-xs text-muted-foreground/60">Planlanan yok</div>
+                <div className="px-0.5 py-1.5 text-xs text-muted-foreground">Planlanan yok</div>
               ) : (
                 <div className="space-y-1.5">
                   {seg.items.map(({ wo, line }) => (
@@ -388,7 +388,7 @@ function PlanningCell({
           yüzdesi mi, hat doluluğu mu) hiçbir etiketle söylenmiyordu ve boş hücrede hiç görünmüyordu.
           Kapasite çubuğu — Tur 5 bulgusu, P1 (üç düzeltme):
           1) Track `bg-primary/25` idi — %0 dolu bir hücre bile tam genişlikte soluk yeşil bir bant
-             çiziyordu; nötr `bg-border` + dolgu `bg-primary/60` (dolu/boş artık ayırt edilebilir).
+             çiziyordu; nötr `bg-border` + dolgu `bg-brand/60` (dolu/boş artık ayırt edilebilir).
           2) `absolute right/bottom/left` ile kartların ~70px altına, satır ayracına yapışık
              çiziliyordu — artık kart yığınının hemen altında akışta (`gap-1.5` üstteki flex
              konteynerden gelir), kartla görsel ilişkisi net.
@@ -398,9 +398,9 @@ function PlanningCell({
       {fillPct !== null ? (
         <div className="mt-auto shrink-0">
           <div role="img" aria-label={`Gün kapasitesinin %${fillPct}'i`} className="h-[3px] overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-primary/60" style={{ width: `${Math.min(100, fillPct)}%` }} />
+            <div className="h-full rounded-full bg-brand/60" style={{ width: `${Math.min(100, fillPct)}%` }} />
           </div>
-          <div className="mt-0.5 text-right text-[10px] text-muted-foreground/70">%{fillPct}</div>
+          <div className="mt-0.5 text-right text-[10px] text-muted-foreground">%{fillPct}</div>
         </div>
       ) : null}
     </div>

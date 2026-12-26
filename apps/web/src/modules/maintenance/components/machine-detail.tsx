@@ -89,7 +89,7 @@ export function MachineDetailView({ detail }: { detail: MachineDetail }) {
     () => [
       { id: 'reason', accessorFn: (r) => DOWNTIME_REASON_LABELS[r.reason] ?? r.reason, header: 'Sebep', meta: { mobile: 'title', flex: true } },
       { id: 'startedAt', accessorFn: (r) => r.startedAt, header: 'Başlangıç', meta: { width: 170, mobile: 'subtitle' }, cell: ({ row }) => formatDateTime(row.original.startedAt) },
-      { id: 'endedAt', accessorFn: (r) => r.endedAt ?? '', header: 'Bitiş', meta: { width: 170, mobile: 'hidden' }, cell: ({ row }) => (row.original.endedAt ? formatDateTime(row.original.endedAt) : <span className="text-warning">devam ediyor</span>) },
+      { id: 'endedAt', accessorFn: (r) => r.endedAt ?? '', header: 'Bitiş', meta: { width: 170, mobile: 'hidden' }, cell: ({ row }) => (row.original.endedAt ? formatDateTime(row.original.endedAt) : <span className="text-(--ink-warning)">devam ediyor</span>) },
       { id: 'minutes', accessorFn: (r) => r.minutes, header: 'Dakika', meta: { width: 100, align: 'right', mobile: 'meta' }, cell: ({ row }) => (row.original.minutes ? <QtyCell value={row.original.minutes} uom="dk" maxDigits={0} /> : <span className="text-muted-foreground">—</span>) },
     ],
     [],
@@ -141,7 +141,7 @@ export function MachineDetailView({ detail }: { detail: MachineDetail }) {
               <ul className="divide-y divide-border/50">
                 {recentOrders.map((o) => (
                   <li key={o.id}>
-                    <Link href={`/bakim/is-emirleri/${o.id}`} className="flex min-h-11 flex-col justify-center gap-1 py-1.5 text-[13px] hover:text-primary">
+                    <Link href={`/bakim/is-emirleri/${o.id}`} className="-mx-1 flex min-h-11 flex-col justify-center gap-1 rounded-md px-1 py-1.5 text-[13px] hover:bg-accent/40">
                       <span className="min-w-0 truncate">{o.title}</span>
                       <span className="flex items-center gap-2">
                         <StatusBadge status={o.status} kind="maintenance" />
@@ -163,7 +163,7 @@ export function MachineDetailView({ detail }: { detail: MachineDetail }) {
                   <li key={d.id} className="flex min-h-11 items-center justify-between gap-2 py-1.5 text-[13px]">
                     <span className="min-w-0 truncate">{DOWNTIME_REASON_LABELS[d.reason] ?? d.reason}</span>
                     <span className="flex shrink-0 items-center gap-2 text-[11px] text-muted-foreground">
-                      {d.endedAt ? `${d.minutes} dk` : <span className="text-warning">devam ediyor</span>}
+                      {d.endedAt ? `${d.minutes} dk` : <span className="text-(--ink-warning)">devam ediyor</span>}
                       <span className="tabular-nums">{formatDate(d.startedAt)}</span>
                     </span>
                   </li>

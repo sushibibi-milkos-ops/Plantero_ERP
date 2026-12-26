@@ -22,17 +22,15 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn('mb-5 md:mb-7', className)}>
-      {/* iOS 3: başlık, parlak yeşil gradyanlı şerit (gezinme çubuğu dili); çubuk düğmeleri şeridin içinde */}
-      <div className="ios-bar ios-title-strip flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className={cn('mb-4 md:mb-5', className)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           {eyebrow ? <div className="mb-0.5 text-[13px] font-medium text-muted-foreground">{eyebrow}</div> : null}
-          {/* iOS Large Title: 28px (mobil) / 32px (masaüstü), 700, -0.4px tracking (globals.css `large-title`) */}
           <h1 className="large-title line-clamp-2 break-words md:line-clamp-none md:truncate">{title}</h1>
           {/* <p> DEĞİL: yükleniyor iskeletleri description'a <Skeleton/> (bir <div>) geçiriyor —
               <div>, <p> içinde geçersiz HTML + hydration hatası üretiyordu (Tur 10 P1). Tipografi
               aynı kalır, yalnızca sarmalayıcı etiket değişti. */}
-          {description ? <div className="mt-1 text-[15px] text-muted-foreground">{description}</div> : null}
+          {description ? <div className="mt-0.5 text-sm text-muted-foreground">{description}</div> : null}
         </div>
         {/* Kök neden (P1 shell-pageheader-actions-badge-01, kriter 9): `[&>*]:flex-1` actions'ın
             DOĞRUDAN her çocuğuna uygulanıyordu — bir buton/link tek eylemse mobilde tam genişlik
@@ -45,7 +43,7 @@ export function PageHeader({
             stretch etmiyordu, bu yüzden görsel olarak değişmez. */}
         {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2 [&>a]:flex-1 [&>button]:flex-1 sm:[&>a]:flex-none sm:[&>button]:flex-none">{actions}</div> : null}
       </div>
-      {children ? <div className="mt-4">{children}</div> : null}
+      {children ? <div className="mt-3">{children}</div> : null}
     </div>
   );
 }

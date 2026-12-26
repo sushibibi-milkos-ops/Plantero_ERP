@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { eInvoiceSendBlockReason } from '@plantero/core/accounting/einvoice';
 import { db, invoiceLines, invoices, partners } from '@plantero/db';
 import { bizimhesap, type EInvoiceKind } from '@plantero/integrations';
 
@@ -13,6 +14,9 @@ export type EinvoiceSendJobData = { invoiceId: string };
 export async function processEinvoiceSend(data: EinvoiceSendJobData): Promise<Record<string, unknown>> {
   const [inv] = await db.select().from(invoices).where(eq(invoices.id, data.invoiceId)).limit(1);
   if (!inv) return { ok: false, error: 'Fatura bulunamadı' };
+  // Kuyrukta bekleyen ya da yeniden denenen iş, gönderilmiş faturayı tekrar göndermesin.
+  const blockReason = eInvoiceSendBlockReason(inv);
+  if (blockReason) return { ok: false, skipped: true, error: blockReason };
 
   const [partner] = await db.select().from(partners).where(eq(partners.id, inv.partnerId)).limit(1);
   const lines = await db.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, inv.id));

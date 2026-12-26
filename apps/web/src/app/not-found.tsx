@@ -25,8 +25,8 @@ export default function RootNotFound() {
         className="max-w-sm border-none"
         action={
           <Button asChild variant="outline">
-            <Link href="/kokpit">
-              <Home className="size-4" /> Kokpite dön
+            <Link href="/">
+              <Home className="size-4" /> Ana sayfaya dön
             </Link>
           </Button>
         }

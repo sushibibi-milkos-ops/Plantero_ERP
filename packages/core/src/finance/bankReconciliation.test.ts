@@ -1,10 +1,12 @@
+import { readFile } from 'node:fs/promises';
 import { describe, it, expect } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { journals, invoices, bankAccounts, bankTransactions, reconciliationMatches, auditLog, type Tx } from '@plantero/db';
 import { postJournalEntry } from '../accounting/journal.js';
 import { importStatement, runReconciliation, approveMatch, rejectMatch, manualMatch, findInvoiceCandidates, AUTO_APPLY_THRESHOLD } from './bankReconciliation.js';
-import { withRollback, seedBase, ctx, d, today, expectReject, type Base } from '../__tests__/helpers.js';
+import { withRollback, seedBase, ctx, d, today, daysFromNow, expectReject, type Base } from '../__tests__/helpers.js';
 import { round4 } from '../money.js';
+import { businessDate } from '../dates.js';
 
 async function ensureJournals(tx: Tx) {
   for (const j of [
@@ -63,6 +65,79 @@ describe('finance/bankReconciliation', () => {
       expect(audits).toHaveLength(1);
       expect(audits[0]!.tableName).toBe('bank_transactions');
       expect(audits[0]!.action).toBe('create');
+    });
+  });
+
+  describe('importStatement: banka bakiyesi ve tarihi', () => {
+    const newAccount = (tx: Tx) => makeBankAccount(tx, `BA-${Math.random().toString(36).slice(2, 8)}`);
+    const readAccount = async (tx: Tx, id: string) => (await tx.select().from(bankAccounts).where(eq(bankAccounts.id, id)))[0]!;
+    const statement = (tx: Tx, bankAccountId: string, closing: number, periodEnd: string | null, ref: string) =>
+      importStatement(tx, {
+        bankAccountId, source: 'mt940', periodEnd, openingBalance: d(0), closingBalance: d(closing),
+        lines: [{ externalRef: ref, txDate: periodEnd ?? today(), amount: d(closing), description: ref }],
+      }, ctx);
+
+    it('daha yeni ekstre bakiyeyi ve tarihi günceller; tarih kapanış gününün Istanbul sonudur', async () => {
+      await withRollback(async (tx) => {
+        const account = await newAccount(tx);
+        const first = await statement(tx, account.id, 100, daysFromNow(-10), 'A');
+        const second = await statement(tx, account.id, 200, daysFromNow(-5), 'B');
+        expect([first.balanceSkipped, second.balanceSkipped]).toEqual([false, false]);
+        const row = await readAccount(tx, account.id);
+        expect(row.statementBalance).toBe('200.0000');
+        expect(row.statementBalanceAt!.toISOString()).toBe(new Date(`${daysFromNow(-5)}T23:59:59.999+03:00`).toISOString());
+      });
+    });
+
+    it('eski ekstre hareketleri ekler ama bakiyeyi ezmez ve I66 ihlali oluşmaz', async () => {
+      await withRollback(async (tx) => {
+        const account = await newAccount(tx);
+        await statement(tx, account.id, 200, daysFromNow(-5), 'YENI');
+        const before = await readAccount(tx, account.id);
+        const older = await statement(tx, account.id, 100, daysFromNow(-20), 'ESKI');
+        expect(older).toMatchObject({ importedCount: 1, balanceSkipped: true });
+        const after = await readAccount(tx, account.id);
+        expect(after.statementBalance).toBe('200.0000');
+        expect(after.statementBalanceAt).toEqual(before.statementBalanceAt);
+        expect(after.lastSyncedAt).not.toBeNull();
+
+        const check = await readFile(new URL('../../../db/src/checks/66_bank_statement_balance_integrity.sql', import.meta.url), 'utf-8');
+        const rows = (await tx.execute(sql.raw(check))) as unknown as Array<{ id: string; entity: string }>;
+        expect(rows.filter((r) => r.id === account.id)).toHaveLength(0);
+      });
+    });
+
+    it('aynı kapanış tarihli ikinci yüklemede son yükleme geçerlidir', async () => {
+      await withRollback(async (tx) => {
+        const account = await newAccount(tx);
+        await statement(tx, account.id, 100, daysFromNow(-3), 'A');
+        const again = await statement(tx, account.id, 150, daysFromNow(-3), 'B');
+        expect(again.balanceSkipped).toBe(false);
+        expect((await readAccount(tx, account.id)).statementBalance).toBe('150.0000');
+      });
+    });
+
+    it('kapanış bakiyesi yoksa (CSV) bakiye, tarih ve son senkron değişmez', async () => {
+      await withRollback(async (tx) => {
+        const account = await newAccount(tx);
+        await statement(tx, account.id, 100, daysFromNow(-3), 'A');
+        const before = await readAccount(tx, account.id);
+        const csv = await importStatement(tx, { bankAccountId: account.id, source: 'csv', lines: [{ externalRef: 'CSV', txDate: today(), amount: d(5), description: 'CSV' }] }, ctx);
+        expect(csv.balanceSkipped).toBe(false);
+        expect(await readAccount(tx, account.id)).toEqual(before);
+      });
+    });
+
+    it('kapanış tarihi bugünse bakiye tarihi ileri saate yazılmaz; dönem sonu verilmezse şu an yazılır', async () => {
+      await withRollback(async (tx) => {
+        for (const periodEnd of [today(), null]) {
+          const account = await newAccount(tx);
+          await statement(tx, account.id, 100, periodEnd, 'A');
+          const at = (await readAccount(tx, account.id)).statementBalanceAt!;
+          expect(at.getTime()).toBeLessThanOrEqual(Date.now());
+          expect(businessDate(at)).toBe(today());
+        }
+      });
     });
   });
 

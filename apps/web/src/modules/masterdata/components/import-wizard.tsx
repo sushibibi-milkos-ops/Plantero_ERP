@@ -225,7 +225,7 @@ export function ImportWizard({ history = [] }: { history?: ImportHistoryRow[] })
             <AlertTitle>İçe aktarım uygulandı</AlertTitle>
             <AlertDescription>
               {result.created} yeni ürün oluşturuldu, {result.updated} ürün güncellendi, {result.unchanged} ürün değişmedi
-              {result.conflicts.length ? `, ${result.conflicts.length} alan korunarak atlandı` : ''}. Denetim kaydı düşüldü.
+              {result.conflicts.length ? `, ${result.conflicts.length} alan korunarak atlandı` : ''}. İşlem geçmişine kaydedildi.
             </AlertDescription>
           </Alert>
           <div className="flex gap-2">

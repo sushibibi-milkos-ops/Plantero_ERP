@@ -113,7 +113,7 @@ export function CountWorkspace({
         icon={ClipboardCheck}
         title="Görüntü henüz alınmadı"
         description="Sayım kapsamındaki lokasyonlardaki sistem miktarları görüntü olarak alınınca sayım girişine başlayabilirsiniz."
-        action={canCount ? <Button size="lg" className="h-11" onClick={onSnapshot} disabled={pending}>Görüntü al</Button> : undefined}
+        action={canCount ? <Button size="lg" className="h-11 md:h-11" onClick={onSnapshot} disabled={pending}>Görüntü al</Button> : undefined}
       />
     );
   }
@@ -125,7 +125,7 @@ export function CountWorkspace({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative w-full sm:w-72">
             <ScanLine className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} placeholder="Lokasyon okut/ara…" className="h-11 pl-9 font-mono text-[15px]" />
+            <Input value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} placeholder="Lokasyon okut/ara…" className="h-11 pl-9 font-mono text-[15px] md:h-11 md:text-[15px]" />
           </div>
           <span className="text-sm tabular-nums text-muted-foreground">{countedLines}/{lines.length} sayıldı</span>
         </div>
@@ -163,7 +163,7 @@ export function CountWorkspace({
         </div>
 
         {canCount ? (
-          <Button size="lg" className="h-12 w-full text-base" onClick={onSubmitReview} disabled={pending || countedLines < lines.length}>
+          <Button size="lg" className="h-12 w-full text-base md:h-12" onClick={onSubmitReview} disabled={pending || countedLines < lines.length}>
             <Send className="size-4" /> İncelemeye gönder {countedLines < lines.length ? `(${lines.length - countedLines} satır kaldı)` : ''}
           </Button>
         ) : null}
@@ -241,12 +241,12 @@ export function CountWorkspace({
       </div>
 
       {status === 'review' && canApprove ? (
-        <Button size="lg" className="h-11" onClick={onApprove} disabled={pending}>
+        <Button size="lg" className="h-11 md:h-11" onClick={onApprove} disabled={pending}>
           <CheckCircle2 className="size-4" /> Onayla
         </Button>
       ) : null}
       {status === 'approved' && canApprove ? (
-        <Button size="lg" className="h-11" onClick={onPost} disabled={pending}>
+        <Button size="lg" className="h-11 md:h-11" onClick={onPost} disabled={pending}>
           <Save className="size-4" /> Kaydet
         </Button>
       ) : null}

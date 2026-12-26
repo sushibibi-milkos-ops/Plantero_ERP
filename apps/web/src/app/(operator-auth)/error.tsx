@@ -25,10 +25,10 @@ export default function OperatorAuthError({ error, reset }: { error: Error & { d
         <p className="mt-1 text-sm text-muted-foreground">Wifi bağlantınızı kontrol edip tekrar deneyin.</p>
       </div>
       <div className="mt-2 flex w-full flex-col gap-2">
-        <Button onClick={reset} className="h-14 w-full text-base">
+        <Button onClick={reset} className="h-14 w-full text-base md:h-14">
           <RotateCcw className="size-5" /> Tekrar dene
         </Button>
-        <Button variant="outline" className="h-14 w-full text-base" onClick={() => window.location.reload()}>
+        <Button variant="outline" className="h-14 w-full text-base md:h-14" onClick={() => window.location.reload()}>
           Sayfayı yenile
         </Button>
       </div>

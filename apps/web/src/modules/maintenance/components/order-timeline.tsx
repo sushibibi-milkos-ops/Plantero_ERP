@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type { MaintenanceOrderEvent } from '../queries';
 
 const DOT_CLASS: Record<string, string> = {
-  neutral: 'bg-foreground/50', muted: 'bg-muted-foreground/60', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive', primary: 'bg-primary',
+  neutral: 'bg-foreground/50', muted: 'bg-muted-foreground/60', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive', primary: 'bg-brand',
 };
 
 // Kriter 4 (Tur 10 P2 bakim-isemirleri-detay-12) kök neden düzeltmesi: "Yapılıyor" (maintenance.
@@ -17,7 +17,7 @@ const DOT_CLASS: Record<string, string> = {
 const HOLLOW_STATUSES = new Set(['done']);
 const PULSE_STATUSES = new Set(['in_progress']);
 const RING_BORDER_CLASS: Record<string, string> = {
-  neutral: 'border-foreground/50', muted: 'border-muted-foreground/60', info: 'border-info', success: 'border-success', warning: 'border-warning', danger: 'border-destructive', primary: 'border-primary',
+  neutral: 'border-foreground/50', muted: 'border-muted-foreground/60', info: 'border-info', success: 'border-success', warning: 'border-warning', danger: 'border-destructive', primary: 'border-brand',
 };
 
 /**

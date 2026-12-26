@@ -94,14 +94,14 @@ export default async function LotDetailPage({ params }: { params: Promise<{ id: 
               // görünümü değiştirmeden (md:my-0 md:min-h-0) mobilde dokunma alanını büyütür.
               <Link
                 href={`/depo/mal-kabul/${originReceipt.id}`}
-                className="code -my-3 inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline md:my-0 md:min-h-0"
+                className="code link -my-3 inline-flex min-h-11 items-center md:my-0 md:min-h-0"
               >
                 {originReceipt.docNo}
               </Link>
             ) : originWorkOrder ? (
               <Link
                 href={`/uretim/is-emirleri/${originWorkOrder.id}`}
-                className="code -my-3 inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline md:my-0 md:min-h-0"
+                className="code link -my-3 inline-flex min-h-11 items-center md:my-0 md:min-h-0"
               >
                 {originWorkOrder.docNo}
               </Link>
@@ -123,9 +123,9 @@ export default async function LotDetailPage({ params }: { params: Promise<{ id: 
                 const anomalous = pct.gt(100) || pct.lt(0);
                 // Kök neden (Tur 5 P2): tek bir olgu (tutarsızlık) için üç ayrı işaret üst üste
                 // biniyordu — uyarı ikonu + turuncu renk + yüzde. Tek sinyal yeterli: rengin kendisi
-                // (text-warning); ikon kaldırıldı, açıklama `title` tooltip'inde kalır.
+                // (text-(--ink-warning)); ikon kaldırıldı, açıklama `title` tooltip'inde kalır.
                 return anomalous ? (
-                  <span className="ml-1 text-warning" title="Kalan miktar ilk girişten fazla — transfer/düzeltme hareketlerini kontrol edin">
+                  <span className="ml-1 text-(--ink-warning)" title="Kalan miktar ilk girişten fazla — transfer/düzeltme hareketlerini kontrol edin">
                     (%{pct.toString()})
                   </span>
                 ) : (
@@ -219,7 +219,7 @@ export default async function LotDetailPage({ params }: { params: Promise<{ id: 
               yüksekliğine sıkışıyordu. */}
           <Link
             href={`/kalite/izlenebilirlik?lot=${lot.id}`}
-            className="-my-3 inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-2 md:my-0 md:min-h-0"
+            className="link -my-3 inline-flex min-h-11 items-center text-sm md:my-0 md:min-h-0"
           >
             Kalite modülünde detaylı izlenebilirlik / geri çağırma simülasyonu →
           </Link>

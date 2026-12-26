@@ -4,7 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { db } from '@plantero/db';
 import { resolveSession } from '@plantero/core/auth/session';
-import { hasPermission } from '@plantero/core/auth/rbac';
+import { hasAnyPermission, hasPermission } from '@plantero/core/auth/rbac';
 import { ForbiddenError } from '@plantero/core/auth/errors';
 
 export const SESSION_COOKIE = 'plantero_session';
@@ -57,15 +57,24 @@ export async function requireUser(): Promise<UserCtx> {
   return user;
 }
 
+function forbid(code: string): never {
+  // Üretim derlemesinde Next.js sunucu hatasının mesajını/adını siler; yalnızca `digest` istemciye ulaşır.
+  const err = new ForbiddenError(code) as ForbiddenError & { digest?: string };
+  err.digest = 'FORBIDDEN';
+  throw err;
+}
+
 /** İzin kontrolü: kullanıcı yoksa /login, izin yoksa ForbiddenError (sayfa error boundary'si yakalar) */
 export async function requirePermission(code: string): Promise<UserCtx> {
   const user = await requireUser();
-  if (!hasPermission({ roles: user.roles, permissions: user.permissions }, code)) {
-    // Üretim derlemesinde Next.js sunucu hatasının mesajını/adını siler; yalnızca `digest` istemciye ulaşır.
-    const err = new ForbiddenError(code) as ForbiddenError & { digest?: string };
-    err.digest = 'FORBIDDEN';
-    throw err;
-  }
+  if (!hasPermission({ roles: user.roles, permissions: user.permissions }, code)) forbid(code);
+  return user;
+}
+
+/** `requirePermission` gibi; izinlerden herhangi biri yeterli */
+export async function requireAnyPermission(codes: string[]): Promise<UserCtx> {
+  const user = await requireUser();
+  if (!hasAnyPermission({ roles: user.roles, permissions: user.permissions }, codes)) forbid(codes.join(', '));
   return user;
 }
 

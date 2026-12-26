@@ -382,7 +382,7 @@ export function CostSimulator({
       </div>
 
       {detail.version.status === 'released' ? (
-        <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[13px] text-primary">
+        <div className="flex items-center gap-2 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-[13px] text-(--ink-brand)">
           <FlaskConical className="size-4" /> Bu versiyon üretim BOM&apos;una devredildi{detail.version.releasedAt ? ` — aktif reçete olarak kullanılıyor` : ''}.
         </div>
       ) : null}
@@ -427,10 +427,10 @@ export function CostSimulator({
               <MoneyCell
                 value={computation.unitCost.toFixed(4)}
                 digits={2}
-                className={cn('text-2xl leading-tight font-semibold tabular-nums', overTarget ? 'text-warning' : 'text-success')}
+                className={cn('text-2xl leading-tight font-semibold tabular-nums', overTarget ? 'text-(--ink-warning)' : 'text-success')}
               />
             </div>
-            {/* overTarget → text-warning/bg-warning (renk disiplini, Tur 3 P1): hedef aşımı bir UYARI,
+            {/* overTarget → text-(--ink-warning)/bg-warning (renk disiplini, Tur 3 P1): hedef aşımı bir UYARI,
                 gerçek hata/yıkıcı eylem tonu (destructive) değil — /arge/projeler kart listesindeki
                 aynı olgu (project-list.tsx) zaten warning basıyor, buradaki destructive'i eşitliyoruz. */}
             <div className="shrink-0 text-right">
@@ -454,7 +454,7 @@ export function CostSimulator({
             </div>
             {targetRatio ? (
               <p className="shrink-0 text-[11px] whitespace-nowrap text-muted-foreground">
-                <span className={cn('font-medium tabular-nums', overTarget ? 'text-warning' : 'text-success')}>
+                <span className={cn('font-medium tabular-nums', overTarget ? 'text-(--ink-warning)' : 'text-success')}>
                   %{Math.abs(targetRatio.minus(100).toNumber()).toFixed(0)}
                 </span>{' '}
                 {overTarget ? 'hedef üstü' : targetRatio.lt(100) ? 'hedef altında' : 'tam hedefte'}
@@ -471,7 +471,7 @@ export function CostSimulator({
         // işaret + ton tamamen burada (çağrı yerinde) belirlenir, MoneyCell salt biçimlendirici.
         <p className="text-[11px] text-muted-foreground">
           v{detail.previousVersion!.version}&apos;e göre fark:{' '}
-          <span className={cn('inline-flex items-baseline font-medium tabular-nums', deltaVsPrev.gt(0) ? 'text-warning' : deltaVsPrev.lt(0) ? 'text-success' : 'text-muted-foreground')}>
+          <span className={cn('inline-flex items-baseline font-medium tabular-nums', deltaVsPrev.gt(0) ? 'text-(--ink-warning)' : deltaVsPrev.lt(0) ? 'text-success' : 'text-muted-foreground')}>
             {deltaVsPrev.gt(0) ? '+' : deltaVsPrev.lt(0) ? '−' : ''}
             <MoneyCell value={deltaVsPrev.abs().toFixed(4)} digits={2} className="text-inherit" />
           </span>

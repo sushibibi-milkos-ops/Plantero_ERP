@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { forecasts, invoices, salesChannels, cashflowLines, type DbOrTx } from '@plantero/db';
 import { D, toDb } from '../money.js';
+import { businessDate } from '../dates.js';
 import { writeAudit } from '../audit/index.js';
 import { applyOverride, periodAtOffset, type Scenario } from './cashflow.js';
 import type { ActorCtx } from '../types.js';
@@ -20,23 +21,24 @@ import type { ActorCtx } from '../types.js';
 export type SalesHistoryPoint = { period: string; amount: string };
 
 /**
- * Son `months` TAMAMLANMIŞ ay için (opsiyonel: tek kanal) aylık satış cirosu (grandTotal − iadeler),
- * eskiden yeniye sıralı. İÇİNDE BULUNULAN (henüz bitmemiş) ay kasıtlı olarak DIŞLANIR: örn. ayın 4'ünde
- * bakılırsa o ayın cirosu tam ayın yalnızca ~%13'ünü yansıtır — trend/mevsimsel tahmin bu kısmi ayı
+ * Son `months` TAMAMLANMIŞ ay için (opsiyonel: tek kanal) aylık faturalanan satış cirosu (KDV hariç,
+ * faturanın kuruyla TL, iadeler düşülmüş), eskiden yeniye sıralı. Taslak ve iptal faturalar sayılmaz.
+ * KDV hariçtir, çünkü tahmin nakit akışının KDV hariç kanal cirosuna yazılabilir (`applyForecastToCashflow`).
+ * İÇİNDE BULUNULAN (henüz bitmemiş) ay kasıtlı olarak DIŞLANIR: örn. ayın 4'ünde bakılırsa o ayın cirosu tam ayın yalnızca ~%13'ünü yansıtır — trend/mevsimsel tahmin bu kısmi ayı
  * "sert düşüş" sanıp aşağı yönlü sapan bir tahmin üretirdi (Tur 1 kendi bulgusu: /finans/tahmin
  * grafiğinde 2 aylık geçmişin 45B'den ~0'a düşen sahte bir eğim çizdiği görüldü).
  */
 export async function loadSalesHistory(tx: DbOrTx, opts: { months?: number; channelId?: string } = {}): Promise<SalesHistoryPoint[]> {
   const months = opts.months ?? 12;
-  const now = new Date();
-  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1)).toISOString().slice(0, 10);
-  const currentMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString().slice(0, 10);
+  const [year, month] = businessDate(new Date()).split('-').map(Number);
+  const since = new Date(Date.UTC(year!, month! - 1 - months, 1)).toISOString().slice(0, 10);
+  const currentMonthStart = new Date(Date.UTC(year!, month! - 1, 1)).toISOString().slice(0, 10);
 
-  const conds = [inArray(invoices.kind, ['sales', 'sales_return']), gte(invoices.invoiceDate, since), lt(invoices.invoiceDate, currentMonthStart)];
+  const conds = [inArray(invoices.kind, ['sales', 'sales_return']), inArray(invoices.status, ['posted', 'partially_paid', 'paid']), gte(invoices.invoiceDate, since), lt(invoices.invoiceDate, currentMonthStart)];
   if (opts.channelId) conds.push(eq(invoices.channelId, opts.channelId));
 
   const rows = await tx
-    .select({ period: sql<string>`to_char(${invoices.invoiceDate}, 'YYYY-MM')`, kind: invoices.kind, total: sql<string>`coalesce(sum(${invoices.grandTotal}), 0)` })
+    .select({ period: sql<string>`to_char(${invoices.invoiceDate}, 'YYYY-MM')`, kind: invoices.kind, total: sql<string>`coalesce(sum(${invoices.grandTotalTry} - round(${invoices.vatTotal} * ${invoices.exchangeRate}, 4)), 0)` })
     .from(invoices)
     .where(and(...conds))
     .groupBy(sql`to_char(${invoices.invoiceDate}, 'YYYY-MM')`, invoices.kind);

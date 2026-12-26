@@ -90,12 +90,10 @@ export function Combobox({
           aria-invalid={ariaInvalid}
           disabled={disabled}
           className={cn(
-            // h-11 md:h-9: 390px'te 36px dokunma hedefi WCAG/iOS 44px eşiğinin altındaydı (Tur 2
-            // bulgusu) — fields.tsx'teki Input/SelectTrigger ile aynı kalıp.
-            // iPadOS dili: Input/SelectTrigger ile aynı dolgulu kapsül (bg-fill, 10px köşe, odakta beyaz + tint halka).
-            'flex h-11 w-full items-center justify-between gap-2 rounded-[10px] border border-transparent bg-fill px-3.5 text-left text-base outline-none transition-[color,background-color,box-shadow] md:h-10 md:text-sm',
-            'focus-visible:border-ring/70 focus-visible:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50',
-            'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+            // Input/SelectTrigger ile aynı alan görünümü; mobilde 44px dokunma hedefi
+            'flex h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-field px-3 text-left text-base outline-none transition-[color,background-color,border-color,box-shadow] md:h-9 md:text-sm',
+            'focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-field-disabled disabled:text-muted-foreground',
+            'aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive',
             !selected && 'text-muted-foreground',
             className,
           )}
@@ -126,7 +124,7 @@ export function Combobox({
             return hay.includes(s.toLocaleLowerCase('tr-TR')) ? 1 : 0;
           }}
         >
-          <CommandInput placeholder={searchPlaceholder} value={query} onValueChange={setQuery} className="h-9 text-[13px]" />
+          <CommandInput placeholder={searchPlaceholder} value={query} onValueChange={setQuery} className="text-[13px]" />
           <CommandList className="max-h-64">
             {loading ? (
               <div className="flex items-center justify-center py-4 text-muted-foreground">

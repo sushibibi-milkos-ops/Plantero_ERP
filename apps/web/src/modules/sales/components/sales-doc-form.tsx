@@ -94,7 +94,7 @@ export function SalesDocForm({
       priceListId: 'none', orderDate: today, validUntil: '', requestedDeliveryDate: '', paymentTermDays: '0', customerRef: '', note: '', lines: [],
     },
   });
-  const { fields, append, remove, update } = useFieldArray({ control: form.control, name: 'lines' });
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: 'lines' });
   const partnerId = form.watch('partnerId');
   const channelId = form.watch('channelId');
   const priceListId = form.watch('priceListId');
@@ -163,26 +163,34 @@ export function SalesDocForm({
   // sunucudan dönene kadar rozet gelmez. Bu pencerede "Kaydet"e basılırsa satır sessizce 0 ₺ ile
   // kaydolup fatura oluşturmada "Fiş tutarı sıfır olamaz" ile düşüyordu — çözümleme süren satır
   // sayısı burada tutulur, "Kaydet" bu sayı > 0 iken devre dışı kalır (bkz. FormActions altta).
-  const [resolvingIndices, setResolvingIndices] = useState<Set<number>>(new Set());
+  // Aynı satır için üst üste iki istek olabilir (ürün eklenir eklenmez miktar yazmak); her istek ayrı
+  // tutulur (istek no → satır), yoksa ilki bitince "Kaydet" erken açılır.
+  const [pendingPrices, setPendingPrices] = useState<Map<number, number>>(new Map());
+  const priceRequestId = useRef(0);
+  const resolvingIndices = new Set(pendingPrices.values());
   const resolvingCount = resolvingIndices.size;
 
   async function resolveLinePrice(index: number, productId: string, qty: string) {
     if (!partnerId || !qty || Number(qty) <= 0) return;
-    if (form.getValues(`lines.${index}.isFree`)) return; // ücretsiz/numune satırlarda otomatik fiyat çözümü atlanır
-    setResolvingIndices((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+    // Ücretsiz/numune ya da fiyatı elle yazılmış satırda otomatik fiyat çözümü atlanır
+    const keepsPrice = () => form.getValues(`lines.${index}.isFree`) || form.getValues(`lines.${index}.priceSource`) === 'manual';
+    if (keepsPrice()) return;
+    const requestId = ++priceRequestId.current;
+    setPendingPrices((prev) => new Map(prev).set(requestId, index));
     try {
       const res = await resolvePriceAction({ productId, partnerId, priceListId: effectivePriceListId, qty });
-      // Yanıt dönene kadar kullanıcı satırı ücretsiz işaretlemiş olabilir — o zaman elle girdiği
-      // (muhtemelen 0) fiyatın üzerine yazılmaz.
-      if (res.ok && !form.getValues(`lines.${index}.isFree`)) {
-        const current = form.getValues(`lines.${index}`);
-        update(index, { ...current, unitPrice: res.data.unitPrice, priceSource: res.data.source });
+      // Yanıt dönene kadar satır silinmiş, ücretsiz işaretlenmiş ya da fiyatı elle yazılmış olabilir;
+      // o zaman yanıt yazılmaz.
+      if (res.ok && form.getValues(`lines.${index}.productId`) === productId && !keepsPrice()) {
+        // `update` satırı yeniden kurup odağı düşürüyor, o sırada yazılan fiyat kayboluyordu
+        form.setValue(`lines.${index}.unitPrice`, res.data.unitPrice);
+        form.setValue(`lines.${index}.priceSource`, res.data.source);
       }
     } finally {
-      setResolvingIndices((prev) => {
-        if (!prev.has(index)) return prev;
-        const next = new Set(prev);
-        next.delete(index);
+      setPendingPrices((prev) => {
+        if (!prev.has(requestId)) return prev;
+        const next = new Map(prev);
+        next.delete(requestId);
         return next;
       });
     }
@@ -194,16 +202,16 @@ export function SalesDocForm({
     void resolveLinePrice(idx, product.id, '1');
   }
 
-  /** `remove` satır indekslerini kaydırır — bekleyen fiyat çözümü kayıtlarının (resolvingIndices)
+  /** `remove` satır indekslerini kaydırır — bekleyen fiyat çözümü kayıtlarının (pendingPrices)
    * silinen satırdan sonraki indeksleri de aynı şekilde kaydırılmazsa "Kaydet" ya gereksiz yere
    * kilitli kalır ya da hâlâ çözümlenmekte olan başka bir satırı serbest gösterir. */
   function removeLine(index: number) {
-    setResolvingIndices((prev) => {
+    setPendingPrices((prev) => {
       if (prev.size === 0) return prev;
-      const next = new Set<number>();
-      for (const i of prev) {
+      const next = new Map<number, number>();
+      for (const [id, i] of prev) {
         if (i === index) continue;
-        next.add(i > index ? i - 1 : i);
+        next.set(id, i > index ? i - 1 : i);
       }
       return next;
     });
@@ -211,7 +219,9 @@ export function SalesDocForm({
   }
 
   const channel = channelById.get(channelId);
-  const totals = useMemo(() => {
+  // `useMemo([watchedLines])` KULLANMA: alan bazlı `setValue` sonrası `watch('lines')` aynı dizi
+  // referansını döndürür, özet ₺0,00'da kalır.
+  const totals = (() => {
     let subtotal = 0, vat = 0;
     for (let i = 0; i < watchedLines.length; i++) {
       const l = watchedLines[i];
@@ -230,7 +240,7 @@ export function SalesDocForm({
     const other = docType === 'order' && channel ? subtotal * (Number(channel.otherDeductionPct) / 100) : 0;
     const netRevenue = subtotal - commission - shipping - other;
     return { subtotal, vat, grandTotal, commission, shipping, other, netRevenue };
-  }, [watchedLines, productById, channel, docType]);
+  })();
 
   async function onSubmit(values: FormValues) {
     // Buton fiyat çözümü sürerken zaten pasif (bkz. FormActions altta) — bu ikinci kontrol yalnızca
@@ -339,7 +349,10 @@ export function SalesDocForm({
                     <div onBlurCapture={() => void resolveLinePrice(index, line?.productId ?? '', line?.qty ?? '')}>
                       <FormQty control={form.control} name={`lines.${index}.qty`} label="Miktar" required uom={product?.uomCode} />
                     </div>
-                    <FormMoney control={form.control} name={`lines.${index}.unitPrice`} label="Birim fiyat (KDV hariç)" required />
+                    {/* `onChange` yalnızca kullanıcı yazınca gelir. Alan boşaltılırsa fiyat yine otomatik bulunabilir. */}
+                    <div onChange={(e) => form.setValue(`lines.${index}.priceSource`, (e.target as HTMLInputElement).value.trim() ? 'manual' : '')}>
+                      <FormMoney control={form.control} name={`lines.${index}.unitPrice`} label="Birim fiyat (KDV hariç)" required />
+                    </div>
                     <FormQty control={form.control} name={`lines.${index}.discountPct`} label="İskonto %" maxDigits={2} />
                     <div className="space-y-1.5">
                       <FieldLabel>Satır toplamı</FieldLabel>

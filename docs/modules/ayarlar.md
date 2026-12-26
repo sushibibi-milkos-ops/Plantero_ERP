@@ -1,6 +1,8 @@
 # Ayarlar modülü
 
-Rotalar: `/ayarlar/kullanicilar`, `/ayarlar/roller`, `/ayarlar/audit`. Hepsi `admin.users` izniyle korunur.
+Rotalar: `/ayarlar` (yetkiye göre kutular, `admin.*` izinlerinden biri yeterli), `/ayarlar/kullanicilar` ve `/ayarlar/roller` (`admin.users`), `/ayarlar/audit` (ekrandaki adı İşlem Geçmişi, `admin.audit`).
+
+Seed mevcut veri tabanında rol iznini yalnızca ekler, silmez. İzin kaldırmak için Roller ekranı kullanılır.
 
 ## Kullanıcı yönetimi (`/ayarlar/kullanicilar`)
 

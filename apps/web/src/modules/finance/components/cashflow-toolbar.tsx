@@ -24,7 +24,7 @@ export function ScenarioSelect({ scenario, paramName = 'senaryo' }: { scenario: 
         router.push(`${pathname}?${params.toString()}`);
       }}
     >
-      <SelectTrigger className="w-44 data-[size=sm]:h-11 md:data-[size=sm]:h-8" size="sm">
+      <SelectTrigger className="w-full data-[size=sm]:h-11 sm:w-44 md:data-[size=sm]:h-8" size="sm">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

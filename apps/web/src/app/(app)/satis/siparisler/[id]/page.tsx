@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission, userCan } from '@/lib/auth';
 import { getSalesDocDetail } from '@/modules/sales/queries';
+import { withChainCurrency } from '@/modules/sales/chain-currency';
+import { SectionCard, SECTION_TABLE_CLASS } from '@/components/section-card';
 import { SalesDocLines } from '@/modules/sales/components/sales-doc-lines';
 import { SalesDocSummary } from '@/modules/sales/components/sales-doc-summary';
 import { OrderActions } from '@/modules/sales/components/order-actions';
@@ -13,6 +15,8 @@ import { MoneyCell } from '@/components/money-cell';
 import { DocumentChain } from '@/components/document-chain';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDate } from '@/lib/format';
+import { canOpen } from '@/lib/nav';
+import { getStatusInfo, invoiceDisplayStatus } from '@/lib/status';
 
 export const metadata: Metadata = { title: 'Sipariş Detayı' };
 export const dynamic = 'force-dynamic';
@@ -24,60 +28,70 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
   if (!detail || detail.order.docType !== 'order') notFound();
   const { order, partnerName, channelName, warehouseName, lines, deliveries, invoices, chain } = detail;
 
-  // Belge zinciri kartlarında cari adı yalnızca zincirde birden fazla farklı cari varsa gösterilir
-  // (aksi halde aynı müşteri adı 5 kartta tekrar edip kırpılıyordu). DocumentChain ortak bileşen
-  // olduğundan (apps/web/src/components) burada değiştirilmiyor; düğümler kendi belgemizde süzülüyor.
+  // Zincirde tek cari varsa her kartta tekrarlanıp kırpılmasın diye gizlenir
   const chainPartnerNames = new Set(
     [...chain.upstream, ...chain.downstream].map((n) => n.partnerName).filter((n): n is string => Boolean(n)),
   );
   chainPartnerNames.add(partnerName);
-  const dedupeChainNode = <T extends { partnerName?: string | null }>(n: T): T =>
-    chainPartnerNames.size > 1 ? n : { ...n, partnerName: null };
-  const chainUpstream = chain.upstream.map(dedupeChainNode);
-  const chainDownstream = chain.downstream.map(dedupeChainNode);
+  const prepareChainNode = (n: (typeof chain.upstream)[number]) =>
+    withChainCurrency(chainPartnerNames.size > 1 ? n : { ...n, partnerName: null }, order, invoices);
+  // Satış faturayı keser ama muhasebe ekranını açamaz: belge numarası o zaman düz yazı kalır.
+  const canOpenInvoice = canOpen('/muhasebe/faturalar', (code) => userCan(user, code));
+  // Aynısı irsaliye için: sayfası toplama/sevk izni ister.
+  const canOpenDelivery = canOpen('/depo/sevkiyat', (code) => userCan(user, code));
 
   return (
     <>
       <PageHeader
+        // 768–1023px'te kenar çubuğu yanında düğmeler numaraya yer bırakmıyor: alta iner
+        className="md:max-lg:[&>div]:flex-col"
         eyebrow="Satış siparişi"
-        title={<span className="font-mono">{order.docNo}</span>}
-        description={`${partnerName} · ${channelName} · ${warehouseName}${order.externalOrderNo ? ` · Dış no: ${order.externalOrderNo}` : ''}`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <StatusBadge status={order.status} kind="sales_order" size="md" />
-          {userCan(user, 'sales.confirm') || userCan(user, 'accounting.invoice') ? <OrderActions id={order.id} status={order.status} hasDeliveries={deliveries.length > 0} canConfirm={userCan(user, 'sales.confirm')} canInvoice={userCan(user, 'accounting.invoice')} /> : null}
-        </div>
-      </PageHeader>
+        title={
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-normal">
+            <span className="font-mono">{order.docNo}</span>
+            {/* Başlığın erişilebilir adı belge numarası kalır; durum açıklamada ayrıca okunur */}
+            <span aria-hidden className="inline-flex">
+              <StatusBadge status={order.status} kind="sales_order" size="md" />
+            </span>
+          </span>
+        }
+        description={
+          <span className="break-words">
+            {`${partnerName} · ${channelName} · ${warehouseName}${order.externalOrderNo ? ` · Dış no: ${order.externalOrderNo}` : ''}`}
+            <span className="sr-only"> · {getStatusInfo(order.status, 'sales_order').label}</span>
+          </span>
+        }
+        actions={userCan(user, 'sales.confirm') || userCan(user, 'accounting.invoice') ? <OrderActions id={order.id} status={order.status} hasDeliveries={deliveries.length > 0} canConfirm={userCan(user, 'sales.confirm')} canInvoice={userCan(user, 'accounting.invoice')} /> : null}
+      />
 
       {chain.upstream.length || chain.downstream.length ? (
         <div className="mb-6">
           <DocumentChain
-            upstream={chainUpstream}
-            current={{ type: 'sales_order', id: order.id, docNo: order.docNo, status: order.status, date: order.createdAt, amount: order.grandTotal, partnerName: chainPartnerNames.size > 1 ? partnerName : null }}
-            downstream={chainDownstream}
+            upstream={chain.upstream.map(prepareChainNode)}
+            current={{ type: 'sales_order', id: order.id, docNo: order.docNo, status: order.status, date: order.createdAt, amount: order.grandTotal, currency: order.currency, partnerName: chainPartnerNames.size > 1 ? partnerName : null }}
+            downstream={chain.downstream.map(prepareChainNode)}
           />
         </div>
       ) : null}
 
-      {/* min-w-0: grid item'ların varsayılan min-width:auto'su, içindeki nowrap tablo/özet genişliğini
-          sütun genişliğine sıkıştırmayı engelleyip sayfayı 390px'te yatay taşırıyordu. */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="min-w-0 space-y-4 lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        {/* min-w-0: nowrap tablolar ızgara sütununu genişletip sayfayı yatay taşırmasın */}
+        <div className="min-w-0 space-y-4">
           <SalesDocLines lines={lines} currency={order.currency} showProgress />
 
           {deliveries.length ? (
-            <div className="rounded-lg border border-border/70 bg-card">
-              <div className="border-b border-border/60 px-4 py-2.5 text-[13px] font-medium text-muted-foreground">İrsaliyeler</div>
-              {/* Mobil kart: 5 sütunlu tablo 390px'te "Sevk" tarihini kesiyordu. */}
-              <ul className="divide-y divide-border/60 md:hidden">
+            <SectionCard title="İrsaliyeler" className="@container">
+              <ul className="divide-y divide-border @xl:hidden">
                 {deliveries.map((d) => {
                   const invoiced = invoices.some((i) => i.deliveryId === d.id);
                   return (
-                    <li key={d.id} className="space-y-1.5 p-3">
+                    <li key={d.id} className="space-y-1.5 px-4 py-3">
                       <div className="flex items-center justify-between gap-2">
-                        {/* Tur 10 P1 satis-siparis-detay-01: mobilde belge zincirine geçmenin TEK yolu
-                            bu bağlantıydı, 16px yükseklikte 44px eşiğinin altındaydı. */}
-                        <Link href={`/depo/sevkiyat/${d.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{d.docNo}</Link>
+                        {canOpenDelivery ? (
+                          <Link href={`/depo/sevkiyat/${d.id}`} className="link inline-flex h-11 items-center font-mono text-xs md:h-auto">{d.docNo}</Link>
+                        ) : (
+                          <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{d.docNo}</span>
+                        )}
                         <StatusBadge status={d.status} kind="delivery" />
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -93,8 +107,8 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   );
                 })}
               </ul>
-              <div className="scrollbar-thin hidden overflow-x-auto md:block">
-                <Table>
+              <div className="hidden @xl:block">
+                <Table className={SECTION_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Belge no</TableHead>
@@ -109,7 +123,13 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                       const invoiced = invoices.some((i) => i.deliveryId === d.id);
                       return (
                         <TableRow key={d.id}>
-                          <TableCell><Link href={`/depo/sevkiyat/${d.id}`} className="font-mono text-xs text-primary hover:underline">{d.docNo}</Link></TableCell>
+                          <TableCell>
+                            {canOpenDelivery ? (
+                              <Link href={`/depo/sevkiyat/${d.id}`} className="link font-mono text-xs">{d.docNo}</Link>
+                            ) : (
+                              <span className="font-mono text-xs">{d.docNo}</span>
+                            )}
+                          </TableCell>
                           <TableCell><StatusBadge status={d.status} kind="delivery" /></TableCell>
                           <TableCell className="text-xs text-muted-foreground">{d.scheduledDate ? formatDate(d.scheduledDate) : '—'}</TableCell>
                           <TableCell className="text-xs text-muted-foreground">{d.shippedAt ? formatDate(d.shippedAt) : '—'}</TableCell>
@@ -122,32 +142,33 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   </TableBody>
                 </Table>
               </div>
-            </div>
+            </SectionCard>
           ) : null}
 
           {invoices.length ? (
-            <div className="rounded-lg border border-border/70 bg-card">
-              <div className="border-b border-border/60 px-4 py-2.5 text-[13px] font-medium text-muted-foreground">Faturalar</div>
-              {/* Mobil kart: 6 sütunlu tablo 390px'te Tutar/Kalan'ı hiç göstermiyordu — bunlar bu
-                  listenin en önemli iki değeri. */}
-              <ul className="divide-y divide-border/60 md:hidden">
+            <SectionCard title="Faturalar" className="@container">
+              {/* Altı sütun irsaliyeden geniş: tablo daha geç açılır */}
+              <ul className="divide-y divide-border @2xl:hidden">
                 {invoices.map((inv) => (
-                  <li key={inv.id} className="space-y-1.5 p-3">
+                  <li key={inv.id} className="space-y-1.5 px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
-                      {/* Tur 10 P1 satis-siparis-detay-01: aynı 44px dokunma düzeltmesi. */}
-                      <Link href={`/muhasebe/faturalar/${inv.id}`} className="inline-flex h-11 items-center font-mono text-xs text-primary hover:underline md:h-auto">{inv.docNo}</Link>
-                      <StatusBadge status={inv.status} kind="invoice" />
+                      {canOpenInvoice ? (
+                        <Link href={`/muhasebe/faturalar/${inv.id}`} className="link inline-flex h-11 items-center font-mono text-xs md:h-auto">{inv.docNo}</Link>
+                      ) : (
+                        <span className="inline-flex h-11 items-center font-mono text-xs md:h-auto">{inv.docNo}</span>
+                      )}
+                      <StatusBadge status={invoiceDisplayStatus(inv)} kind="invoice" />
                     </div>
                     <div className="text-xs text-muted-foreground">{formatDate(inv.invoiceDate)} · Vade {formatDate(inv.dueDate)}</div>
-                    <div className="flex items-center justify-between gap-2 border-t border-border/40 pt-1.5 text-[13px]">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-border pt-1.5 text-[13px]">
                       <span className="text-muted-foreground">Tutar <MoneyCell value={inv.grandTotal} currency={inv.currency} className="font-medium text-foreground" /></span>
                       <span className="text-muted-foreground">Kalan <MoneyCell value={inv.residual} currency={inv.currency} muted={Number(inv.residual) === 0} /></span>
                     </div>
                   </li>
                 ))}
               </ul>
-              <div className="scrollbar-thin hidden overflow-x-auto md:block">
-                <Table>
+              <div className="hidden @2xl:block">
+                <Table className={SECTION_TABLE_CLASS}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Belge no</TableHead>
@@ -161,8 +182,14 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   <TableBody>
                     {invoices.map((inv) => (
                       <TableRow key={inv.id}>
-                        <TableCell><Link href={`/muhasebe/faturalar/${inv.id}`} className="font-mono text-xs text-primary hover:underline">{inv.docNo}</Link></TableCell>
-                        <TableCell><StatusBadge status={inv.status} kind="invoice" /></TableCell>
+                        <TableCell>
+                          {canOpenInvoice ? (
+                            <Link href={`/muhasebe/faturalar/${inv.id}`} className="link font-mono text-xs">{inv.docNo}</Link>
+                          ) : (
+                            <span className="font-mono text-xs">{inv.docNo}</span>
+                          )}
+                        </TableCell>
+                        <TableCell><StatusBadge status={invoiceDisplayStatus(inv)} kind="invoice" /></TableCell>
                         <TableCell className="text-xs text-muted-foreground">{formatDate(inv.invoiceDate)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{formatDate(inv.dueDate)}</TableCell>
                         <TableCell className="text-right"><MoneyCell value={inv.grandTotal} currency={inv.currency} /></TableCell>
@@ -172,16 +199,16 @@ export default async function SalesOrderDetailPage({ params }: { params: Promise
                   </TableBody>
                 </Table>
               </div>
-            </div>
+            </SectionCard>
           ) : null}
         </div>
-        <div className="min-w-0 lg:h-fit">
-          <SalesDocSummary order={order} showChannelDeductions />
-        </div>
+        <SalesDocSummary order={order} showChannelDeductions />
       </div>
 
       {order.note ? (
-        <div className="mt-4 rounded-xl border border-border/70 bg-card p-4 text-sm whitespace-pre-wrap text-muted-foreground">{order.note}</div>
+        <SectionCard title="Not" className="mt-4">
+          <div className="p-4 text-sm break-words whitespace-pre-wrap text-muted-foreground">{order.note}</div>
+        </SectionCard>
       ) : null}
     </>
   );

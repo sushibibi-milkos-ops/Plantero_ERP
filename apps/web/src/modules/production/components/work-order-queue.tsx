@@ -28,7 +28,7 @@ export function WorkOrderQueue({ lineId, lineName, queue }: { lineId: string; li
             key={wo.id}
             href={`/operator/${lineId}/${wo.id}`}
             data-pressable
-            className="flex min-h-16 items-center gap-3 rounded-xl border border-border/70 bg-card p-4 transition-transform active:scale-[0.99] active:bg-accent/50"
+            className="flex min-h-16 items-center gap-3 rounded-xl border border-border/70 bg-card p-4 active:bg-accent/50"
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">

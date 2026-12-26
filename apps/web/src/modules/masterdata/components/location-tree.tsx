@@ -27,7 +27,7 @@ import type { LocationTreeNode } from '@plantero/core';
 // gövde (bg-muted/40 + text-foreground/80) paylaşır; anlam yalnızca 6px'lik renkli noktadadır.
 //
 // Tur 11 P1 bulgusu (ana-veri-depolar-04): 'production' burada `bg-success` (yeşil) — yeşil aynı
-// zamanda markanın vurgu/birincil eylem rengi (`--primary` ve `--success` `globals.css`'te aynı hue
+// zamanda markanın rengi (`--brand` ve `--success` `globals.css`'te aynı hue
 // 152'yi paylaşır). Depo kullanım tipi bir başarı durumu değil; artık `bg-info` (mavi) kullanır —
 // mevcut paletten, success/primary DIŞINDA, `transit` ile aynı hue olsa da (quarantine/inventory_loss
 // de zaten aynı amber'ı paylaşıyor, bu modülde önceden de kabul edilmiş bir örüntü) anlam yeşilin tek
@@ -132,7 +132,7 @@ function Node({
         <Button
           size="icon"
           variant="ghost"
-          className="size-7 shrink-0 opacity-100 transition-opacity duration-150 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
+          className="size-7 shrink-0 opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
           onClick={() => setLabelOpen(true)}
           title="Etiket yazdır / barkod ata"
         >
@@ -144,7 +144,7 @@ function Node({
             <Button
               size="icon"
               variant="ghost"
-              className="size-7 shrink-0 opacity-100 transition-opacity duration-150 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
+              className="size-7 shrink-0 opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:group-hover/row:opacity-100 md:group-focus-within/row:opacity-100 md:focus-visible:opacity-100 md:[@media(hover:none)]:opacity-100"
               onClick={() => setAddOpen(true)}
               title="Alt lokasyon ekle"
             >
@@ -335,7 +335,7 @@ export function LocationTree({ warehouseId, tree, canManage }: { warehouseId: st
           (2 depo × 22 satır = 44 etiket). Sütun ipucu artık ağaç başına yalnızca BİR KEZ, sağ üstte —
           satırlarda (bkz. `Node`) çıplak değerler kalır. */}
       {tree.length > 0 ? (
-        <div className="mb-1 px-2 text-right text-[11px] font-medium tracking-wide text-muted-foreground/80 uppercase sm:hidden">Miktar · Değer</div>
+        <div className="mb-1 px-2 text-right text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:hidden">Miktar · Değer</div>
       ) : null}
       {filtered.length === 0 ? (
         <EmptyState compact title="Eşleşen lokasyon yok" description="Aramayı ya da yazımı değiştirmeyi deneyin." />

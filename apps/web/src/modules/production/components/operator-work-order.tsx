@@ -52,7 +52,7 @@ export function OperatorWorkOrder({ detail, lineCode, backHref = '/operator' }: 
     // ekran dışına itiyordu (Tur 3 bulgusu, P1).
     <div className="mx-auto flex max-w-3xl flex-col gap-4 pb-4 lg:max-w-5xl">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => router.push(backHref)} aria-label="Geri dön">
+        <Button variant="ghost" size="icon" className="size-11 shrink-0 md:size-11" onClick={() => router.push(backHref)} aria-label="Geri dön">
           <ArrowLeft className="size-5" />
         </Button>
         <div className="min-w-0">
@@ -172,7 +172,7 @@ function ElapsedTile({ startedAt, status }: { startedAt: Date | null; status: st
   return (
     <div className="rounded-xl border border-border/70 bg-card p-3 text-center">
       <div className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{status === 'paused' ? 'Duraklatıldı' : 'Süre'}</div>
-      <div className={cn('num mt-1 text-lg tabular-nums', status === 'paused' && 'text-warning')}>{text}</div>
+      <div className={cn('num mt-1 text-lg tabular-nums', status === 'paused' && 'text-(--ink-warning)')}>{text}</div>
     </div>
   );
 }
@@ -184,7 +184,7 @@ function ActionTile({ label, icon: Icon, onClick, disabled, primary, tone, class
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-transform active:scale-[0.97] disabled:opacity-50',
+        'flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold disabled:opacity-50',
         primary ? 'border-transparent bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(0_0_0/0.06)]' : 'border-border/70 bg-card',
         tone === 'warning' && !primary && 'border-warning/40 text-[oklch(0.5_0.14_70)] dark:text-warning',
         // "Bitir": geri alınamaz ama onay diyaloğu zaten koruyor — dolu birincil yerine yalnızca
@@ -305,10 +305,10 @@ function FefoDialog({ warning, workOrderId, onClose, onResolved }: { warning: { 
           </div>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="outline" className="h-12" onClick={onClose} disabled={pending}>Vazgeç</Button>
+          <Button variant="outline" className="h-12 md:h-12" onClick={onClose} disabled={pending}>Vazgeç</Button>
           <Button
             variant="destructive"
-            className="h-12"
+            className="h-12 md:h-12"
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
@@ -343,7 +343,7 @@ function PauseDialog({ workOrderId, open, onOpenChange, onDone }: { workOrderId:
           <DialogTitle>Duraklatma sebebi</DialogTitle>
         </DialogHeader>
         <Select value={reason} onValueChange={setReason}>
-          <SelectTrigger className="h-12 w-full text-base"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full text-base data-[size=default]:h-12 md:data-[size=default]:h-12"><SelectValue /></SelectTrigger>
           <SelectContent>
             {Object.entries(DOWNTIME_REASON_LABELS).map(([value, label]) => (
               <SelectItem key={value} value={value} className="h-11 text-base">{label}</SelectItem>
@@ -351,9 +351,9 @@ function PauseDialog({ workOrderId, open, onOpenChange, onDone }: { workOrderId:
           </SelectContent>
         </Select>
         <DialogFooter>
-          <Button variant="outline" className="h-12" onClick={() => onOpenChange(false)} disabled={pending}>Vazgeç</Button>
+          <Button variant="outline" className="h-12 md:h-12" onClick={() => onOpenChange(false)} disabled={pending}>Vazgeç</Button>
           <Button
-            className="h-12"
+            className="h-12 md:h-12"
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
@@ -392,7 +392,7 @@ function ScrapDialog({ workOrderId, uomCode, open, onOpenChange, onDone }: { wor
           <div className="space-y-1.5">
             <label className="text-[13px] font-medium">Sebep</label>
             <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger className="h-12 w-full text-base"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full text-base data-[size=default]:h-12 md:data-[size=default]:h-12"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {Object.entries(SCRAP_REASON_LABELS).map(([value, label]) => (
                   <SelectItem key={value} value={value} className="h-11 text-base">{label}</SelectItem>
@@ -403,7 +403,7 @@ function ScrapDialog({ workOrderId, uomCode, open, onOpenChange, onDone }: { wor
           <div className="space-y-1.5">
             <label className="text-[13px] font-medium">Aşama</label>
             <Select value={stage} onValueChange={setStage}>
-              <SelectTrigger className="h-12 w-full text-base"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full text-base data-[size=default]:h-12 md:data-[size=default]:h-12"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {Object.entries(SCRAP_STAGE_LABELS).map(([value, label]) => (
                   <SelectItem key={value} value={value} className="h-11 text-base">{label}</SelectItem>
@@ -413,10 +413,10 @@ function ScrapDialog({ workOrderId, uomCode, open, onOpenChange, onDone }: { wor
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" className="h-12" onClick={() => onOpenChange(false)} disabled={pending}>Vazgeç</Button>
+          <Button variant="outline" className="h-12 md:h-12" onClick={() => onOpenChange(false)} disabled={pending}>Vazgeç</Button>
           <Button
             variant="destructive"
-            className="h-12"
+            className="h-12 md:h-12"
             disabled={pending || !qty || Number(qty) <= 0}
             onClick={() =>
               startTransition(async () => {
@@ -460,7 +460,7 @@ function FinishDialog({ workOrderId, uomCode, remainingPlannedQty, open, onOpenC
           <Button
             type="button"
             variant="outline"
-            className="h-11 w-full"
+            className="h-11 w-full md:h-11"
             disabled={autoPending}
             onClick={() =>
               startAutoTransition(async () => {
@@ -475,9 +475,9 @@ function FinishDialog({ workOrderId, uomCode, remainingPlannedQty, open, onOpenC
           </Button>
         </div>
         <DialogFooter>
-          <Button variant="outline" className="h-12" onClick={() => onOpenChange(false)} disabled={pending}>Vazgeç</Button>
+          <Button variant="outline" className="h-12 md:h-12" onClick={() => onOpenChange(false)} disabled={pending}>Vazgeç</Button>
           <Button
-            className="h-12"
+            className="h-12 md:h-12"
             disabled={pending || !qty || Number(qty) <= 0}
             onClick={() =>
               startTransition(async () => {

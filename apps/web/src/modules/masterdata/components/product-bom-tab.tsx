@@ -40,7 +40,7 @@ export function ProductBomTab({
             Ürün ağacı
           </h3>
           {selectable.length > 1 ? (
-            <nav aria-label="Reçete versiyonu" className="flex flex-wrap gap-1">
+            <nav aria-label="Reçete versiyonu" className="flex flex-wrap gap-2.5">
               {selectable.map((b) => {
                 const on = b.id === selectedBomId;
                 return (
@@ -51,9 +51,10 @@ export function ProductBomTab({
                     scroll={false}
                     prefetch={false}
                     aria-current={on ? 'true' : undefined}
+                    data-pressable
                     className={cn(
-                      'inline-flex h-11 items-center gap-1.5 rounded-md border px-2.5 text-[12px] transition-[transform,background-color,color,border-color] duration-150 ease-out active:scale-[0.97] md:h-7',
-                      on ? 'border-foreground/30 bg-accent font-medium text-foreground' : 'border-border/70 text-muted-foreground hover:bg-accent hover:text-foreground',
+                      'inline-flex h-11 items-center gap-1.5 rounded-md border px-2.5 text-[12px] md:h-7',
+                      on ? 'selected-halo border-foreground/30 bg-accent font-medium text-foreground' : 'border-border/70 text-muted-foreground hover:bg-accent hover:text-foreground',
                     )}
                   >
                     v{b.version}
@@ -115,7 +116,7 @@ export function ProductBomTab({
                       <MoneyCell value={unitCosts[b.id] ?? '0'} muted />
                     </td>
                     <td className="px-3 text-right">
-                      <Link href={`/ana-veri/receteler/${b.id}`} className="inline-flex items-center gap-1 text-[12px] text-primary hover:underline">
+                      <Link href={`/ana-veri/receteler/${b.id}`} className="link inline-flex items-center gap-1 text-[12px]">
                         Aç <ArrowRight className="size-3" />
                       </Link>
                     </td>

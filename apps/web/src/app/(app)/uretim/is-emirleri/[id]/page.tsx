@@ -84,7 +84,7 @@ export default async function WorkOrderDetailPage({ params }: { params: Promise<
 function MetaField({ label, value }: { label: string; value: string }) {
   return (
     <span className="inline-flex items-baseline gap-1">
-      <span className="text-[11px] text-muted-foreground/70">{label}</span>
+      <span className="text-[11px] text-muted-foreground">{label}</span>
       <span className="text-foreground">{value}</span>
     </span>
   );

@@ -98,22 +98,23 @@ const ROLE_PRESETS: Record<string, string[]> = {
   genel_mudur: [...ALL_CODES.filter((c) => !c.startsWith('admin.')), 'admin.audit'],
   muhasebe: [...byModule('accounting'), ...views('masterdata', 'stock', 'sales', 'purchasing', 'finance', 'export', 'cockpit'), 'masterdata.manage', 'finance.dunning'],
   finans: [...byModule('finance'), ...views('accounting', 'sales', 'purchasing', 'masterdata', 'cockpit', 'export'), 'accounting.reconcile'],
-  satis: [...byModule('sales'), ...views('masterdata', 'stock', 'accounting', 'finance', 'export', 'cockpit'), 'accounting.invoice', 'finance.dunning'],
-  satin_alma: [...byModule('purchasing'), ...views('masterdata', 'stock', 'quality', 'accounting', 'production'), 'masterdata.manage', 'accounting.invoice'],
+  // accounting.invoice siparişten fatura kesmek için; şirket finansını görme izni bilerek yok.
+  satis: [...byModule('sales'), ...views('masterdata', 'stock', 'export', 'cockpit'), 'accounting.invoice'],
+  satin_alma: [...byModule('purchasing'), ...views('masterdata', 'stock', 'quality', 'production'), 'masterdata.manage'],
   // cockpit.view eklendi (kokpit modülü, docs/modules/kokpit.md) — bkz. packages/core/src/auth/rbac.ts
   // aynı satırdaki not; iki dosya birebir aynı kalmalı.
   depo: [...byModule('stock'), ...views('masterdata', 'sales', 'purchasing', 'production', 'quality', 'cockpit')],
   uretim_operatoru: ['production.view', 'production.operate', 'stock.view', 'maintenance.report', 'masterdata.view', 'quality.view'],
   uretim_sefi: [
     ...byModule('production'),
-    'stock.view', 'stock.transfer', 'stock.count',
+    'stock.view', 'stock.pick', 'stock.transfer', 'stock.count',
     ...views('masterdata', 'quality', 'maintenance', 'purchasing', 'sales', 'rnd', 'cockpit'),
     'maintenance.report', 'quality.inspect',
   ],
   kalite: [...byModule('quality'), ...views('masterdata', 'stock', 'production', 'purchasing', 'rnd', 'cockpit'), 'stock.transfer'],
   bakim: [...byModule('maintenance'), ...views('production', 'masterdata', 'stock', 'cockpit')],
   arge: [...byModule('rnd'), ...views('masterdata', 'production', 'quality', 'stock'), 'masterdata.manage'],
-  ihracat: [...byModule('export'), ...views('sales', 'stock', 'masterdata', 'accounting', 'finance'), 'sales.quote', 'sales.order', 'accounting.invoice'],
+  ihracat: [...byModule('export'), ...views('sales', 'stock', 'masterdata'), 'sales.quote', 'sales.order', 'accounting.invoice'],
 };
 for (const r of Object.keys(ROLE_PRESETS)) ROLE_PRESETS[r] = Array.from(new Set(ROLE_PRESETS[r]));
 

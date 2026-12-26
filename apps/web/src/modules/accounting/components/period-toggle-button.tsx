@@ -48,10 +48,10 @@ export function PeriodToggleButton({
         revealOnHover &&
           // 11 satırın 11'inde sürekli görünen çerçeveli düğme, DataTable satır eylem menüsüyle
           // (yalnız hover/odakta beliren) çelişen ikinci bir kalıp oluşturuyordu (kritik bulgu,
-          // kriter 11). opacity-0→100 yalnızca transform/opacity kullanır (transition-all yasak);
+          // kriter 11). Belirme geçişi globals.css'teki temel düğme kuralından gelir;
           // group-focus-within klavyeyle Tab'lanınca da düğmeyi görünür kılar (yalnız hover'a
           // bağlı kalsaydı klavye kullanıcısı düğmeyi hiç göremezdi).
-          'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100',
+          'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100',
         className,
       )}
     >

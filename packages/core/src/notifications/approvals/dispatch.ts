@@ -81,7 +81,7 @@ export async function listApprovalQueue(tx: DbOrTx): Promise<ApprovalQueueItem[]
     // alanını hiç render etmez.
     amount: r.kind === 'purchase_draft' ? (poAmountByOrderId.get(r.refId) ?? null) : null,
     confidence: r.confidence !== null ? Number(r.confidence) : null, createdAt: r.createdAt, requestedBy: r.requestedBy,
-    href: (KIND_META[r.kind]?.href ?? (() => '/kokpit'))(r.refId), requiredPermission: permissionForKind(r.kind),
+    href: (KIND_META[r.kind]?.href ?? (() => '/'))(r.refId), requiredPermission: permissionForKind(r.kind),
   }));
 
   const recon = await listPendingMatches(tx);

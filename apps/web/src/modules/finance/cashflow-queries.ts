@@ -1,7 +1,7 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
 import { db, cashflowAssumptions, cashflowLines, salesChannels, channelAssumptions } from '@plantero/db';
-import { projectCashflow, getBreakEven, getSensitivity, type Scenario, type CashflowLine, type BreakEvenResult, type SensitivityResult } from '@plantero/core';
+import { businessDate, projectCashflow, getBreakEven, getCashPosition, getSensitivity, listConsolidatedInstallments, unpaidInstallmentsDueBy, type InstallmentTotal, type Scenario, type CashflowLine, type BreakEvenResult, type CashPosition, type SensitivityResult } from '@plantero/core';
 
 /** Ekrana giden düz (string) DTO — Decimal sunucu bileşeninden istemciye geçemez */
 export type CashflowLineDto = {
@@ -19,9 +19,11 @@ export type CashflowLineDto = {
   netVat: string;
   otherInflows: string;
   investments: string;
+  monthAdjustment: string;
   netCashflow: string;
-  openingCash: string;
-  closingCash: string;
+  /** null: banka bakiyesi bilinmiyor */
+  openingCash: string | null;
+  closingCash: string | null;
   breakEvenRevenue: string;
   actualRevenue: string | null;
   actualCollections: string | null;
@@ -45,9 +47,10 @@ function toDto(l: CashflowLine): Omit<CashflowLineDto, 'actualRevenue' | 'actual
     netVat: l.netVat.toFixed(4),
     otherInflows: l.otherInflows.toFixed(4),
     investments: l.investments.toFixed(4),
+    monthAdjustment: l.monthAdjustment.toFixed(4),
     netCashflow: l.netCashflow.toFixed(4),
-    openingCash: l.openingCash.toFixed(4),
-    closingCash: l.closingCash.toFixed(4),
+    openingCash: l.openingCash?.toFixed(4) ?? null,
+    closingCash: l.closingCash?.toFixed(4) ?? null,
     breakEvenRevenue: l.breakEvenRevenue.toFixed(4),
   };
 }
@@ -64,9 +67,11 @@ export async function listChannelRefs(): Promise<ChannelRef[]> {
 }
 
 /** Nakit akışı sayfası: 36 aylık projeksiyon (salt-okunur — DB'ye yazmaz) + gerçekleşen (varsa) birleştirilmiş */
-export async function getCashflowPage(scenario: Scenario): Promise<{ lines: CashflowLineDto[]; channels: ChannelRef[]; computedAt: Date | null }> {
-  const [lines, actualsRows, channels] = await Promise.all([
-    projectCashflow(db, scenario, { persist: false }),
+export async function getCashflowPage(scenario: Scenario): Promise<{ lines: CashflowLineDto[]; channels: ChannelRef[]; computedAt: Date | null; cash: CashPosition; today: string; unpaidByBalanceDate: InstallmentTotal }> {
+  const today = businessDate(new Date());
+  const [lines, cash, actualsRows, channels, installments] = await Promise.all([
+    projectCashflow(db, scenario, { persist: false, today }),
+    getCashPosition(db, { today }),
     // `scenario='base'` ZORUNLU: (scenario,period) benzersiz anahtarının aynı period için 3 satırı
     // olabilir (base/optimistic/pessimistic) — `refreshActuals` yalnızca 'base'e yazar, diğer ikisinde
     // actual* hep NULL'dur. Filtresiz sorgu ORDER BY olmadan rastgele bir satır dönebilir, bu da
@@ -75,7 +80,10 @@ export async function getCashflowPage(scenario: Scenario): Promise<{ lines: Cash
     // senaryodan bağımsız bir gerçektir (hangi senaryo görüntüleniyor olursa olsun aynı gerçek rakam).
     db.select({ period: cashflowLines.period, actualRevenue: cashflowLines.actualRevenue, actualCollections: cashflowLines.actualCollections, actualFixedExpenses: cashflowLines.actualFixedExpenses, actualNetCashflow: cashflowLines.actualNetCashflow, computedAt: cashflowLines.computedAt }).from(cashflowLines).where(eq(cashflowLines.scenario, 'base')),
     listChannelRefs(),
+    listConsolidatedInstallments(db),
   ]);
+  // Projeksiyonun bakiye tarihiyle aynı gün: ileri tarihli ekstre bugüne çekilir.
+  const balanceDate = cash.asOf && cash.asOf < today ? cash.asOf : today;
   const actualByPeriod = new Map(actualsRows.map((r) => [r.period, r]));
   let latestComputedAt: Date | null = null;
   for (const r of actualsRows) if (r.computedAt && (!latestComputedAt || r.computedAt > latestComputedAt)) latestComputedAt = r.computedAt;
@@ -85,7 +93,7 @@ export async function getCashflowPage(scenario: Scenario): Promise<{ lines: Cash
     return { ...toDto(l), actualRevenue: actual?.actualRevenue ?? null, actualCollections: actual?.actualCollections ?? null, actualFixedExpenses: actual?.actualFixedExpenses ?? null, actualNetCashflow: actual?.actualNetCashflow ?? null };
   });
 
-  return { lines: dtos, channels, computedAt: latestComputedAt };
+  return { lines: dtos, channels, computedAt: latestComputedAt, cash, today, unpaidByBalanceDate: unpaidInstallmentsDueBy(installments, balanceDate) };
 }
 
 export type AssumptionRow = { key: string; value: string; label: string; description: string | null };
@@ -97,7 +105,8 @@ export async function getAssumptions(): Promise<AssumptionRow[]> {
   // düzeltmesi, bkz. `@plantero/core` `deriveWeightedMarginPct`). Bu satırı "Varsayımlar" drawer'ından
   // gizliyoruz: kalsaydı kullanıcı düzenler, sonuç değişmez görünürdü (yanıltıcı UX) — kaynak tek yer
   // artık salt-okunur kanal tablosu (aynı drawer'daki "Kanal tablosu" bölümü).
-  return rows.filter((r) => r.key !== 'weighted_margin_pct').map((r) => ({ key: r.key, value: r.value, label: r.label, description: r.description }));
+  // `opening_cash` da kullanılmaz: açılış nakdi banka bakiyesinden gelir.
+  return rows.filter((r) => r.key !== 'weighted_margin_pct' && r.key !== 'opening_cash').map((r) => ({ key: r.key, value: r.value, label: r.label, description: r.description }));
 }
 
 export type ChannelAssumptionRow = { channelId: string; code: string; name: string; monthlyRevenue: string; contributionMarginPct: string; collectionLagMonths: number };

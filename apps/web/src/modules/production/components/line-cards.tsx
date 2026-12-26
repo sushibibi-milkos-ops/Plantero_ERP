@@ -11,7 +11,7 @@ import { D } from '@plantero/core';
 import type { LineCardRow } from '../queries';
 
 const STATUS_TONE: Record<'running' | 'idle', { label: string; className: string }> = {
-  running: { label: 'Çalışıyor', className: 'bg-success/12 text-success' },
+  running: { label: 'Çalışıyor', className: 'bg-success/12 text-(--ink-success)' },
   idle: { label: 'Boşta', className: 'bg-muted text-muted-foreground' },
 };
 
@@ -170,8 +170,8 @@ function SparklineDelta({ pct }: { pct: number }) {
       className={cn(
         'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[11px] font-medium tabular-nums',
         dir === 'flat' && 'bg-muted text-muted-foreground',
-        dir === 'up' && 'bg-success/12 text-success',
-        dir === 'down' && 'bg-destructive/10 text-destructive',
+        dir === 'up' && 'bg-success/12 text-(--ink-success)',
+        dir === 'down' && 'bg-destructive/10 text-(--ink-danger)',
       )}
       title="Önceki 7 güne göre"
     >

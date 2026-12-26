@@ -17,7 +17,7 @@ import type { MaintenanceOrderRow } from '../queries';
 const COLUMNS: MaintenanceOrderRow['status'][] = ['reported', 'planned', 'in_progress', 'waiting_parts', 'done'];
 
 const DOT_CLASS: Record<string, string> = {
-  neutral: 'bg-foreground/50', muted: 'bg-muted-foreground/60', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive', primary: 'bg-primary',
+  neutral: 'bg-foreground/50', muted: 'bg-muted-foreground/60', info: 'bg-info', success: 'bg-success', warning: 'bg-warning', danger: 'bg-destructive', primary: 'bg-brand',
 };
 
 function Card({ order, onOpen, onStart, onCancel }: { order: MaintenanceOrderRow; onOpen: () => void; onStart: () => void; onCancel: () => void }) {

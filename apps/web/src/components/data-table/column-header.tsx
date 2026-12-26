@@ -15,9 +15,10 @@ export function DataTableColumnHeader<TData, TValue>({
   className?: string;
 }) {
   const align = column.columnDef.meta?.align;
-  // Başlık metni asla kırpılmaz — sütun genişliğini gövde hücreleri belirler (whitespace-nowrap),
+  // Başlık metni burada kırpılmaz — sütun genişliğini gövde hücreleri belirler (whitespace-nowrap),
   // dar sütunlar meta.width ile açıkça genişletilir; aksi halde "Kalite Skoru" gibi başlıklar kesilip
-  // altındaki dar gövde ile tutarsız görünürdü.
+  // altındaki dar gövde ile tutarsız görünürdü. Yalnızca kullanıcı sütunu kendisi daraltınca
+  // DataTable başlığı "…" ile keser.
   if (!column.getCanSort() || column.columnDef.meta?.noSort) {
     return <span className={cn('block whitespace-nowrap', align === 'right' && 'text-right', className)}>{title}</span>;
   }
@@ -28,8 +29,8 @@ export function DataTableColumnHeader<TData, TValue>({
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        'group/th -mx-1.5 inline-flex h-7 max-w-full items-center gap-1 rounded px-1.5 text-left whitespace-nowrap select-none',
-        'hover:bg-fill hover:text-foreground',
+        'group/th -mx-1.5 inline-flex h-7 max-w-full items-center gap-1 rounded-sm px-1.5 text-left whitespace-nowrap select-none',
+        'hover:bg-accent hover:text-foreground',
         // Kök neden (P2 shell-datatable-sortheader-focus-01, kriter 8): odak halkası token'ı yoktu,
         // klavye odağı UA'nın varsayılan `outline: auto 1px`'ine düşüyordu — uygulamanın geri kalanı
         // (Button, DateField vb.) hep aynı 3px `ring-ring/50` verir; sıralama başlığı tek istisnaydı.

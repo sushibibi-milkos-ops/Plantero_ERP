@@ -7,7 +7,7 @@ import { db, schema } from '@plantero/db';
 import {
   D, recordPayment, unapplyPayment, postJournalEntry, reverseJournalEntry,
   createExpensePurchaseInvoice, createCreditNote, cancelInvoice,
-  closePeriod, openPeriod, closeVatPeriod,
+  closePeriod, openPeriod,
   applyEInvoiceResult, getEInvoiceSendContext, resolveEInvoiceKind,
   approveReconciliationMatch, rejectReconciliationMatch,
   manualReconciliationMatch, ignoreBankTransaction, importStatement,
@@ -22,7 +22,7 @@ import { bizimhesap } from '@plantero/integrations/einvoice/bizimhesap';
 import { parseCsv } from '@plantero/integrations/bank/csv';
 import { parseMt940 } from '@plantero/integrations/bank/mt940';
 import { requirePermission } from '@/lib/auth';
-import { withAudit, type AuditInfo } from '@/lib/actions';
+import { withAudit } from '@/lib/actions';
 import { listOpenInvoicesForPartner } from './queries';
 
 /* ==================================================================== */
@@ -39,7 +39,10 @@ const createExpenseInvoiceSchema = z.object({
   lines: z.array(expenseLineSchema).min(1, 'En az bir satır ekleyin'),
 });
 
+// Gider, iade ve iptal muhasebe işi: accounting.invoice satışta da olduğundan (siparişten fatura
+// kesmek için) tek başına yetmez, ayrıca accounting.view aranır.
 export const createExpenseInvoiceAction = withAudit('accounting.createExpenseInvoice', async (raw: z.infer<typeof createExpenseInvoiceSchema>) => {
+  await requirePermission('accounting.view');
   const user = await requirePermission('accounting.invoice');
   const input = createExpenseInvoiceSchema.parse(raw);
   const { invoice } = await db.transaction((tx) =>
@@ -55,6 +58,7 @@ export const createExpenseInvoiceAction = withAudit('accounting.createExpenseInv
 
 const creditNoteSchema = z.object({ invoiceId: z.string().uuid(), reason: z.string().trim().min(3, 'Gerekçe girin') });
 export const createCreditNoteAction = withAudit('accounting.createCreditNote', async (raw: z.infer<typeof creditNoteSchema>) => {
+  await requirePermission('accounting.view');
   const user = await requirePermission('accounting.invoice');
   const input = creditNoteSchema.parse(raw);
   const { invoice } = await db.transaction((tx) => createCreditNote(tx, input, user.actor));
@@ -65,6 +69,7 @@ export const createCreditNoteAction = withAudit('accounting.createCreditNote', a
 
 const cancelInvoiceSchema = z.object({ invoiceId: z.string().uuid(), reason: z.string().trim().optional().nullable() });
 export const cancelInvoiceAction = withAudit('accounting.cancelInvoice', async (raw: z.infer<typeof cancelInvoiceSchema>) => {
+  await requirePermission('accounting.view');
   const user = await requirePermission('accounting.invoice');
   const input = cancelInvoiceSchema.parse(raw);
   const { invoice } = await db.transaction((tx) => cancelInvoice(tx, input.invoiceId, user.actor, { reason: input.reason || undefined }));
@@ -96,32 +101,6 @@ export const sendEInvoiceAction = withAudit('accounting.sendEInvoice', async (ra
     data: { eInvoiceStatus: updated.eInvoiceStatus, uuid: updated.eInvoiceUuid, sandbox: sendResult.sandbox },
     audit: { action: 'other', tableName: 'invoices', recordId: invoice.id, summary: `${invoice.docNo}: e-belge (${kind}) gönderildi — ${updated.eInvoiceStatus}` },
   };
-});
-
-const bulkSendEInvoiceSchema = z.object({ invoiceIds: z.array(z.string().uuid()).min(1) });
-export const sendBulkEInvoiceAction = withAudit('accounting.sendBulkEInvoice', async (raw: z.infer<typeof bulkSendEInvoiceSchema>) => {
-  const user = await requirePermission('accounting.einvoice');
-  const input = bulkSendEInvoiceSchema.parse(raw);
-  const { invoiceLines } = schema;
-  let sent = 0;
-  const auditEntries: AuditInfo[] = [];
-  for (const invoiceId of input.invoiceIds) {
-    const { invoice, partner } = await db.transaction((tx) => getEInvoiceSendContext(tx, invoiceId));
-    if (invoice.eInvoiceStatus === 'accepted') continue;
-    const lines = await db.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, invoiceId));
-    const kind = resolveEInvoiceKind(partner, invoice);
-    const sendResult = await bizimhesap.sendInvoice({
-      kind, docNo: invoice.docNo, partnerName: partner.name, partnerTaxNumber: partner.taxNumber ?? undefined, partnerTaxOffice: partner.taxOffice ?? undefined,
-      invoiceDate: invoice.invoiceDate, currency: invoice.currency,
-      lines: lines.map((l) => ({ description: l.description, qty: l.qty, unitPrice: l.unitPrice, vatRate: l.vatRate, lineTotal: l.lineTotal })),
-      subtotal: invoice.subtotal, vatTotal: invoice.vatTotal, grandTotal: invoice.grandTotal,
-    });
-    const updated = await db.transaction((tx) => applyEInvoiceResult(tx, invoiceId, { kind, ok: sendResult.ok, uuid: sendResult.uuid, ettn: sendResult.ettn, status: sendResult.status, error: sendResult.error }, user.actor));
-    auditEntries.push({ action: 'other', tableName: 'invoices', recordId: invoiceId, summary: `${invoice.docNo}: toplu e-belge gönderimi — ${updated.eInvoiceStatus}` });
-    sent++;
-  }
-  revalidatePath('/muhasebe/faturalar');
-  return { data: { sent }, audit: auditEntries };
 });
 
 /* ==================================================================== */
@@ -201,6 +180,8 @@ export const importBankStatementAction = withAudit('accounting.importStatement',
 
   const result = await db.transaction((tx) => importStatement(tx, {
     bankAccountId: input.bankAccountId, source: input.source, lines: parsedForImport,
+    periodStart: mt940?.openingBalance.date ?? null,
+    periodEnd: mt940?.closingBalance.date ?? null,
     openingBalance: mt940 ? signedBalance(mt940.openingBalance) : null,
     closingBalance: mt940 ? signedBalance(mt940.closingBalance) : null,
   }, user.actor));
@@ -320,17 +301,8 @@ export const reverseJournalEntryAction = withAudit('accounting.reverseJournal', 
 });
 
 /* ==================================================================== */
-/* KDV + dönemler                                                       */
+/* Mali dönemler                                                        */
 /* ==================================================================== */
-
-const vatPeriodSchema = z.object({ period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'YYYY-MM biçiminde girin') });
-export const closeVatPeriodAction = withAudit('accounting.closeVatPeriod', async (raw: z.infer<typeof vatPeriodSchema>) => {
-  const user = await requirePermission('accounting.post');
-  const input = vatPeriodSchema.parse(raw);
-  const result = await db.transaction((tx) => closeVatPeriod(tx, input.period, user.actor));
-  revalidatePath('/muhasebe/kdv');
-  return { data: result, audit: result.skipped ? undefined : { action: 'post', tableName: 'vat_periods', recordId: result.period, summary: `${result.period} KDV dönemi hesaplandı` } };
-});
 
 const periodSchema = z.object({ code: z.string().min(1) });
 export const closeFiscalPeriodAction = withAudit('accounting.closePeriod', async (raw: z.infer<typeof periodSchema>) => {

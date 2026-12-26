@@ -275,12 +275,25 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     expect(Number(ctx.partnerBalanceAfterInvoice)).toBeCloseTo(Number(ctx.partnerBalanceBeforeInvoice) + Number(ctx.invoiceGrandTotal), 2);
   });
 
-  test('Adım 2 — faturada "e-Fatura gönder": sandbox accepted, UUID + GİB no görünür', async () => {
+  test('Adım 2 — faturada "e-Fatura gönder": sandbox accepted, UUID + GİB no görünür, ikinci kez gönderilemez', async ({ browser }) => {
     await page.goto(`/muhasebe/faturalar/${ctx.invoiceId}`);
     await expect(page.getByRole('heading', { level: 1, name: ctx.invoiceDocNo! })).toBeVisible();
 
-    await page.getByRole('button', { name: 'e-Fatura gönder' }).click();
+    // Gönderimden önce açılmış ikinci sekme: düğme orada kalır, ikinci gönderimi sunucu reddetmeli
+    const staleContext = await browser.newContext({ storageState: await page.context().storageState() });
+    const staleTab = await staleContext.newPage();
+    await staleTab.goto(`/muhasebe/faturalar/${ctx.invoiceId}`, { waitUntil: 'networkidle' });
+
+    const sendButton = page.getByRole('button', { name: 'e-Fatura gönder' });
+    await sendButton.click();
     await expect(page.getByText(/e-Belge gönderildi/)).toBeVisible({ timeout: 15_000 });
+    await expect(sendButton).toHaveCount(0);
+
+    const sentAt = psqlOne(`select e_invoice_sent_at from invoices where id = '${ctx.invoiceId}'`);
+    await staleTab.getByRole('button', { name: 'e-Fatura gönder' }).click();
+    await expect(staleTab.getByText('Bu fatura için e-belge zaten gönderildi.')).toBeVisible({ timeout: 15_000 });
+    expect(psqlOne(`select e_invoice_sent_at from invoices where id = '${ctx.invoiceId}'`)).toBe(sentAt);
+    await staleContext.close();
 
     await expect(page.getByText('e-Belge', { exact: true }).first()).toBeVisible();
     const uuidRow = psqlRows(`select e_invoice_status, e_invoice_uuid, e_invoice_no, e_invoice_type from invoices where id = '${ctx.invoiceId}'`)[0]!;
@@ -508,30 +521,12 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     // GERİ DÖNMELİ — "her koşulda mutlak sıfır" DEĞİL.
     const balanceAfterPayment = psqlOne(`select balance from partners where id='${ctx.partnerId}'`)!;
     const balanceKpi = page.getByText('Güncel bakiye', { exact: true }).locator('xpath=ancestor::*[self::div][1]');
-    // BULGU (K-NUMBERFLOW-STYLE-POLLUTION, bu turda canlı tespit edildi — test hatası, UI doğru
-    // görünüyor): `KpiCard`'ın para değerlerini bastığı `@number-flow/react`, render edilen
-    // `<number-flow-react>` özel elemanının İÇİNE (light DOM, shadow DOM DEĞİL) bir `<style>` etiketi
-    // enjekte ediyor (`number-flow-react > span{font-kerning:none; ...}`). Ham DOM API'si
-    // `Element.textContent` — Playwright'ın KENDİ metin motorunun (getByText/toContainText/toHaveText)
-    // aksine — `<style>` içeriğini de bir metin düğümü olarak sayar; bu yüzden `balanceKpi.textContent()`
-    // gerçekte "Güncel bakiyenumber-flow-react > span{font-kerning:none; ...0.25em... 1px...}-₺2.782,18"
-    // gibi CSS kural metniyle KİRLENMİŞ bir dize döndürüyordu — rakam ayıklama regex'i CSS içindeki
-    // "0.25", "1" gibi sahte rakamları da asıl tutarla karıştırıp hep NaN/anlamsız bir sayı üretiyordu
-    // (canlı doğrulandı: `page.evaluate` ile ham `outerHTML` dökümü + izole bir Playwright betiğiyle
-    // ekran görüntüsünde "-₺2.782,18" doğru basılıyorken `.textContent()` her seferinde bozuk çıktı
-    // verdiği kanıtlandı — 10 saniyelik `.poll()` penceresi boyunca hep NaN, yani bir zamanlama/animasyon
-    // yarışı DEĞİL, deterministik bir kirlenme). Düzeltme: `evaluate` içinde DOM klonundan `<style>`
-    // etiketleri silinip metin ONDAN okunur (`innerText`/tekil `<span>` hedeflemesi de bu ortamda
-    // güvenilir bulunmadı — özel eleman + giriş animasyonu birlikte kararsız davranıyor).
     await expect
       .poll(
         async () => {
-          const text = await balanceKpi.evaluate((el) => {
-            const clone = el.cloneNode(true) as HTMLElement;
-            clone.querySelectorAll('style').forEach((s) => s.remove());
-            return clone.textContent ?? '';
-          });
-          return Number(text.replace(/[^\d,-]/g, '').replace(',', '.'));
+          const text = await balanceKpi.locator('[data-slot="kpi-value"]').innerText();
+          // tr-TR: binlik "." atılır, ondalık "," noktaya döner. Rakamsız metin 0 sayılmaz.
+          return /\d/.test(text) ? Number(text.replace(/[^\d,-]/g, '').replace(',', '.')) : Number.NaN;
         },
         { message: 'Ekrandaki "Güncel bakiye" DB\'deki partners.balance ile eşleşmeli', timeout: 10_000 },
       )
@@ -559,7 +554,8 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
   test('Adım 6 — sentetik projeksiyonda minimum ciro hesaplanır', async () => {
     await page.goto('/finans/break-even');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const target = psqlOne(`select break_even_revenue from cashflow_lines where period = '2026-09' and scenario = 'base'`);
+    // Kalıcı satırlar içinde bulunulan aydan başlar; geçmiş bir ay yeni kurulan veritabanında yazılmaz.
+    const target = psqlOne(`select break_even_revenue from cashflow_lines where period = to_char(now() at time zone 'Europe/Istanbul', 'YYYY-MM') and scenario = 'base'`);
     expect(Number(target)).toBeGreaterThan(0);
   });
 
@@ -580,7 +576,11 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
     await expect(page.getByRole('button', { name: 'Yeniden hesapla' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Varsayımlar' })).toBeVisible();
 
-    // Düzenlenecek hücre olarak EYLÜL 2026 (başlangıç dönemi)
+    // Pencere her ay kayar: önce yeniden hesaplanır ki kayıtlı son ay ekrandaki son sütun olsun.
+    await page.getByRole('button', { name: 'Yeniden hesapla' }).click();
+    await expect(page.getByText(/Projeksiyon yeniden hesaplandı/)).toBeVisible({ timeout: 15_000 });
+
+    // Düzenlenecek hücre olarak içinde bulunulan ay (başlangıç dönemi)
     // BİLEREK KULLANILMAZ — override kalıcıdır (packages/core/src/finance/cashflow.ts::applyOverride,
     // "null/boş = formüle dön" yalnızca sunucu tarafında bir kavramdır; EditableCell.onBlur'da metin
     // boşaltılırsa onCommit HİÇ tetiklenmiyor — bkz. cashflow-table.tsx satır ~43-47 `trimmed===''`
@@ -609,13 +609,13 @@ test.describe('Akış: Fatura → e-Fatura → Banka mutabakatı → Tahsilat ka
 
     // "Anında" — tam sayfa navigasyonu OLMADAN (router.refresh() ile) ekrandaki kapanış nakit
     // hücresi de yeni DB değerine dönmeli.
-    const closingCashRow = page.locator('tr').filter({ has: page.getByText('DÖNEM SONU NAKİT', { exact: true }) });
+    const closingCashRow = page.locator('tr').filter({ has: page.getByText('Dönem sonu nakit', { exact: true }) });
     const closingCashCell = closingCashRow.locator('td').last();
     await expect
       .poll(async () => {
         const text = (await closingCashCell.textContent()) ?? '';
         return Number(text.replace(/[^\d,-]/g, '').replace(',', '.'));
-      }, { message: 'Ekrandaki DÖNEM SONU NAKİT hücresi yeni override sonrası DB değerine dönmeli', timeout: 10_000 })
+      }, { message: 'Ekrandaki Dönem sonu nakit hücresi yeni override sonrası DB değerine dönmeli', timeout: 10_000 })
       .toBeCloseTo(Math.round(Number(closingCashAfter)), 0);
   });
 });
@@ -797,7 +797,7 @@ test.describe('Negatifler (phase2)', () => {
     await expect(page.getByText('Faturalar', { exact: true })).not.toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Ana menü' });
-    await expect(nav.getByText('Muhasebe', { exact: true })).not.toBeVisible();
+    await expect(nav.getByText('Finans', { exact: true })).not.toBeVisible();
   });
 });
 

@@ -18,6 +18,8 @@ export const dynamic = 'force-dynamic';
  * faturası formunu açar.
  */
 export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<{ tur?: string }> }) {
+  // accounting.invoice satışta da var; gider/alış faturası muhasebe işi olduğundan view de aranır.
+  await requirePermission('accounting.view');
   await requirePermission('accounting.invoice');
   const { tur } = await searchParams;
   const [suppliers, expenseAccounts] = await Promise.all([listSuppliersForExpense(), listExpenseAccounts()]);
@@ -27,7 +29,7 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
       <>
         <PageHeader title="Yeni Fatura" description="Satış faturaları burada elle oluşturulmaz" />
         <p className="max-w-3xl text-[13px] text-muted-foreground">
-          Satış faturaları sevkiyattan (irsaliyeden) otomatik oluşur — bkz. <span className="font-medium text-foreground">Depo → Sevkiyat</span>.
+          Satış faturaları sevkiyattan (irsaliyeden) otomatik oluşur — bkz. <span className="font-medium text-foreground">Depo → Çıkış Fişleri</span>.
           Kaynak siparişi/sevkiyatı olmayan bir tutarı kaydetmeniz gerekiyorsa gider/alış faturası formunu kullanın.
         </p>
       </>

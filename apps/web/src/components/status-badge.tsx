@@ -1,17 +1,16 @@
 import { cn } from '@/lib/utils';
 import { getStatusInfo, type StatusKind, type StatusTone } from '@/lib/status';
 
-// iPadOS "tinted" kapsül: tint %15 zemin + koyultulmuş tint metin (--ink-*: AA kontrast).
-// iOS 3: uyarı/hata (danger, warning) kırmızı-turuncu bildirim rozeti; diğer durumlar düz koyu zeminli
-// kapsül + beyaz metin gölgesi (ios3.css `.ios-pill[data-tone]`). Nokta beyaz.
+// Pastel zemin + aynı tonda ince çerçeve + koyultulmuş tint metin (--ink-*: AA kontrast).
 const TONE_CLASSES: Record<StatusTone, { badge: string; dot: string }> = {
-  neutral: { badge: 'ios-pill border-transparent', dot: 'bg-white/80' },
-  muted: { badge: 'ios-pill border-transparent', dot: 'bg-white/70' },
-  info: { badge: 'ios-pill border-transparent', dot: 'bg-white/85' },
-  success: { badge: 'ios-pill border-transparent', dot: 'bg-white/85' },
-  warning: { badge: 'ios-pill', dot: 'bg-white/90' },
-  danger: { badge: 'ios-pill', dot: 'bg-white/90' },
-  primary: { badge: 'ios-pill border-transparent', dot: 'bg-white/85' },
+  neutral: { badge: 'bg-fill text-foreground/80 border-border', dot: 'bg-foreground/45' },
+  muted: { badge: 'bg-fill text-muted-foreground border-border', dot: 'bg-muted-foreground/60' },
+  info: { badge: 'bg-info/12 text-(--ink-info) border-info/30', dot: 'bg-info' },
+  success: { badge: 'bg-success/12 text-(--ink-success) border-success/30', dot: 'bg-success' },
+  warning: { badge: 'bg-warning/18 text-(--ink-warning) border-warning/40', dot: 'bg-warning' },
+  danger: { badge: 'bg-destructive/10 text-(--ink-danger) border-destructive/25', dot: 'bg-destructive' },
+  // `primary` tonu marka yeşili basar: "Onaylandı"/"Devam ediyor" koyu nötr ana düğme rengine düşmesin
+  primary: { badge: 'bg-brand/12 text-(--ink-brand) border-brand/30', dot: 'bg-brand' },
 };
 
 /** `emphasis="subtle"` metin/nokta rengini korur ama dolguyu kaldırır (bkz. work_order özel durumu aşağıda). */
@@ -22,11 +21,11 @@ const TONE_TEXT: Record<StatusTone, string> = {
   success: 'text-(--ink-success)',
   warning: 'text-(--ink-warning)',
   danger: 'text-(--ink-danger)',
-  primary: 'text-(--ink-primary)',
+  primary: 'text-(--ink-brand)',
 };
 
 /**
- * Durum rozeti: sözlükten TR etiket + ton. iPadOS tinted kapsül (tint %15 zemin + tint metin) + nokta, 24px yükseklik.
+ * Durum rozeti: sözlükten TR etiket + ton. Kapsül (pastel zemin + ince çerçeve) + nokta, 24px yükseklik.
  * `kind` verilirse enuma özel etiket kullanılır; `label` ile ezilebilir.
  */
 export function StatusBadge({
@@ -72,7 +71,6 @@ export function StatusBadge({
   return (
     <span
       data-status={status ?? ''}
-      data-tone={subtle ? undefined : resolvedTone}
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium whitespace-nowrap',
         size === 'sm' ? 'h-6 px-2.5 text-[12px]' : 'h-7 px-3 text-[13px]',
@@ -80,8 +78,8 @@ export function StatusBadge({
         className,
       )}
     >
-      {dot ? <span aria-hidden className={cn('size-1.5 rounded-full', subtle ? 'bg-current' : t.dot, pulseDot && 'motion-safe:animate-pulse')} /> : null}
-      {label ?? info.label}
+      {dot ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', t.dot, pulseDot && 'motion-safe:animate-pulse')} /> : null}
+      <span>{label ?? info.label}</span>
     </span>
   );
 }

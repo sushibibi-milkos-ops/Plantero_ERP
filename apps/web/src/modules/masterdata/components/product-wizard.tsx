@@ -195,7 +195,7 @@ export function ProductWizard({ segments, uoms, supplierOptions }: { segments: S
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         {/* Canlı SKU önizleme */}
-        <div className="sticky top-14 z-10 -mx-4 border-b border-border/60 bg-background/95 px-4 py-3 backdrop-blur-sm md:static md:mx-0 md:rounded-lg md:border md:border-border/70 md:bg-muted/30 md:px-4 md:backdrop-blur-none">
+        <div className="sticky top-14 z-10 -mx-4 border-b border-border/60 bg-background px-4 py-3 md:static md:mx-0 md:rounded-lg md:border md:border-border/70 md:bg-muted/30 md:px-4">
           <div className="flex flex-wrap items-center gap-3">
             <Sparkles className="size-4 text-primary" />
             <div className="flex items-baseline gap-0.5 font-mono text-xl font-semibold tracking-tight">
@@ -212,7 +212,7 @@ export function ProductWizard({ segments, uoms, supplierOptions }: { segments: S
                   <AlertTriangle className="size-3" /> Çakışma — kod dolu
                 </Badge>
               ) : (
-                <Badge className="gap-1 border-transparent bg-success/12 text-success hover:bg-success/12">
+                <Badge className="gap-1 border-success/30 bg-success/12 text-(--ink-success) hover:bg-success/12">
                   <CheckCircle2 className="size-3" /> Boş kod
                 </Badge>
               )

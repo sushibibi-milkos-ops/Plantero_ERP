@@ -20,7 +20,7 @@ export function SignedAmount({ value, currency, className }: { value: string | n
   const isOut = v.lt(0);
   return (
     <span className={cn('inline-flex items-center justify-end gap-0.5', className)}>
-      <span aria-hidden className="text-muted-foreground/70">{isOut ? '−' : '+'}</span>
+      <span aria-hidden className="text-muted-foreground">{isOut ? '−' : '+'}</span>
       <MoneyCell value={v.abs().toFixed(4)} currency={currency} />
     </span>
   );

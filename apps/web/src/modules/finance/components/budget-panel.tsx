@@ -129,14 +129,14 @@ export function BudgetPanel({ lines, summary }: { lines: BudgetLineRow[]; summar
     <div className="space-y-4">
       <div className="rounded-xl border border-border/70 bg-card p-4">
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex gap-1 rounded-lg bg-muted p-0.5">
+          <div className="flex gap-1 rounded-md border border-border bg-muted p-0.5">
             {(['revenue', 'fixed_expense'] as Kind[]).map((k) => (
               <button
                 key={k}
                 onClick={() => setKindFilter(k)}
                 className={cn(
-                  'min-h-11 rounded-md px-3 py-2.5 text-[13px] font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-0 md:py-1.5',
-                  kindFilter === k ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                  'min-h-11 rounded-sm px-3 py-2.5 text-[13px] font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-0 md:py-1.5',
+                  kindFilter === k ? 'bg-card text-foreground ring-1 ring-border' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {k === 'revenue' ? 'Ciro' : 'Sabit gider'}

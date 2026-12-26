@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { filterNav, makeCan, type NavGroup, type PermissionChecker } from '@/lib/nav';
+import { filterNav, makeCan, type MenuGroup, type PermissionChecker } from '@/lib/nav';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 import { MobileNav } from './mobile-nav';
 import { CommandMenu } from './command-menu';
+import { SIDEBAR_COOKIE, SIDEBAR_WIDTH_COOKIE } from './sidebar-cookie';
 
 export type ShellUser = {
   userId: string;
@@ -19,9 +20,12 @@ export type ShellUser = {
 type ShellContextValue = {
   user: ShellUser;
   can: PermissionChecker;
-  nav: NavGroup[];
+  nav: MenuGroup[];
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
+  /** Açık kenar çubuğunun kayıtlı genişliği (px); dar ekranda CSS %40 ile sınırlar */
+  width: number;
+  setWidth: (v: number) => void;
   commandOpen: boolean;
   setCommandOpen: (v: boolean) => void;
   mobileMenuOpen: boolean;
@@ -40,23 +44,24 @@ export function useShell(): ShellContextValue {
   return ctx;
 }
 
-export const SIDEBAR_COOKIE = 'plantero_sidebar';
-
 /**
  * Uygulama kabuğu: sol kenar çubuğu + üst bar + mobil alt sekmeler + ⌘K.
- * Daraltma durumu cookie'de tutulur (SSR'da doğru genişlikle gelir, zıplama olmaz).
+ * Daraltma durumu ve genişlik cookie'de tutulur (SSR'da doğru genişlikle gelir, zıplama olmaz).
  */
 export function AppShell({
   user,
   initialCollapsed,
+  initialWidth,
   children,
 }: {
   user: ShellUser;
   initialCollapsed: boolean;
+  initialWidth: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsedState] = useState(initialCollapsed);
+  const [width, setWidthState] = useState(initialWidth);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -67,6 +72,11 @@ export function AppShell({
   const setCollapsed = useCallback((v: boolean) => {
     setCollapsedState(v);
     document.cookie = `${SIDEBAR_COOKIE}=${v ? 'collapsed' : 'expanded'}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
+
+  const setWidth = useCallback((v: number) => {
+    setWidthState(v);
+    document.cookie = `${SIDEBAR_WIDTH_COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`;
   }, []);
 
   // Rota değişince mobil menüyü kapat. Odak modunu burada sıfırlamıyoruz — `useFocusMode()` kendi
@@ -94,8 +104,8 @@ export function AppShell({
   }, [collapsed, setCollapsed]);
 
   const value = useMemo<ShellContextValue>(
-    () => ({ user, can, nav, collapsed, setCollapsed, commandOpen, setCommandOpen, mobileMenuOpen, setMobileMenuOpen, focusMode, setFocusMode }),
-    [user, can, nav, collapsed, setCollapsed, commandOpen, mobileMenuOpen, focusMode],
+    () => ({ user, can, nav, collapsed, setCollapsed, width, setWidth, commandOpen, setCommandOpen, mobileMenuOpen, setMobileMenuOpen, focusMode, setFocusMode }),
+    [user, can, nav, collapsed, setCollapsed, width, setWidth, commandOpen, mobileMenuOpen, focusMode],
   );
 
   // Odak modu: kenar çubuğu, üst bar ve mobil sekmeler kalkar; içerik viewport'un tamamını kullanır.
@@ -119,15 +129,12 @@ export function AppShell({
 
   return (
     <ShellContext.Provider value={value}>
-      <div className="flex min-h-dvh bg-background">
+      <div className="flex min-h-dvh bg-background print:min-h-0">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-clip print:overflow-visible">
           <Topbar />
-          {/* pb-32 (128px) mobilde: FormActions (sticky bottom-16, ~52px) + MobileNav (fixed bottom-0,
-              h-14=56px) alt 116px'i kaplıyor — eski pb-24 (96px) 20px kısa kalıp formun son alanlarını
-              (ör. "Müşteri sipariş no") tab bar'ın altında bırakıyordu (Tur 2 bulgusu).
-              Şimdi: --tabbar-h (56px + env(safe-area-inset-bottom)) + 72px eylem şeridi payı — çentikli/ana ekran
-              göstergeli iPhone'larda da son öğe çubuğun üstünde kalır (docs/MOBILE-AUDIT.md). */}
+          {/* Mobil alt dolgu: alt sekmeler (--tabbar-h, güvenli alan dahil) + 72px yapışkan eylem şeridi
+              payı; formun son alanları örtülmesin (docs/MOBILE-AUDIT.md). */}
           <main id="main" className="flex-1 px-4 pt-4 pb-[calc(var(--tabbar-h)+4.5rem)] md:px-6 md:pt-8 md:pb-12">
             <div className="mx-auto w-full max-w-[1400px]">{children}</div>
           </main>

@@ -1,7 +1,6 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
-import { db, bankAccounts } from '@plantero/db';
-import { sum, toDb, loadSalesHistory, loadCashHistory, listForecastChannels, getLatestForecasts, type ForecastRow } from '@plantero/core';
+import { db } from '@plantero/db';
+import { getCashPosition, loadSalesHistory, loadCashHistory, listForecastChannels, getLatestForecasts, type ForecastRow } from '@plantero/core';
 
 export type ForecastPageData = {
   salesHistory: { period: string; amount: string }[];
@@ -11,7 +10,7 @@ export type ForecastPageData = {
   channelForecast: ForecastRow[];
   cashForecast: ForecastRow[];
   /**
-   * Güncel banka bakiyesi toplamı (aktif hesaplar) — kriter 6 kök neden düzeltmesi (finans-tahmin-15):
+   * Güncel TL banka bakiyesi toplamı (bilinmiyorsa null) — kriter 6 kök neden düzeltmesi (finans-tahmin-15):
    * `forecasts(kind='cash').predicted` KÜMÜLATİF dönem sonu bakiye tahminidir (bkz. `packages/ai/src/
    * forecast.ts` `balance = balance.plus(inflow).minus(outflow)`), oysa grafikteki "Gerçekleşen" serisi
    * (`cashHistory`) AYLIK net nakit akışıdır — aynı eksende iki farklı birim. Bu değer, kümülatif
@@ -19,19 +18,18 @@ export type ForecastPageData = {
    * (ilk tahmin ayının bir önceki bakiyesi) olarak kullanılır; `forecasts` tablosuna yazılmaz, yalnızca
    * ekranda tek-birim grafik üretmek için taze okunur.
    */
-  currentBankBalance: string;
+  currentBankBalance: string | null;
 };
 
 export async function getForecastPage(): Promise<ForecastPageData> {
-  const [salesHistory, cashHistory, channels, salesForecast, channelForecast, cashForecast, accounts] = await Promise.all([
+  const [salesHistory, cashHistory, channels, salesForecast, channelForecast, cashForecast, position] = await Promise.all([
     loadSalesHistory(db, { months: 12 }),
     loadCashHistory(db),
     listForecastChannels(db),
     getLatestForecasts(db, 'sales'),
     getLatestForecasts(db, 'channel_sales'),
     getLatestForecasts(db, 'cash'),
-    db.select({ balance: bankAccounts.statementBalance }).from(bankAccounts).where(eq(bankAccounts.isActive, true)),
+    getCashPosition(db),
   ]);
-  const currentBankBalance = toDb(sum(accounts.map((a) => a.balance)));
-  return { salesHistory, cashHistory, channels, salesForecast, channelForecast, cashForecast, currentBankBalance };
+  return { salesHistory, cashHistory, channels, salesForecast, channelForecast, cashForecast, currentBankBalance: position.total };
 }

@@ -8,7 +8,7 @@ import { KpiCard } from '@/components/kpi-card';
 import { KpiStripRow } from '@/components/kpi-strip';
 import { ZERO, D, toDb } from '@plantero/core';
 
-export const metadata: Metadata = { title: 'Sevkiyat' };
+export const metadata: Metadata = { title: 'Çıkış Fişleri' };
 export const dynamic = 'force-dynamic';
 
 export default async function DeliveriesPage() {
@@ -25,7 +25,7 @@ export default async function DeliveriesPage() {
   return (
     <>
       <PageHeader
-        title="Sevkiyat"
+        title="Çıkış Fişleri"
         description={`${deliveries.length} irsaliye · ${pendingAction} rezerve`}
         actions={userCan(user, 'stock.pick') ? <CreateDeliveryDialog orders={shippable.map((o) => ({ id: o.order.id, docNo: o.order.docNo, partnerName: o.partnerName }))} /> : undefined}
       />

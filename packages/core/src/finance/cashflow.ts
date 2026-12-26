@@ -1,8 +1,10 @@
 import { and, eq } from 'drizzle-orm';
-import { cashflowAssumptions, channelAssumptions, salesChannels, fixedExpenses, loanInstallments, cashflowLines, type DbOrTx } from '@plantero/db';
+import { bankAccounts, bankTransactions, cashflowAssumptions, channelAssumptions, salesChannels, fixedExpenses, loanInstallments, cashflowLines, type DbOrTx } from '@plantero/db';
 import { D, ONE, ZERO, max as maxDecimal, round4, toDb, sum, type Decimal } from '../money.js';
 import { businessDate } from '../dates.js';
-import { getAccountBalance } from '../accounting/journal.js';
+import { ValidationError } from '../auth/errors.js';
+import { getChannelRevenue, sumRevenue } from '../sales/revenue.js';
+import { getCashPosition } from './cashPosition.js';
 
 /**
  * Dosyadan veya veritabanından gelen varsayımlarla nakit akışı hesaplanır.
@@ -19,7 +21,8 @@ import { getAccountBalance } from '../accounting/journal.js';
  *  - satır 41 (Kredi anapara)     → `loanPrincipal` = −Σ(loan_installments.principal, period)
  *  - satır 42 (Net KDV)           → `netVat` = −TOPLAM CİRO × net KDV%
  *  - satır 43-44 (Diğer/Yatırım)  → `otherInflows` / `investments` (elle girilir — mavi hücre override)
- *  - satır 45 (NET NAKİT AKIŞI)   → `netCashflow` = tahsilat+değişken+sabit+faiz+vergi+anapara+KDV+diğer+yatırım
+ *  - Excel'de yok (Ay içi düzeltme)→ `monthAdjustment` = banka bakiyesine zaten yansımış kısım ve gecikmiş taksitler
+ *  - satır 45 (NET NAKİT AKIŞI)   → `netCashflow` = tahsilat+değişken+sabit+faiz+vergi+anapara+KDV+diğer+yatırım+düzeltme
  *  - satır 46-47 (Dönem başı/sonu)→ `openingCash` / `closingCash` (zincirleme: bir sonraki ayın açılışı bu ayın kapanışı)
  *  - satır 49 (HEDEF CİRO)        → `breakEvenRevenue`
  */
@@ -38,7 +41,7 @@ export const SCENARIO_LABELS: Record<Scenario, string> = { base: 'Baz', optimist
 const SCENARIO_FACTOR: Record<Scenario, string> = { base: '1', optimistic: '1.15', pessimistic: '0.85' };
 
 export const PROJECTION_MONTHS = 36;
-/** Excel "Eyl 2026 → Ağu 2029" aralığının ilk ayı */
+/** Excel'in ilk ayı: büyüme, yıllık gider artışı ve tahsilat vadesi buradan sayılır (gösterilen ilk ay değil) */
 export const PROJECTION_START_PERIOD = '2026-09';
 
 function parsePeriod(period: string): { y: number; m: number } {
@@ -74,7 +77,6 @@ export function daysInMonth(period: string): number {
 export type ChannelAssumptionInput = { code: string; name: string; monthlyRevenue: Decimal; contributionMarginPct: Decimal; collectionLagMonths: number };
 
 export type CashflowAssumptionsInput = {
-  openingCash: Decimal;
   weightedMarginPct: Decimal;
   netVatPct: Decimal;
   corporateTaxRate: Decimal;
@@ -87,10 +89,28 @@ export type CashflowAssumptionsInput = {
 /** Dönem (`YYYY-MM`) → düz anahtar/değer override haritası: `revenue.<kanalKodu>`, `otherInflows`, `investments` */
 export type CashflowOverrideMap = Map<string, Record<string, string>>;
 
+export type InstallmentTimingInput = {
+  period: string; interest: Decimal; principal: Decimal; status: string; paidAt: string | null;
+  /** Ödemenin çıktığı TL hesabının bakiye tarihi; bilinmiyorsa genel bakiye tarihi kullanılır */
+  accountBalanceDate?: string | null;
+};
+
+export type BalanceTimingInput = {
+  today: string;
+  /** Banka bakiyesinin tarihi; null ise bugün kabul edilir */
+  balanceDate: string | null;
+  installments: InstallmentTimingInput[];
+};
+
 export type CashflowComputeInput = {
   scenario: Scenario;
   months?: number;
+  /** Dönen pencerenin ve nakit zincirinin ilk ayı; temel ayın öncesine inmez */
   startPeriod?: string;
+  /** İlk ayın açılışı; null = banka bakiyesi bilinmiyor */
+  openingCash: Decimal | null;
+  /** Verilmezse ay içi düzeltme uygulanmaz */
+  balanceTiming?: BalanceTimingInput;
   assumptions: CashflowAssumptionsInput;
   channels: ChannelAssumptionInput[];
   fixedExpenseTotal: Decimal;
@@ -114,9 +134,10 @@ export type CashflowLine = {
   netVat: Decimal;
   otherInflows: Decimal;
   investments: Decimal;
+  monthAdjustment: Decimal;
   netCashflow: Decimal;
-  openingCash: Decimal;
-  closingCash: Decimal;
+  openingCash: Decimal | null;
+  closingCash: Decimal | null;
   breakEvenRevenue: Decimal;
   /** Excel satır 50 "Sadece kredi taksitlerinin gerektirdiği ciro" (taksit ÷ ağırlıklı marj) */
   loanOnlyRevenue: Decimal;
@@ -169,12 +190,39 @@ export function deriveWeightedMarginPct(channels: ChannelAssumptionInput[]): Dec
 }
 
 /**
- * Saf projeksiyon motoru — DB'ye dokunmaz. `startPeriod`'dan başlayarak `months` ay için Excel'in
- * "Nakit Akışı" sayfasındaki her satırı üretir; dönem başı nakit bir önceki ayın kapanışına zincirlenir.
+ * Banka bakiyesinde zaten bulunan hareket ikinci kez sayılmasın, bulunmayan eski taksit de unutulmasın diye
+ * döneme düşen nakit düzeltmesi. Gider ve kredi satırları tam kalır: başabaş hedefi ödeme yapılınca değişmez.
+ * Vadesinden önce ödenen taksit kendi ayında geri eklenir (o güne kadar bakiyeden zaten düşmüştür).
+ */
+function balanceAdjuster(timing: BalanceTimingInput | undefined): (period: string, monthFlows: Decimal) => Decimal {
+  if (!timing) return () => ZERO;
+  const current = timing.today.slice(0, 7);
+  const asOf = timing.balanceDate && timing.balanceDate < timing.today ? timing.balanceDate : timing.today;
+  // Geçen aydan kalan bakiyede bu ayın tamamı henüz gerçekleşmemiştir.
+  const elapsedDays = asOf.startsWith(current) ? Number(asOf.slice(8, 10)) : 0;
+  // Hesapların ekstre günleri farklı olabilir: ödeme, ancak çıktığı hesabın bakiyesi o günü kapsıyorsa düşmüştür.
+  const isReflected = (i: InstallmentTimingInput) => i.status === 'paid' && (i.paidAt === null || i.paidAt <= (i.accountBalanceDate ?? asOf));
+  const total = (rows: InstallmentTimingInput[]) => sum(rows.map((i) => i.interest.plus(i.principal)));
+  const overdue = total(timing.installments.filter((i) => i.period < current && !isReflected(i)));
+
+  return (period, monthFlows) => {
+    if (period < current) return ZERO;
+    const reflected = total(timing.installments.filter((i) => i.period === period && isReflected(i)));
+    if (period > current) return reflected;
+    return reflected.minus(overdue).minus(monthFlows.mul(elapsedDays).div(daysInMonth(current)));
+  };
+}
+
+/**
+ * Saf projeksiyon motoru — DB'ye dokunmaz. Excel'in "Nakit Akışı" satırlarını temel aydan yürüterek üretir,
+ * `startPeriod`'dan itibaren `months` ayı döner. Böylece bir ayın ciro, gider ve başabaş rakamı başlangıç
+ * ayına göre değişmez; yalnızca nakit zinciri (açılış → kapanış) `startPeriod`'da başlar.
  */
 export function computeCashflowProjection(input: CashflowComputeInput): CashflowLine[] {
   const months = input.months ?? PROJECTION_MONTHS;
-  const startPeriod = input.startPeriod ?? PROJECTION_START_PERIOD;
+  const startPeriod = input.startPeriod && input.startPeriod > PROJECTION_START_PERIOD ? input.startPeriod : PROJECTION_START_PERIOD;
+  const firstIndex = periodOffset(PROJECTION_START_PERIOD, startPeriod);
+  const adjust = balanceAdjuster(input.balanceTiming);
   const a = input.assumptions;
   const scenarioFactor = D(SCENARIO_FACTOR[input.scenario]).mul(a.scenarioMultiplier);
   const growth = a.monthlyGrowthPct.div(100);
@@ -190,10 +238,10 @@ export function computeCashflowProjection(input: CashflowComputeInput): Cashflow
   const revenueHistory = new Map<string, Decimal[]>(input.channels.map((c) => [c.code, []]));
 
   const lines: CashflowLine[] = [];
-  let openingCash = a.openingCash;
+  let openingCash = input.openingCash;
 
-  for (let m = 0; m < months; m++) {
-    const period = periodAtOffset(startPeriod, m);
+  for (let m = 0; m < firstIndex + months; m++) {
+    const period = periodAtOffset(PROJECTION_START_PERIOD, m);
     const yearIndex = Math.floor(m / 12);
     const override = input.overrides?.get(period) ?? {};
 
@@ -215,6 +263,8 @@ export function computeCashflowProjection(input: CashflowComputeInput): Cashflow
       const srcIndex = Math.max(0, m - c.collectionLagMonths);
       collections = collections.plus(hist[srcIndex] ?? ZERO);
     }
+    // Pencereden önceki aylar yalnızca vadeli tahsilat için ciro geçmişi üretir.
+    if (m < firstIndex) continue;
 
     const grossProfit = revenueTotal.plus(variableCosts);
     const fixedExpensesLine = input.fixedExpenseTotal.neg().mul(ONE.plus(fixedIncrease).pow(yearIndex));
@@ -228,8 +278,10 @@ export function computeCashflowProjection(input: CashflowComputeInput): Cashflow
     const otherInflows = override.otherInflows !== undefined ? D(override.otherInflows) : ZERO;
     const investments = override.investments !== undefined ? D(override.investments) : ZERO;
 
-    const netCashflow = collections.plus(variableCosts).plus(fixedExpensesLine).plus(loanInterest).plus(corporateTax).plus(loanPrincipal).plus(netVat).plus(otherInflows).plus(investments);
-    const closingCash = openingCash.plus(netCashflow);
+    // Elle girilen "diğer giriş" ve "yatırım" henüz gerçekleşmemiş sayılır, gün payına bölünmez.
+    const monthAdjustment = round4(adjust(period, collections.plus(variableCosts).plus(fixedExpensesLine).plus(corporateTax).plus(netVat)));
+    const netCashflow = collections.plus(variableCosts).plus(fixedExpensesLine).plus(loanInterest).plus(corporateTax).plus(loanPrincipal).plus(netVat).plus(otherInflows).plus(investments).plus(monthAdjustment);
+    const closingCash: Decimal | null = openingCash === null ? null : openingCash.plus(netCashflow);
 
     const breakEvenRevenue = breakEvenFormula({
       fixedExpensesMag: fixedExpensesLine.neg(),
@@ -258,9 +310,10 @@ export function computeCashflowProjection(input: CashflowComputeInput): Cashflow
       netVat: round4(netVat),
       otherInflows: round4(otherInflows),
       investments: round4(investments),
+      monthAdjustment,
       netCashflow: round4(netCashflow),
-      openingCash: round4(openingCash),
-      closingCash: round4(closingCash),
+      openingCash: openingCash === null ? null : round4(openingCash),
+      closingCash: closingCash === null ? null : round4(closingCash),
       breakEvenRevenue: round4(breakEvenRevenue),
       loanOnlyRevenue: round4(loanOnlyRevenue),
     });
@@ -283,7 +336,6 @@ async function loadAssumptionsMap(tx: DbOrTx): Promise<Map<string, Decimal>> {
 function assumptionsFromMap(map: Map<string, Decimal>): CashflowAssumptionsInput {
   const get = (k: string) => map.get(k) ?? ZERO;
   return {
-    openingCash: get('opening_cash'),
     weightedMarginPct: get('weighted_margin_pct'),
     netVatPct: get('net_vat_pct'),
     corporateTaxRate: get('corporate_tax_rate'),
@@ -314,12 +366,23 @@ async function loadFixedExpenseTotal(tx: DbOrTx): Promise<Decimal> {
   return sum(rows.map((r) => r.monthlyAmount));
 }
 
-async function loadLoanTotalsByPeriod(tx: DbOrTx): Promise<Map<string, { interest: Decimal; principal: Decimal }>> {
-  const rows = await tx.select({ period: loanInstallments.period, interest: loanInstallments.interest, principal: loanInstallments.principal }).from(loanInstallments);
+async function loadInstallments(tx: DbOrTx): Promise<InstallmentTimingInput[]> {
+  const rows = await tx
+    .select({ period: loanInstallments.period, interest: loanInstallments.interest, principal: loanInstallments.principal, status: loanInstallments.status, paidAt: loanInstallments.paidAt, statementBalanceAt: bankAccounts.statementBalanceAt })
+    .from(loanInstallments)
+    .leftJoin(bankTransactions, eq(bankTransactions.id, loanInstallments.bankTransactionId))
+    // Yalnızca açılış toplamına giren hesaplar (bkz. getCashPosition)
+    .leftJoin(bankAccounts, and(eq(bankAccounts.id, bankTransactions.bankAccountId), eq(bankAccounts.isActive, true), eq(bankAccounts.currency, 'TRY')));
+  return rows.map(({ statementBalanceAt, ...r }) => ({
+    ...r, interest: D(r.interest), principal: D(r.principal), accountBalanceDate: statementBalanceAt ? businessDate(statementBalanceAt) : null,
+  }));
+}
+
+function loanTotalsByPeriod(rows: InstallmentTimingInput[]): Map<string, { interest: Decimal; principal: Decimal }> {
   const map = new Map<string, { interest: Decimal; principal: Decimal }>();
   for (const r of rows) {
     const cur = map.get(r.period) ?? { interest: ZERO, principal: ZERO };
-    map.set(r.period, { interest: cur.interest.plus(D(r.interest)), principal: cur.principal.plus(D(r.principal)) });
+    map.set(r.period, { interest: cur.interest.plus(r.interest), principal: cur.principal.plus(r.principal) });
   }
   return map;
 }
@@ -334,12 +397,36 @@ async function loadOverrides(tx: DbOrTx, scenario: Scenario): Promise<CashflowOv
   return map;
 }
 
-/** DB'den saf motorun girdisini yükler (senaryo başına: varsayımlar + kanallar + sabit giderler + kredi takvimi + mevcut override'lar) */
-export async function loadCashflowComputeInput(tx: DbOrTx, scenario: Scenario, months = PROJECTION_MONTHS): Promise<CashflowComputeInput> {
-  const [assumptionsMap, channels, fixedExpenseTotal, loanByPeriod, overrides] = await Promise.all([
-    loadAssumptionsMap(tx), loadChannels(tx), loadFixedExpenseTotal(tx), loadLoanTotalsByPeriod(tx), loadOverrides(tx, scenario),
+/**
+ * DB'den saf motorun girdisini yükler (senaryo başına: varsayımlar + kanallar + sabit giderler + kredi takvimi +
+ * mevcut override'lar). Pencere içinde bulunulan aydan, nakit banka bakiyesinden başlar.
+ */
+export async function loadCashflowComputeInput(tx: DbOrTx, scenario: Scenario, opts: { months?: number; today?: string } = {}): Promise<CashflowComputeInput> {
+  const today = opts.today ?? businessDate(new Date());
+  const [assumptionsMap, channels, fixedExpenseTotal, installments, overrides, cash] = await Promise.all([
+    loadAssumptionsMap(tx), loadChannels(tx), loadFixedExpenseTotal(tx), loadInstallments(tx), loadOverrides(tx, scenario), getCashPosition(tx, { today }),
   ]);
-  return { scenario, months, assumptions: assumptionsFromMap(assumptionsMap), channels, fixedExpenseTotal, loanByPeriod, overrides };
+  return {
+    scenario,
+    months: opts.months ?? PROJECTION_MONTHS,
+    startPeriod: today.slice(0, 7) > PROJECTION_START_PERIOD ? today.slice(0, 7) : PROJECTION_START_PERIOD,
+    openingCash: cash.total === null ? null : D(cash.total),
+    balanceTiming: { today, balanceDate: cash.asOf, installments },
+    assumptions: assumptionsFromMap(assumptionsMap),
+    channels,
+    fixedExpenseTotal,
+    loanByPeriod: loanTotalsByPeriod(installments),
+    overrides,
+  };
+}
+
+/** Bir ayın ciro/gider/başabaş satırı: temel aydan pencere sonuna kadar aranır (nakit zinciri burada kullanılmaz) */
+function requireMonth(input: CashflowComputeInput, period: string): CashflowLine {
+  const months = periodOffset(PROJECTION_START_PERIOD, input.startPeriod ?? PROJECTION_START_PERIOD) + (input.months ?? PROJECTION_MONTHS);
+  const lines = computeCashflowProjection({ ...input, startPeriod: PROJECTION_START_PERIOD, months, balanceTiming: undefined });
+  const line = lines.find((l) => l.period === period);
+  if (!line) throw new ValidationError(`${period} dönemi için nakit akışı hesaplanamıyor. ${PROJECTION_START_PERIOD} ile ${lines[lines.length - 1]!.period} arasında bir ay seçin.`, { period });
+  return line;
 }
 
 async function persistCashflowLines(tx: DbOrTx, lines: CashflowLine[]): Promise<void> {
@@ -360,7 +447,9 @@ async function persistCashflowLines(tx: DbOrTx, lines: CashflowLine[]): Promise<
       otherInflows: toDb(l.otherInflows),
       investments: toDb(l.investments),
       netCashflow: toDb(l.netCashflow),
-      closingCash: toDb(l.closingCash),
+      // Kolon NOT NULL ve hiçbir ekran okumuyor (hepsi canlı hesaplar). Bakiye bilinmiyorsa kolonun
+      // varsayılanı yazılır: eski bakiyeyle hesaplanmış bir kapanış güncelmiş gibi kalmasın.
+      closingCash: toDb(l.closingCash ?? ZERO),
       breakEvenRevenue: toDb(l.breakEvenRevenue),
       computedAt,
     };
@@ -379,8 +468,8 @@ async function persistCashflowLines(tx: DbOrTx, lines: CashflowLine[]): Promise<
  * satırları `cashflow_lines`e yazar (`persist:false` salt-okunur önizleme için — ör. sayfa render'ı
  * sırasında istem dışı yazma yapmamak için kullanılır).
  */
-export async function projectCashflow(tx: DbOrTx, scenario: Scenario, opts: { months?: number; persist?: boolean } = {}): Promise<CashflowLine[]> {
-  const input = await loadCashflowComputeInput(tx, scenario, opts.months ?? PROJECTION_MONTHS);
+export async function projectCashflow(tx: DbOrTx, scenario: Scenario, opts: { months?: number; persist?: boolean; today?: string } = {}): Promise<CashflowLine[]> {
+  const input = await loadCashflowComputeInput(tx, scenario, opts);
   const lines = computeCashflowProjection(input);
   if (opts.persist !== false) await persistCashflowLines(tx, lines);
   return lines;
@@ -404,7 +493,7 @@ export type ApplyOverrideInput = {
  * projeksiyonu (36 ay) yeniden hesaplayıp kalıcı hale getirir — bir aydaki override, tahsilat vadesi
  * ve nakit zinciri yoluyla sonraki ayları da etkiler.
  */
-export async function applyOverride(tx: DbOrTx, input: ApplyOverrideInput, opts: { months?: number } = {}): Promise<CashflowLine[]> {
+export async function applyOverride(tx: DbOrTx, input: ApplyOverrideInput, opts: { months?: number; today?: string } = {}): Promise<CashflowLine[]> {
   const key = input.field === 'revenue' ? `revenue.${input.channelCode}` : input.field;
   if (input.field === 'revenue' && !input.channelCode) throw new Error('applyOverride: field="revenue" için channelCode zorunlu');
 
@@ -421,7 +510,7 @@ export async function applyOverride(tx: DbOrTx, input: ApplyOverrideInput, opts:
     .values({ period: input.period, scenario: input.scenario, overrides: current })
     .onConflictDoUpdate({ target: [cashflowLines.scenario, cashflowLines.period], set: { overrides: current } });
 
-  return projectCashflow(tx, input.scenario, { months: opts.months, persist: true });
+  return projectCashflow(tx, input.scenario, { ...opts, persist: true });
 }
 
 /* ------------------------------------------------------------------ */
@@ -439,22 +528,19 @@ export type MonthToDateResult = {
   progressPct: Decimal;
 };
 
-/** Ayın bugüne kadarki gerçekleşen net cirosu (600+601−610, muhasebeden) ve gereken günlük tempo */
-export async function getMonthToDate(tx: DbOrTx, period: string, breakEvenRevenue: Decimal): Promise<MonthToDateResult> {
+/** Ayın bugüne kadarki net cirosu (satış siparişlerinden, Net Ciro ekranıyla aynı hesap — muhasebeden DEĞİL) ve gereken günlük tempo */
+export async function getMonthToDate(tx: DbOrTx, period: string, breakEvenRevenue: Decimal, opts: { today?: string } = {}): Promise<MonthToDateResult> {
   const total = daysInMonth(period);
   const monthStart = `${period}-01`;
   const monthEnd = `${period}-${String(total).padStart(2, '0')}`;
-  const todayIso = businessDate(new Date());
+  const todayIso = opts.today ?? businessDate(new Date());
   const asOf = todayIso < monthStart ? monthStart : todayIso > monthEnd ? monthEnd : todayIso;
   const daysElapsed = todayIso < monthStart ? 0 : todayIso > monthEnd ? total : Number(asOf.slice(8, 10));
   const daysRemaining = Math.max(0, total - daysElapsed);
 
-  const [bal600, bal601, bal610] = await Promise.all([
-    getAccountBalance(tx, { accountCode: '600', ledger: 'VUK', from: monthStart, asOf: monthEnd }),
-    getAccountBalance(tx, { accountCode: '601', ledger: 'VUK', from: monthStart, asOf: monthEnd }),
-    getAccountBalance(tx, { accountCode: '610', ledger: 'VUK', from: monthStart, asOf: monthEnd }),
-  ]);
-  const actualNetRevenue = bal600.plus(bal601).plus(bal610).neg();
+  // Net Ciro ekranının "Bu ay" aralığıyla aynı: ileri tarihli siparişler günü gelince sayılır.
+  const to = todayIso < monthEnd ? todayIso : monthEnd;
+  const actualNetRevenue = sumRevenue(await getChannelRevenue(tx, { from: monthStart, to })).netRevenue;
 
   const dailyPaceActual = daysElapsed > 0 ? actualNetRevenue.div(daysElapsed) : ZERO;
   const gap = breakEvenRevenue.minus(actualNetRevenue);
@@ -480,10 +566,9 @@ export type BreakEvenResult = {
 };
 
 /** "Bu ay gereken minimum ciro" + gerçekleşenle karşılaştırma (`/finans/break-even`) */
-export async function getBreakEven(tx: DbOrTx, period: string, scenario: Scenario = 'base'): Promise<BreakEvenResult> {
-  const input = await loadCashflowComputeInput(tx, scenario, PROJECTION_MONTHS);
-  const lines = computeCashflowProjection(input);
-  const line = lines.find((l) => l.period === period) ?? lines[0]!;
+export async function getBreakEven(tx: DbOrTx, period: string, scenario: Scenario = 'base', opts: { today?: string } = {}): Promise<BreakEvenResult> {
+  const input = await loadCashflowComputeInput(tx, scenario, opts);
+  const line = requireMonth(input, period);
 
   const revenueTotal = line.revenueTotal.isZero() ? ONE : line.revenueTotal;
   const channelShare = input.channels.map((c) => {
@@ -491,7 +576,7 @@ export async function getBreakEven(tx: DbOrTx, period: string, scenario: Scenari
     return { code: c.code, name: c.name, revenue: round4(revenue), share: line.breakEvenRevenue.mul(revenue.div(revenueTotal)) };
   });
 
-  const monthToDate = await getMonthToDate(tx, period, line.breakEvenRevenue);
+  const monthToDate = await getMonthToDate(tx, period, line.breakEvenRevenue, opts);
 
   return {
     period,
@@ -530,10 +615,9 @@ const WHOLESALE_SCENARIO_FACTORS = [0.65, 0.85, 1, 1.15, 1.35];
 /** Wholesale/toptan kanalın Excel kodu (Varsayımlar!B34 satırı) */
 const WHOLESALE_CODE = 'TOPTAN';
 
-export async function getSensitivity(tx: DbOrTx, period: string, scenario: Scenario = 'base'): Promise<SensitivityResult> {
-  const input = await loadCashflowComputeInput(tx, scenario, PROJECTION_MONTHS);
-  const lines = computeCashflowProjection(input);
-  const line = lines.find((l) => l.period === period) ?? lines[0]!;
+export async function getSensitivity(tx: DbOrTx, period: string, scenario: Scenario = 'base', opts: { today?: string } = {}): Promise<SensitivityResult> {
+  const input = await loadCashflowComputeInput(tx, scenario, opts);
+  const line = requireMonth(input, period);
   const a = input.assumptions;
   const taxRate = a.corporateTaxRate.div(100);
   const netVatPct = a.netVatPct.div(100);

@@ -62,7 +62,7 @@ export function MachinesTable({ machines }: { machines: MachineListRow[] }) {
         // AlertTriangle + text-destructive ile. Bkz. /bakim/planlar — aynı yuvaya zaten tarih
         // basıyor (probe-bakim-r10e.ts), desen modül içinde tutarlı hale gelir.
         id: 'openOrderCount', accessorFn: (r) => r.openOrderCount, header: 'Açık iş emri', meta: { align: 'right', width: 100, mobile: 'hidden' },
-        cell: ({ row }) => (row.original.openOrderCount > 0 ? <span className="num font-medium text-warning">{row.original.openOrderCount}</span> : <span className="num text-muted-foreground">0</span>),
+        cell: ({ row }) => (row.original.openOrderCount > 0 ? <span className="num font-medium text-(--ink-warning)">{row.original.openOrderCount}</span> : <span className="num text-muted-foreground">0</span>),
       },
     ],
     [],

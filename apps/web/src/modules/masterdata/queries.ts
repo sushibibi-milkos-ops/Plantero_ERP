@@ -4,6 +4,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { db, schema, type ParsedProduct } from '@plantero/db';
 import { rollupBomCost, D, toDb } from '@plantero/core';
+import { invoiceDisplayStatus } from '@/lib/status';
 import { buildBomTree, type BomTree, type BomTreeLoader, type LoadedBom, type LoadedProduct } from './bom-tree';
 
 export type { BomTree, BomTreeNode, BomNodeKind } from './bom-tree';
@@ -381,11 +382,19 @@ export type PartnerListRow = {
   isActive: boolean;
 };
 
-export async function listPartners(): Promise<PartnerListRow[]> {
+/** Boş sekmeyi gizlemek için: satırları çekmeden en az bir kayıt var mı */
+export async function hasPartnersOfKind(kinds: readonly (typeof partners.$inferSelect)['kind'][]): Promise<boolean> {
+  const [row] = await db.select({ id: partners.id }).from(partners).where(inArray(partners.kind, [...kinds])).limit(1);
+  return Boolean(row);
+}
+
+/** `kinds` verilmezse tüm cariler döner */
+export async function listPartners(kinds?: readonly (typeof partners.$inferSelect)['kind'][]): Promise<PartnerListRow[]> {
   const rows = await db
     .select({ p: partners, channelName: salesChannels.name })
     .from(partners)
     .leftJoin(salesChannels, eq(salesChannels.id, partners.defaultChannelId))
+    .where(kinds ? inArray(partners.kind, [...kinds]) : undefined)
     .orderBy(asc(partners.name));
   return rows.map((r) => ({
     id: r.p.id,
@@ -451,12 +460,12 @@ export async function listPartnerOrders(partnerId: string): Promise<PartnerDocRo
 export async function listPartnerInvoices(partnerId: string): Promise<PartnerDocRow[]> {
   try {
     const rows = await db
-      .select({ docNo: schema.invoices.docNo, date: schema.invoices.invoiceDate, status: schema.invoices.status, amount: schema.invoices.grandTotal, currency: schema.invoices.currency })
+      .select()
       .from(schema.invoices)
       .where(eq(schema.invoices.partnerId, partnerId))
       .orderBy(desc(schema.invoices.invoiceDate))
       .limit(20);
-    return rows.map((r) => ({ docNo: r.docNo, date: r.date, status: r.status, amount: r.amount, currency: r.currency }));
+    return rows.map((r) => ({ docNo: r.docNo, date: r.invoiceDate, status: invoiceDisplayStatus(r), amount: r.grandTotal, currency: r.currency }));
   } catch {
     return [];
   }

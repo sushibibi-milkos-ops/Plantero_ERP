@@ -21,7 +21,7 @@ export const MODULE_LABELS: Record<string, string> = {
   export: 'İhracat',
   maintenance: 'Bakım',
   rnd: 'Ar-Ge',
-  cockpit: 'Kokpit',
+  cockpit: 'Ana Sayfa',
   admin: 'Yönetim',
 };
 
@@ -56,7 +56,7 @@ export const ACTION_LABELS: Record<string, string> = {
   execute: 'Yürüt',
   users: 'Kullanıcı/Rol',
   settings: 'Sistem Ayarı',
-  audit: 'Denetim Kaydı',
+  audit: 'İşlem Geçmişi',
 };
 
 export type MatrixCell = { code: string; description: string | null };

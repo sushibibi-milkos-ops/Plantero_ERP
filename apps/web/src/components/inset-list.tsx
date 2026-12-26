@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 
 /**
- * iPadOS "inset grouped" liste: beyaz yuvarlak kart içinde satırlar, satır arası hairline
- * (sol 16px boşlukla başlar — iOS ayraç davranışı). Üstte küçük gri bölüm başlığı.
+ * Gruplu liste: çerçeveli kart içinde satırlar, satır arasında sol 16px boşluklu ince çizgi.
+ * Üstte küçük gri bölüm başlığı.
  * Detay alanları (`DetailFieldGroups`) ve diğer salt-okunur özet listeleri için ortak yapı.
  */
 export function InsetSection({
@@ -16,8 +16,8 @@ export function InsetSection({
 }) {
   return (
     <section className={cn('mb-5 break-inside-avoid', className)}>
-      {title ? <h3 className="ios-section-title mb-1.5">{title}</h3> : null}
-      <dl className="grouped-card border border-border/50">{children}</dl>
+      {title ? <h3 className="mb-1.5 px-4 text-[13px] font-medium tracking-[0.2px] text-muted-foreground uppercase">{title}</h3> : null}
+      <dl className="grouped-card border border-border">{children}</dl>
     </section>
   );
 }
@@ -38,8 +38,8 @@ export function InsetRow({
     <div
       className={cn(
         'relative flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-4 py-2.5',
-        // Ayraç: sol 16px boşluklu hairline, son satırda yok
-        'after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:bg-border last:after:hidden',
+        // Ayraç: sol 16px boşluklu ince çizgi, son satırda yok
+        'after:absolute after:right-0 after:bottom-0 after:left-4 after:h-px after:bg-border/60 last:after:hidden',
         empty && 'opacity-60',
         className,
       )}

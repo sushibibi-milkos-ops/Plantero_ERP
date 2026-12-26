@@ -35,7 +35,7 @@ export function BankAccountsCards({ accounts }: { accounts: BankAccountSummary[]
               </div>
             </div>
             {!diffZero ? (
-              <div className="mt-2 text-[12px] text-warning">Fark: <MoneyCell value={a.diff} currency={a.currency} signed /></div>
+              <div className="mt-2 text-[12px] text-(--ink-warning)">Fark: <MoneyCell value={a.diff} currency={a.currency} signed /></div>
             ) : null}
           </div>
         );

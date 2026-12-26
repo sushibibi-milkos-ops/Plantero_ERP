@@ -107,15 +107,32 @@ export function NumberInput({
   // ki odakta yapılan tümünü-seç korunsun (sonraki tıklamalar imleci normal konumlandırır).
   const selectOnMouseUp = useRef(false);
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Odaklandıktan sonra kullanıcı yazdı mı
+  const typed = useRef(false);
+
   // Dış değer değişince (form reset vb.) metni eşle — odak dışındayken
   useEffect(() => {
     if (!focused) setText(formatTrNumber(value, maxDigits, minDigits));
   }, [value, focused, maxDigits, minDigits]);
 
+  // Odaktayken değer dışarıdan gelirse (ör. fiyat hesabı) ve henüz yazılmadıysa yenisi gösterilir.
+  // Yazılmışsa dokunulmaz.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || !value || typed.current || document.activeElement !== el) return;
+    const raw = toFocusText(value, maxDigits, minDigits);
+    if (el.value === raw) return;
+    setText(raw);
+    el.value = raw;
+    el.select();
+  }, [value, maxDigits, minDigits]);
+
   return (
     <div className={cn('relative flex items-center', className)}>
       {prefix ? <span className="pointer-events-none absolute left-2.5 text-[13px] text-muted-foreground">{prefix}</span> : null}
       <Input
+        ref={inputRef}
         id={id}
         name={name}
         type="text"
@@ -129,6 +146,7 @@ export function NumberInput({
         aria-label={ariaLabel}
         onFocus={(e) => {
           setFocused(true);
+          typed.current = false;
           // Görünen hassasiyeti koru; `value` yoksa (kullanıcı yazarken ara metin) mevcut metin kalır.
           const raw = value ? toFocusText(value, maxDigits, minDigits) : text;
           setText(raw);
@@ -148,6 +166,7 @@ export function NumberInput({
         }}
         onChange={(e) => {
           const raw = e.target.value;
+          typed.current = true;
           setText(raw);
           const parsed = parseTrNumber(raw);
           onChange(parsed);
@@ -155,6 +174,12 @@ export function NumberInput({
         onBlur={() => {
           setFocused(false);
           selectOnMouseUp.current = false;
+          // Yazılmadıysa değere dokunma: alandan yalnızca geçmek 4 ondalıklı fiyatı kuruşa yuvarlamasın
+          if (!typed.current) {
+            setText(formatTrNumber(value, maxDigits, minDigits));
+            onBlur?.();
+            return;
+          }
           const parsed = parseTrNumber(text);
           const rounded = parsed === null ? null : new Decimal(parsed).toFixed(maxDigits, Decimal.ROUND_HALF_UP);
           onChange(rounded);

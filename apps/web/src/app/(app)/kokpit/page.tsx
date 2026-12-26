@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
-import { requirePermission } from '@/lib/auth';
+import { requirePermission, userCan } from '@/lib/auth';
 import { PageHeader } from '@/components/page-header';
 import { formatDateLong } from '@/lib/format';
-import { getCockpitDashboard, getCockpitPaymentsToday, getCockpitToday } from '@/modules/kokpit/queries';
-import { GmDashboardView } from '@/modules/kokpit/components/gm-dashboard';
-import { DepoDashboardView } from '@/modules/kokpit/components/depo-dashboard';
-import { ProductionChiefDashboardView } from '@/modules/kokpit/components/production-chief-dashboard';
-import { FinanceDashboardView } from '@/modules/kokpit/components/finance-dashboard';
-import { SalesDashboardView } from '@/modules/kokpit/components/sales-dashboard';
-import { QualityDashboardView } from '@/modules/kokpit/components/quality-dashboard';
+import { HomeView } from '@/modules/kokpit/components/home-view';
 import { MaintenanceDashboardView } from '@/modules/kokpit/components/maintenance-dashboard';
+import { QualityDashboardView } from '@/modules/kokpit/components/quality-dashboard';
+import { resolveHomeLayout } from '@/modules/kokpit/layout';
+import { getHomeData, getMaintenanceDashboard, getQualityDashboard } from '@/modules/kokpit/queries';
+import { resolveRange } from '@/modules/sales/period';
 
-export const metadata: Metadata = { title: 'Kokpit' };
+export const metadata: Metadata = { title: 'Ana Sayfa' };
 export const dynamic = 'force-dynamic';
 
 /** Saate göre selamlama — akşam saatlerinde "Günaydın" göstermemek için (Europe/Istanbul). */
@@ -23,48 +21,33 @@ function greeting(): string {
   return 'İyi akşamlar';
 }
 
-const ROLE_DESCRIPTION: Record<string, string> = {
-  gm: 'Genel Müdür / Admin özeti',
-  depo: 'Depo özeti',
-  uretim_sefi: 'Üretim şefi özeti',
-  finans: 'Muhasebe / Finans özeti',
-  satis: 'Satış özeti',
-  kalite: 'Kalite özeti',
-  bakim: 'Bakım özeti',
-};
-
-export default async function CockpitPage() {
+export default async function CockpitPage({ searchParams }: { searchParams: Promise<{ period?: string; from?: string; to?: string }> }) {
   const user = await requirePermission('cockpit.view');
+  const can = (permission: string) => userCan(user, permission);
   const first = user.fullName.split(' ')[0];
   // "Sistem Yöneticisi" gibi rol adları ilk kelimeye kesilince "İYİ GÜNLER, SİSTEM" — insan adı
   // değil, ham hesap adı gibi okunuyordu. Adsız bir selamlama, yanlış bir isimden iyidir.
   const eyebrow = first && first.toLocaleLowerCase('tr-TR') !== 'sistem' ? `${greeting()}, ${first}` : greeting();
+  const header = <PageHeader eyebrow={eyebrow} title="Ana Sayfa" description={`${formatDateLong(new Date())} · Tire tesisi`} />;
 
-  const dashboard = await getCockpitDashboard(user.roles);
-  // "Bugün" belge akışı GM'de tam, depoda kendi belge türüne (mal kabul+sevkiyat) filtrelenmiş halde
-  // gösterilir — aynı önbelleklenmiş sorgu, farklı kesit. Üretim şefinde YOK: bu liste "bugün
-  // oluşturulan/güncellenen" belgelere göre en-yeni-8'e kırpılır — iş emirleri ise kasıtlı olarak
-  // "bugün" değil "şu an aktif" mantığıyla seçilir (bir iş emri günler önce başlamış olabilir), bu
-  // yüzden yoğun bir mal kabul/fatura/sevkiyat gününde 8'lik kırpmadan hep dışarıda kalabilir —
-  // "Hat durumu" zaten her hattın güncel iş emrini eksiksiz gösteriyor, bu yanıltıcı ikinci (çoğu
-  // zaman yanlışlıkla boş görünen) listeyi gereksiz kılıyor.
-  const needsToday = dashboard.role === 'gm' || dashboard.role === 'depo';
-  const [today, paymentsToday] = await Promise.all([
-    needsToday ? getCockpitToday() : Promise.resolve([]),
-    dashboard.role === 'finans' ? getCockpitPaymentsToday() : Promise.resolve([]),
-  ]);
+  const layout = resolveHomeLayout(user.roles, can);
+  if (layout.view === 'quality') {
+    const data = await getQualityDashboard();
+    return <>{header}<QualityDashboardView data={data} /></>;
+  }
+  if (layout.view === 'maintenance') {
+    const data = await getMaintenanceDashboard();
+    return <>{header}<MaintenanceDashboardView data={data} /></>;
+  }
+
+  const sp = await searchParams;
+  const range = resolveRange(sp.period, sp.from, sp.to);
+  const data = await getHomeData(layout, range, can);
 
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title="Kokpit" description={`${formatDateLong(new Date())} · Tire tesisi · ${ROLE_DESCRIPTION[dashboard.role]}`} />
-
-      {dashboard.role === 'gm' ? <GmDashboardView data={dashboard.data} today={today.slice(0, 8)} /> : null}
-      {dashboard.role === 'depo' ? <DepoDashboardView data={dashboard.data} today={today.filter((t) => t.k === 'receipt' || t.k === 'delivery').slice(0, 10)} /> : null}
-      {dashboard.role === 'uretim_sefi' ? <ProductionChiefDashboardView data={dashboard.data} /> : null}
-      {dashboard.role === 'finans' ? <FinanceDashboardView data={dashboard.data} paymentsToday={paymentsToday} /> : null}
-      {dashboard.role === 'satis' ? <SalesDashboardView data={dashboard.data} /> : null}
-      {dashboard.role === 'kalite' ? <QualityDashboardView data={dashboard.data} /> : null}
-      {dashboard.role === 'bakim' ? <MaintenanceDashboardView data={dashboard.data} /> : null}
+      {header}
+      <HomeView data={data} blocks={layout} range={range} can={can} />
     </>
   );
 }

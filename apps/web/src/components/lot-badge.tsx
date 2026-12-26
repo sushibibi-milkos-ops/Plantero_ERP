@@ -59,7 +59,7 @@ export function LotBadge({
       )}
     >
       {status && DOT[status] ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT[status])} /> : null}
-      {lotNo}
+      <span className="truncate">{lotNo}</span>
     </span>
   );
   return to ? (

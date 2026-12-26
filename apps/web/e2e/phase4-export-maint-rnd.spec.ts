@@ -72,7 +72,7 @@ function visibleText(page: Page, text: string | RegExp, exact = true) {
   return typeof text === 'string' ? page.getByText(text, { exact }).filter({ visible: true }) : page.getByText(text).filter({ visible: true });
 }
 
-/** Rol değişimi: middleware oturumluyken `/login`'e gidilirse `/kokpit`'e geri yönlendirir — bkz. phase3. */
+/** Rol değişimi: oturumluyken `/login`'e gidilirse giriş sayfasına geri yönlendirilir — bkz. phase3. */
 async function switchRole(browser: Browser, oldPage: Page, role: TestRole, next?: string): Promise<Page> {
   await oldPage.close().catch(() => {});
   const p = await browser.newPage();
@@ -86,34 +86,14 @@ function parseTrNumber(text: string): number {
   return Number(cleaned);
 }
 
-/**
- * `KpiCard`'ın canlı sayacı (`@number-flow/react`) `.innerText()`/`.textContent` İLE GÜVENİLİR
- * OKUNAMAZ — kök neden (canlıda yakalandı, 10 sn'lik `.poll()` bile hiç yakınsamadı): kütüphane
- * `<number-flow-react>` diye AÇIK bir shadow-DOM custom element'i (`node_modules/number-flow/dist/
- * lite.js`: `this.attachShadow({mode:'open'})`), her basamağı 0-9 arası ON AYRI `<span>` olarak
- * üst üste bindirip yalnızca birini CSS/`inert` ile "görünür" yapan bir kaydırma animasyonuyla
- * gösteriyor — canlı doğrulandı (bkz. probe): `shadowRoot.textContent` gerçekten
- * "₺0123456789.0123…" gibi TÜM basamak varyantlarının birleşimini veriyor, tek bir okunabilir
- * rakam değil.
- *
- * İlk denenen alternatif — `ElementInternals.ariaLabel` (kütüphane `this._internals.ariaLabel =
- * t.valueAsString` atıyor, kod okuyunca "stabil" görünüyordu) — DE YANLIŞ çıktı: canlı problamada
- * bu ortamda `el.ariaLabel` VE `el.getAttribute('aria-label')` ikisi de `null` döndü (ElementInternals
- * ARIA yansıması bu Chromium/React 19 kombinasyonunda `HTMLElement.ariaLabel` IDL üzerinden geri
- * okunmuyor) — bu da testin BİR ÖNCEKİ turda `parseTrNumber('')` → `Number('')` → sessizce `0`'a
- * düşüp YİNE yanlış (ama bu sefer "geçerli görünen") bir sıfır üretmesine yol açtı.
- *
- * Doğrulanmış (probe ile canlı test edildi) güvenilir kaynak: elementin KENDİ `_data` özelliği —
- * `set data(t)` (`lite.js`) ham değeri `this._data = t` olarak saklıyor, `t.value` (ondalık kayıp
- * olmadan number) ve `t.valueAsString` (biçimlendirilmiş metin, ör. "₺8.209") burada duruyor. Özel
- * (private #) değil, sıradan bir JS özelliği — `evaluate` ile doğrudan okunabiliyor.
- */
-async function readNumberFlowValue(container: Locator): Promise<number> {
-  const el = container.locator('number-flow-react').first();
+/** `KpiCard` değerini ekrandaki tr-TR metninden okur. */
+async function readKpiValue(container: Locator): Promise<number> {
+  const el = container.locator('[data-slot="kpi-value"]');
   await expect(el).toHaveCount(1, { timeout: 10_000 });
-  const value = await el.evaluate((node) => (node as unknown as { _data?: { value?: number } })._data?.value);
-  if (value === undefined || value === null || Number.isNaN(value)) throw new Error('NumberFlow _data.value okunamadı — kütüphane henüz hidrasyonu tamamlamamış olabilir');
-  return value;
+  const text = await el.innerText();
+  // Rakamsız metin ("—") `Number('')` ile sessizce 0 sayılmasın
+  if (!/\d/.test(text)) throw new Error(`KPI değerinde rakam yok: "${text}"`);
+  return parseTrNumber(text);
 }
 
 function overflowCheck(page: Page) {
@@ -1151,83 +1131,37 @@ test.describe('Akış: Ar-Ge board + reçete + BOM devri (phase4)', () => {
 /* ==================================================================== */
 
 test.describe('Kokpit KPI doğrulama (phase4)', () => {
-  test('admin: kritik stok kalemi sayısı psql ile birebir aynı', async ({ page }) => {
-    const expectedCritical = Number(
-      psqlOne(`
-        select count(*) from reorder_rules rr
-        where rr.is_active = true and rr.last_days_of_cover is not null
-          and rr.last_days_of_cover::numeric < rr.lead_time_days
-      `),
-    );
+  // `KpiCard` başlık ve değeri aynı kökün kardeş `<div>`'leri olarak basar: başlığın üst elemanı karttır
+  const kpiCard = (page: Page, title: string) => page.getByRole('main').getByText(title, { exact: true }).locator('..');
 
+  test('admin: banka bakiyesi ve geciken alacak psql ile aynı', async ({ page }) => {
     await loginAs(page, 'admin', '/kokpit');
-    await expect(page.getByRole('heading', { name: 'Kokpit' })).toBeVisible();
-    // `KpiCard` (variant=strip) başlık + değer aynı köke (`<a>`) kardeş `<div>` olarak render eder
-    // (bkz. `kpi-card.tsx`) — başlığın DOĞRUDAN üst elemanı köktür; "içinde bu metin geçen herhangi
-    // bir div/a" filtresi TÜM KPI şeridini (veya daha üstünü) eşleştirip yanlış satırı okuyabilirdi.
-    const card = page.getByText('Kritik stok kalemi', { exact: true }).locator('..');
-    // `.innerText()` bu kartta GÜVENİLMEZ — bkz. `readNumberFlowValue` yorumundaki kök neden
-    // (canlıda yakalandı: `expectedCritical` bu seed'de tesadüfen 0 olduğu için ilk sürümde bu test
-    // yanlışlıkla GEÇTİ, asıl kırığı yalnızca "Vadesi geçen alacak" testi — DB'de sıfır olmayan bir
-    // değer — ortaya çıkardı). Erişilebilirlik ağacındaki gerçek değerden okunur.
-    await expect.poll(() => readNumberFlowValue(card), { message: 'Kritik stok kalemi KPI değeri DB ile eşleşmeli', timeout: 10_000 }).toBe(expectedCritical);
-  });
 
-  test('admin: "Bugün", "Banka", "Geciken alacak", "Break-even\'a uzaklık", "SKT riski" bölümleri görünür ve rakamlar makul (0 veya pozitif)', async ({ page }) => {
-    await loginAs(page, 'admin', '/kokpit');
-    for (const title of ['Bugünkü net ciro', 'Banka', 'Geciken alacak', "Break-even'a uzaklık", 'SKT riski', 'Kritik stok']) {
-      await expect(page.getByText(title, { exact: true }).first()).toBeVisible({ timeout: 10_000 });
-    }
-
-    // `getBankSummary` (packages/core/src/cockpit/kpis.ts) tanımıyla birebir: yalnızca aktif TRY
-    // hesaplar toplanır. Bu toplam NEGATİF olabilir (bu seed'de DEMO-A-TRY ekstre bakiyesi eksi —
-    // gerçek bir işletmede kredili mevduat/nakit açığı normaldir) — `KpiCard`/`MoneyCell` negatif
-    // tutarı kırmızı ama DOĞRU basar (bkz. `getMoneyTone`, format.ts). Önceki sürüm burada
-    // `toBeGreaterThanOrEqual(0)` bekliyordu — bu YANLIŞ bir varsayımdı (uygulama davranışı değil,
-    // test tarafının hatalı beklentisiydi) ve canlıda -254.348,4973 ile patlıyordu.
-    //
-    // Kök neden (ikinci canlı bulgu): "Banka toplamı" başlıklı KpiCard yalnızca `finans` rolünün
-    // gördüğü `FinanceDashboardView`'de var (finance-dashboard.tsx satır 23) — admin/GM
-    // `GmDashboardView` görür (kokpit/page.tsx: `dashboard.role==='gm'` → GmDashboardView), o ekranda
-    // toplam bir KpiCard değil, "Banka" bölümünün ilk satırıdır: `<span>Toplam (TRY hesaplar)</span>`
-    // + yanında `MoneyCell` (gm-dashboard.tsx satır ~127-131). `getByText('Banka toplamı')` admin
-    // ekranında hiç YOKTUR — locator sıfır eşleşmeyle 60 sn boyunca beklemede kaldı (timeout, canlıda
-    // yakalandı). Doğru doğrulama admin için "Toplam (TRY hesaplar)" satırını okur.
+    // Yalnızca aktif TL hesapları toplanır; toplam eksi olabilir
     const bankTotal = Number(psqlOne(`select coalesce(sum(statement_balance),0) from bank_accounts where is_active = true and currency = 'TRY'`));
-    const bankRow = page.getByText('Toplam (TRY hesaplar)', { exact: true }).locator('..');
-    const bankText = await bankRow.innerText();
-    const shownBank = parseTrNumber(bankText.split('\n').find((l) => /-?\d/.test(l.trim())) ?? bankText);
-    // `MoneyCell` (admin/GM görünümü) her zaman 2 ondalıkla basar (`Banka toplamı` KpiCard'ının
-    // aksine) — hassasiyet 2 ondalığa (toBeCloseTo 2. argüman) kadar karşılaştırılır.
-    expect(shownBank).toBeCloseTo(bankTotal, 2);
+    // Kart tam liraya yuvarlar; tolerans (-1) bunu karşılar
+    await expect.poll(() => readKpiValue(kpiCard(page, 'Banka bakiyesi')), { timeout: 10_000 }).toBeCloseTo(bankTotal, -1);
 
-    // `findDueInvoices` (packages/core/src/finance/dunning.ts) tanımıyla birebir: kind='sales',
-    // status IN ('posted','partially_paid'), due_date < bugün (400 günlük pencere dahil), residual>0.
+    // `findDueInvoices` ile aynı koşul; döviz faturaları TL toplamına girmez
     const overdue = Number(psqlOne(`
       select coalesce(sum(residual),0) from invoices
-      where kind = 'sales' and status in ('posted','partially_paid')
+      where kind = 'sales' and status in ('posted','partially_paid') and currency = 'TRY'
         and due_date < current_date and due_date >= current_date - interval '400 days'
         and residual::numeric > 0
     `));
-    // Kök neden (canlıda yakalandı): bu kartta `.innerText()` DB'de 8.209,4999 iken KALICI olarak
-    // "0" okudu — 10 sn'lik `.poll()` bile HİÇ yakınsamadı (hidrasyon gecikmesi değil, `NumberFlow`
-    // custom element'inin çoklu-span rakam-döngüsü yapısının metin çıkarımıyla temelden uyumsuz
-    // olduğunu doğrular — bkz. `readNumberFlowValue` yorumu). Doğrudan `getOverdueReceivablesSummary`
-    // çağrısıyla da teyit edildi: sunucu fonksiyonu DOĞRU değeri (8209.4999) döndürüyor — kırık
-    // yalnızca DOM metin çıkarımında, uygulama mantığında değil. Erişilebilirlik ağacından okunur.
-    const overdueCard = page.getByText('Vadesi geçen alacak', { exact: true }).locator('..');
-    await expect
-      .poll(() => readNumberFlowValue(overdueCard), { message: 'Vadesi geçen alacak KPI değeri DB ile eşleşmeli', timeout: 10_000 })
-      .toBeCloseTo(overdue, -1);
+    // TL geciken alacak yoksa kart hiç gösterilmez
+    if (overdue === 0) await expect(page.getByRole('main').getByText('Geciken alacak', { exact: true })).toHaveCount(0);
+    else await expect.poll(() => readKpiValue(kpiCard(page, 'Geciken alacak')), { timeout: 10_000 }).toBeCloseTo(overdue, -1);
   });
 
-  test('depo@: farklı bir kart seti gösterir (GM kartları yok, depo kartları var); mobil tek kolon', async ({ page, browser }) => {
+  test('depo@: farklı bir kart seti gösterir (para kartı yok, fiş kartları var); mobil tek kolon', async ({ page, browser }) => {
+    const pending = Number(psqlOne(`select count(*) from deliveries where status in ('draft','reserved','picking','picked')`));
+
     await loginAs(page, 'depo', '/kokpit');
-    await expect(page.getByRole('heading', { name: 'Kokpit' })).toBeVisible();
-    await expect(page.getByText('Kritik stok kalemi', { exact: true })).toHaveCount(0);
-    await expect(page.getByText(/mal kabul/i).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/sevk/i).first()).toBeVisible();
-    await expect(page.getByText(/karantina/i).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ana Sayfa' })).toBeVisible();
+    await expect.poll(() => readKpiValue(kpiCard(page, 'Bekleyen fiş')), { timeout: 10_000 }).toBe(pending);
+    await expect(page.getByRole('main').getByText('Banka bakiyesi', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('main').getByText('Net ciro', { exact: true })).toHaveCount(0);
 
     const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const mobile = await ctxB.newPage();

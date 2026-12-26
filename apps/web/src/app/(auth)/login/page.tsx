@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { getCurrentUser } from '@/lib/auth';
 import { Logotype, PRODUCT_NAME } from '@/components/logotype';
 import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Giriş' };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  // Cookie varlığı yetmez, oturum doğrulanır (bkz. middleware.ts)
+  if (await getCurrentUser()) redirect('/');
   const { next } = await searchParams;
   return (
-    <div className="enter-up w-full max-w-[380px]">
+    <div className="w-full max-w-[380px]">
       {/* login-01 (Tur 13 P1, kriter 1/11): "Demo Üretim · ..." ve kart açıklaması
           uygulamanın geri kalanındaki baskın gövde ölçeğiyle (13px) hizalandı — önceden text-sm
           (14px) idi, hiçbir yerde 13px kullanılmıyordu. */}

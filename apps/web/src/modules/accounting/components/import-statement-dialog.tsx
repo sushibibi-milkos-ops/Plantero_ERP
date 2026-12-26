@@ -49,7 +49,8 @@ export function ImportStatementDialog({ bankAccounts }: { bankAccounts: Array<{ 
     const res = await importBankStatementAction({ bankAccountId, source, fileText });
     setPending(false);
     if (res.ok) {
-      toast.success(`Ekstre içe aktarıldı: ${res.data.importedCount} yeni, ${res.data.duplicateCount} mükerrer`);
+      const note = res.data.balanceSkipped ? '. Bakiye değişmedi: daha yeni bir ekstre var' : '';
+      toast.success(`Ekstre içe aktarıldı: ${res.data.importedCount} yeni, ${res.data.duplicateCount} mükerrer${note}`);
       setOpen(false);
       setFileName(null);
       setFileText(null);

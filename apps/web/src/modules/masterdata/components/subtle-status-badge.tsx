@@ -9,13 +9,13 @@ import { cn } from '@/lib/utils';
  * dolgulu rozet yalnızca istisnai durumlara (iptal, red, çakışma…) ayrılır.
  */
 const TONE_TEXT = {
-  success: 'text-success',
+  success: 'text-(--ink-success)',
   muted: 'text-muted-foreground',
   neutral: 'text-foreground/80',
-  warning: 'text-[oklch(0.5_0.14_70)] dark:text-warning',
-  danger: 'text-destructive',
-  info: 'text-info',
-  primary: 'text-primary',
+  warning: 'text-(--ink-warning)',
+  danger: 'text-(--ink-danger)',
+  info: 'text-(--ink-info)',
+  primary: 'text-(--ink-brand)',
 } as const;
 
 const TONE_DOT = {
@@ -25,7 +25,7 @@ const TONE_DOT = {
   warning: 'bg-warning',
   danger: 'bg-destructive',
   info: 'bg-info',
-  primary: 'bg-primary',
+  primary: 'bg-brand',
 } as const;
 
 export type SubtleTone = keyof typeof TONE_TEXT;

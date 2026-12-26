@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { requirePermission, userCan } from '@/lib/auth';
-import { listVatPeriods, getVatCarryforwardSeries, listComputableVatPeriods } from '@/modules/accounting/queries';
+import { requirePermission } from '@/lib/auth';
+import { listVatPeriods, getVatCarryforwardSeries } from '@/modules/accounting/queries';
 import { VatCarryforwardChart } from '@/modules/accounting/components/vat-carryforward-chart';
-import { CloseVatPeriodButton } from '@/modules/accounting/components/close-vat-period-button';
 import { PageHeader } from '@/components/page-header';
 import { KpiCard } from '@/components/kpi-card';
 import { KpiStripRow } from '@/components/kpi-strip';
@@ -15,8 +14,8 @@ export const metadata: Metadata = { title: 'KDV' };
 export const dynamic = 'force-dynamic';
 
 export default async function VatPage() {
-  const user = await requirePermission('accounting.view');
-  const [periods, series, computable] = await Promise.all([listVatPeriods(), getVatCarryforwardSeries(), listComputableVatPeriods()]);
+  await requirePermission('accounting.view');
+  const [periods, series] = await Promise.all([listVatPeriods(), getVatCarryforwardSeries()]);
   const latest = periods[0];
   // Kök neden (tur 2 P0 muhasebe-kdv-01): tek nokta + o nokta sıfır olsa bile tam eksen takımıyla
   // (₺0-₺4 anlamsız çentikler) çiziliyordu — kod yalnızca `series.length` doğruluğunu kontrol
@@ -29,8 +28,9 @@ export default async function VatPage() {
       <PageHeader
         title="KDV"
         description="Satış %1 (gıda) · alış %20 ağırlıklı — asimetri devreden KDV birikimine yol açar"
-        actions={userCan(user, 'accounting.post') ? <CloseVatPeriodButton computablePeriods={computable} /> : undefined}
       />
+
+      <p className="mb-4 text-[13px] text-muted-foreground">Resmî KDV hesabı mali müşavirde. Bu sayfa yalnızca geçmiş dönemleri gösterir.</p>
 
       {latest ? (
         <KpiStripRow>
@@ -47,8 +47,7 @@ export default async function VatPage() {
       {/* Kutu yalnızca karşılaştırılabilir bir seri VARKEN çizilir (kritik bulgu, kriter 3): önceden
           seri <2 dönemken de 330px (mobilde 490px) boş-durum kutusu hep basılıyordu — 390px'te
           telefonun İLK ekranı tamamen "veri yok" mesajına ayrılıyor, tek dönem satırı katlamanın
-          altında kalıyordu. Grafiğin karşılığı olan eylem zaten PageHeader'da ("Dönemi hesapla") —
-          burada tekrar bir boş-durum kutusu açmaya gerek yok; dönem tablosu doğrudan yukarı çıkar. */}
+          altında kalıyordu. Boş-durum kutusu açılmaz; dönem tablosu doğrudan yukarı çıkar. */}
       {hasChartableSeries ? (
         <div className="mb-6 rounded-lg border border-border/60 p-4">
           <div className="mb-2 text-[13px] font-medium text-muted-foreground">Devreden KDV birikimi</div>
@@ -85,19 +84,10 @@ export default async function VatPage() {
                 </tr>
               ))}
               {!periods.length ? (
-                // EmptyState + eylem (kritik bulgu muhasebe-kdv-07 — kök neden): önceden ikonsuz/
-                // eylemsiz düz metin basılıyordu; modülün diğer boş durumları (mobil kart listesi,
-                // "Faturaya tahsis" kartı) ortak EmptyState (ikon + başlık + açıklama) kullanıyor.
-                // Eylem PageHeader'daki "Dönemi hesapla" düğmesiyle AYNI bileşen (CloseVatPeriodButton) —
-                // yeni bir eylem icat edilmedi, boş durumdaki kullanıcıya en yakın yerde tekrarlanır.
+                // Modülün diğer boş durumlarıyla aynı ortak bileşen (kritik bulgu muhasebe-kdv-07).
                 <tr>
                   <td colSpan={7} className="p-0">
-                    <EmptyState
-                      compact
-                      title="Henüz hesaplanmış KDV dönemi yok"
-                      description="İlk dönemi hesaplamak için aşağıdaki eylemi kullanın."
-                      action={userCan(user, 'accounting.post') && computable.length ? <CloseVatPeriodButton computablePeriods={computable} /> : undefined}
-                    />
+                    <EmptyState compact title="Henüz hesaplanmış KDV dönemi yok" />
                   </td>
                 </tr>
               ) : null}
@@ -125,12 +115,7 @@ export default async function VatPage() {
             </div>
           ))}
           {!periods.length ? (
-            <EmptyState
-              compact
-              title="Henüz hesaplanmış KDV dönemi yok"
-              description="İlk dönemi hesaplamak için aşağıdaki eylemi kullanın."
-              action={userCan(user, 'accounting.post') && computable.length ? <CloseVatPeriodButton computablePeriods={computable} /> : undefined}
-            />
+            <EmptyState compact title="Henüz hesaplanmış KDV dönemi yok" />
           ) : null}
         </div>
       </div>

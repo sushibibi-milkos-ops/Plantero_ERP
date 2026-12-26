@@ -36,7 +36,7 @@ export default async function CountsPage() {
       />
 
       {/* Kardeş ekranlarla aynı KPI anatomisi (Tur 2 bulgusu: tek kayıtlı sayfa hiç yönlendirici sinyal
-          taşımıyordu). "Son sayım tarihi" yerine "Toplam sayım": KpiCard/NumberFlow sayısal değer
+          taşımıyordu). "Son sayım tarihi" yerine "Toplam sayım": KpiCard sayısal değer
           bekler, ham tarih metnini bu bileşende göstermenin temiz bir yolu yok — sayım tarihi zaten
           tablonun kendi sütununda görünür. */}
       <KpiStripRow>
@@ -56,7 +56,7 @@ export default async function CountsPage() {
                 trigger={
                   // Kök neden (Tur 10 P1 depo-sayim-01) — depo-transfer-01 ile aynı gerekçe: metin
                   // yüksekliğinden ibaret tetikleyici 19.5px'ti, mobilde dokunma hedefi 44px altında.
-                  <button type="button" className="inline-flex min-h-11 shrink-0 items-center font-medium text-primary hover:underline md:min-h-0">
+                  <button type="button" className="link inline-flex min-h-11 shrink-0 items-center font-medium md:min-h-0">
                     + Yeni sayım
                   </button>
                 }

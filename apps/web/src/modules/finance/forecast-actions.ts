@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { and, eq } from 'drizzle-orm';
-import { db, bankAccounts, fixedExpenses, loanInstallments } from '@plantero/db';
-import { D, sum, toDb, loadSalesHistory, loadCashHistory, listForecastChannels, saveForecasts, applyForecastToCashflow, type SaveForecastInput, type Scenario } from '@plantero/core';
+import { db, fixedExpenses, loanInstallments } from '@plantero/db';
+import { D, sum, toDb, getCashPosition, loadSalesHistory, loadCashHistory, listForecastChannels, saveForecasts, applyForecastToCashflow, type SaveForecastInput, type Scenario } from '@plantero/core';
 import { forecastSales, forecastCash, type CashflowForecastInput } from '@plantero/ai';
 import { requirePermission } from '@/lib/auth';
 import { withAudit } from '@/lib/actions';
@@ -51,8 +51,8 @@ export const generateCashForecastAction = withAudit('finance.generateCashForecas
   const history = await loadCashHistory(db);
   if (history.length < 2) throw new Error('Nakit tahmini için en az 2 aylık gerçekleşen nakit akışı verisi gerekir — önce Bütçe ekranından "Gerçekleşenleri yenile"yi çalıştırın.');
 
-  const accounts = await db.select({ balance: bankAccounts.statementBalance }).from(bankAccounts).where(eq(bankAccounts.isActive, true));
-  const currentBalance = toDb(sum(accounts.map((a) => a.balance)));
+  const { total: currentBalance } = await getCashPosition(db);
+  if (currentBalance === null) throw new Error('Banka bakiyesi girilmemiş. Finans altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın.');
 
   const activeExpenses = await db.select({ monthlyAmount: fixedExpenses.monthlyAmount }).from(fixedExpenses).where(eq(fixedExpenses.isActive, true));
   const fixedMonthlyExpenses = toDb(sum(activeExpenses.map((e) => e.monthlyAmount)));

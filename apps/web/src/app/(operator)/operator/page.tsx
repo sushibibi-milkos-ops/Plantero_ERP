@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 // /uretim/hatlar'daki (line-cards.tsx) durum rozetiyle birebir aynı sözlük — aynı hat iki ekranda
 // iki farklı anatomiyle çiziliyordu (boş hatlarda rozet hiç yoktu, Tur 3 bulgusu, P2).
 const STATUS_TONE: Record<'running' | 'paused' | 'idle', { label: string; className: string; dot: string }> = {
-  running: { label: 'Çalışıyor', className: 'bg-success/12 text-success', dot: 'bg-success' },
+  running: { label: 'Çalışıyor', className: 'bg-success/12 text-(--ink-success)', dot: 'bg-success' },
   paused: { label: 'Duraklatıldı', className: 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning', dot: 'bg-warning' },
   idle: { label: 'Boşta', className: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground/50' },
 };
@@ -80,7 +80,7 @@ export default async function OperatorHome() {
                     // durumda içeriği dikey ortalıyor — eskiden üç kısa öğe (başlık/"Aktif iş emri
                     // yok"/"Hattı aç") kartın uçlarına itilip aradaki ~130px bilgi taşımayan boşlukta
                     // kalıyordu (Tur 5 bulgusu, P1).
-                    'flex min-h-52 flex-col gap-3 rounded-xl border p-4 transition-transform active:scale-[0.98] lg:min-h-64',
+                    'flex min-h-52 flex-col gap-3 rounded-xl border p-4 lg:min-h-64',
                     // Çalışan hat boşta/duraklatılmış hatlarla aynı görsel ağırlıktaydı — fabrika
                     // zemininde hangi hattın çalıştığı kartlara bakmadan, göz gezdirerek ayırt
                     // edilemiyordu (Tur 4 bulgusu, P1).
@@ -144,7 +144,7 @@ export default async function OperatorHome() {
                       <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
                         <span className="text-sm text-muted-foreground">Kuyrukta serbest bırakılmış iş emri yok</span>
                         {nextPlanned ? (
-                          <span className="text-[11px] text-muted-foreground/70">
+                          <span className="text-[11px] text-muted-foreground">
                             {nextPlanned.plannedStart === today ? (
                               <>Bugün planlandı — henüz serbest bırakılmadı · </>
                             ) : (

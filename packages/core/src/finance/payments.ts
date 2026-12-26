@@ -8,6 +8,7 @@ import { businessDate } from '../dates.js';
 import { nextDocNo } from '../sequences.js';
 import { linkDocuments, indexDocument } from '../documents/chain.js';
 import { postJournalEntry, reverseJournalEntry, type JournalLineInput } from '../accounting/journal.js';
+import { lockInvoices, updateInvoiceBalance } from '../accounting/invoice-balance.js';
 import { getExchangeRate } from '../sales/pricing.js';
 import { NotFoundError, ValidationError, DomainError } from '../auth/errors.js';
 import { writeAudit } from '../audit/index.js';
@@ -50,10 +51,8 @@ export type RecordPaymentResult = {
   allocations: Array<typeof paymentAllocations.$inferSelect>;
 };
 
-const KIND_BY_DIRECTION: Record<'inbound' | 'outbound', readonly string[]> = {
-  inbound: ['sales', 'sales_return'],
-  outbound: ['purchase', 'purchase_return'],
-};
+/** İade faturaları yoktur: kalanları ters yönlüdür (satışta müşteriye borç), tahsil edilecek ya da ödenecek tutar değildir. */
+const KIND_BY_DIRECTION: Record<'inbound' | 'outbound', 'sales' | 'purchase'> = { inbound: 'sales', outbound: 'purchase' };
 
 /** Yön → cari ana hesap kökü (120 alacak, 320 tedarikçi) */
 const accountRootFor = (direction: 'inbound' | 'outbound') => (direction === 'inbound' ? '120' : '320');
@@ -113,13 +112,15 @@ export async function recordPayment(tx: DbOrTx, input: RecordPaymentInput, ctx: 
   let allocatedBookTry = ZERO;
   type BuiltAlloc = { invoice: typeof invoices.$inferSelect; amount: Decimal; amountTry: Decimal };
   const built: BuiltAlloc[] = [];
+  // Aynı anda kesilen iade ya da girilen ikinci tahsilat eski kalanı görmesin
+  await lockInvoices(tx, allocInputs.map((a) => a.invoiceId));
   for (const a of allocInputs) {
     const allocAmount = round4(a.amount);
     if (allocAmount.lte(0)) continue;
     const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, a.invoiceId)).limit(1);
     if (!invoice) throw new NotFoundError('Fatura', a.invoiceId);
     if (invoice.partnerId !== partner.id) throw new ValidationError(`Fatura ${invoice.docNo} bu cariye ait değil`, { invoiceId: invoice.id });
-    if (!KIND_BY_DIRECTION[input.direction].includes(invoice.kind)) {
+    if (invoice.kind !== KIND_BY_DIRECTION[input.direction]) {
       throw new ValidationError(`Fatura ${invoice.docNo} (${invoice.kind}) bu yönde (${input.direction}) tahsis edilemez`, { invoiceId: invoice.id });
     }
     if (invoice.status === 'cancelled' || invoice.status === 'draft') {
@@ -224,11 +225,7 @@ export async function recordPayment(tx: DbOrTx, input: RecordPaymentInput, ctx: 
       .returning();
     insertedAllocs.push(row!);
 
-    const newPaid = round4(D(b.invoice.paidAmount).plus(b.amount));
-    const newResidual = round4(D(b.invoice.grandTotal).minus(newPaid));
-    // I10: En küçük pozitif bakiye de açık kalır. Tahsis toleransı durumu belirlemez.
-    const status = newResidual.lte(0) ? 'paid' : newPaid.gt(0) ? 'partially_paid' : b.invoice.status;
-    await tx.update(invoices).set({ paidAmount: toDb(newPaid), residual: toDb(newResidual.lt(0) ? ZERO : newResidual), status, updatedBy: ctx.userId ?? null }).where(eq(invoices.id, b.invoice.id));
+    await updateInvoiceBalance(tx, b.invoice.id, ctx, { paidAmount: D(b.invoice.paidAmount).plus(b.amount) });
 
     await linkDocuments(tx, { sourceType: 'payment', sourceId: p.id, targetType: 'invoice', targetId: b.invoice.id, amount: b.amount }, ctx);
   }
@@ -272,13 +269,12 @@ export async function unapplyPayment(tx: DbOrTx, paymentId: string, ctx: ActorCt
   if (p.status !== 'posted') throw new DomainError('PAYMENT_NOT_POSTED', `${p.docNo} durumu ${p.status}; geri alınamaz`);
 
   const allocs = await tx.select().from(paymentAllocations).where(eq(paymentAllocations.paymentId, paymentId));
+  await lockInvoices(tx, allocs.map((a) => a.invoiceId));
   for (const a of allocs) {
     const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, a.invoiceId)).limit(1);
     if (!invoice) continue;
-    const newPaid = round4(D(invoice.paidAmount).minus(D(a.amount)));
-    const newResidual = round4(D(invoice.grandTotal).minus(newPaid));
-    const status = newPaid.lte(0) ? 'posted' : 'partially_paid';
-    await tx.update(invoices).set({ paidAmount: toDb(newPaid.lt(0) ? ZERO : newPaid), residual: toDb(newResidual), status, updatedBy: ctx.userId ?? null }).where(eq(invoices.id, invoice.id));
+    // İadesi olan fatura yeniden açılmaz: geri alınan tutar iadeyle mahsup olur, iadenin kalanı azalır
+    await updateInvoiceBalance(tx, invoice.id, ctx, { paidAmount: D(invoice.paidAmount).minus(D(a.amount)) });
   }
   await tx.delete(paymentAllocations).where(eq(paymentAllocations.paymentId, paymentId));
 
@@ -296,10 +292,9 @@ export async function unapplyPayment(tx: DbOrTx, paymentId: string, ctx: ActorCt
 
 /** Cari için açık (kalan tutarlı) faturalar — otomatik "en eski önce" tahsis önerisi için sıralı. */
 export async function getOpenInvoicesForPartner(tx: DbOrTx, partnerId: string, direction: 'inbound' | 'outbound'): Promise<Array<typeof invoices.$inferSelect>> {
-  const kinds = KIND_BY_DIRECTION[direction];
   return tx
     .select()
     .from(invoices)
-    .where(and(eq(invoices.partnerId, partnerId), inArray(invoices.kind, kinds as ('sales' | 'sales_return' | 'purchase' | 'purchase_return')[]), inArray(invoices.status, ['posted', 'partially_paid']), sql`${invoices.residual} > 0`))
+    .where(and(eq(invoices.partnerId, partnerId), eq(invoices.kind, KIND_BY_DIRECTION[direction]), inArray(invoices.status, ['posted', 'partially_paid']), sql`${invoices.residual} > 0`))
     .orderBy(invoices.dueDate);
 }

@@ -2,8 +2,42 @@ import { describe, it, expect } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { journals, loans, loanInstallments, type Tx } from '@plantero/db';
 import { withRollback, seedBase, ctx, d, today, balanceProbe, suffix, type Base } from '../__tests__/helpers.js';
-import { postLoanOpeningEntry, postLoanInstallmentPayment, recomputeVariableLoan, listConsolidatedInstallments, listOutstandingPrincipal, getOutstandingPrincipal } from './loans.js';
+import { postLoanOpeningEntry, postLoanInstallmentPayment, recomputeVariableLoan, listConsolidatedInstallments, listOutstandingPrincipal, getOutstandingPrincipal, summarizeInstallments, unpaidInstallmentsDueBy } from './loans.js';
 import { round4 } from '../money.js';
+
+const row = (dueDate: string, installment: string, status = 'scheduled') => ({ period: dueDate.slice(0, 7), dueDate, installment, status });
+
+describe('finance/loans taksit özeti', () => {
+  it('bu ayda taksit yoksa toplam 0, sıradaki ödenmemiş dönem döner (yılbaşı)', () => {
+    const rows = [row('2027-02-05', '100'), row('2027-01-15', '14868')];
+    expect(summarizeInstallments(rows, '2026-12-25')).toEqual({ monthTotal: '0.0000', monthPaid: '0.0000', nextPeriod: '2027-01', pastDue: { count: 0, total: '0.0000' } });
+  });
+
+  it('kısmen ödenmiş ayda birden fazla kredinin toplamını ve ödenen kısmı verir', () => {
+    const rows = [row('2027-01-05', '100.10', 'paid'), row('2027-01-15', '200.20'), row('2027-01-20', '300.30'), row('2027-02-05', '999')];
+    expect(summarizeInstallments(rows, '2027-01-10')).toMatchObject({ monthTotal: '600.6000', monthPaid: '100.1000', nextPeriod: null });
+  });
+
+  it('gecikmiş taksitleri ay ve yıl sınırının ötesinden sayar, bu ayın toplamına katmaz', () => {
+    const rows = [row('2026-12-15', '14868'), row('2027-01-02', '14868', 'overdue'), row('2027-01-15', '50'), row('2026-11-15', '70', 'paid')];
+    const summary = summarizeInstallments(rows, '2027-01-03');
+    expect(summary.pastDue).toEqual({ count: 2, total: '29736.0000' });
+    expect(summary.monthTotal).toBe('14918.0000');
+  });
+
+  it('bugün vadesi gelen taksit gecikmiş sayılmaz ama tarihe kadar ödenmemişlere girer', () => {
+    const rows = [row('2027-01-15', '100')];
+    expect(summarizeInstallments(rows, '2027-01-15').pastDue.count).toBe(0);
+    expect(summarizeInstallments(rows, '2027-01-16').pastDue.count).toBe(1);
+    expect(unpaidInstallmentsDueBy(rows, '2027-01-15')).toEqual({ count: 1, total: '100.0000' });
+    expect(unpaidInstallmentsDueBy(rows, '2027-01-14').count).toBe(0);
+  });
+
+  it('her şey ödendiyse ne sıradaki dönem ne gecikme vardır', () => {
+    const rows = [row('2026-11-15', '100', 'paid'), row('2027-01-15', '100', 'paid')];
+    expect(summarizeInstallments(rows, '2026-12-25')).toEqual({ monthTotal: '0.0000', monthPaid: '0.0000', nextPeriod: null, pastDue: { count: 0, total: '0.0000' } });
+  });
+});
 
 /** BNK yevmiyesi seedBase'de yok — testte elle eklenir (bkz. finance/payments.test.ts örüntüsü). */
 async function ensureBankJournal(tx: Tx) {

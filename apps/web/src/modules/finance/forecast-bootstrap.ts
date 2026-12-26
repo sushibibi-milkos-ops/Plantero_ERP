@@ -1,7 +1,7 @@
 import 'server-only';
 import { eq } from 'drizzle-orm';
-import { db, bankAccounts, fixedExpenses, loanInstallments } from '@plantero/db';
-import { D, sum, toDb, loadSalesHistory, loadCashHistory, listForecastChannels, saveForecasts, SYSTEM_ACTOR, type SaveForecastInput } from '@plantero/core';
+import { db, fixedExpenses, loanInstallments } from '@plantero/db';
+import { D, sum, toDb, getCashPosition, loadSalesHistory, loadCashHistory, listForecastChannels, saveForecasts, SYSTEM_ACTOR, type SaveForecastInput } from '@plantero/core';
 import { forecastSales, forecastCash, type CashflowForecastInput } from '@plantero/ai';
 
 /**
@@ -42,13 +42,13 @@ export async function ensureInitialForecasts(): Promise<void> {
   }
 
   const cashHistory = await loadCashHistory(db);
-  if (cashHistory.length >= 2) {
-    const [accounts, activeExpenses, installments] = await Promise.all([
-      db.select({ balance: bankAccounts.statementBalance }).from(bankAccounts).where(eq(bankAccounts.isActive, true)),
+  const { total: currentBalance } = await getCashPosition(db);
+  // Banka bakiyesi bilinmiyorsa 0'dan tahmin üretmek yerine nakit tahmini atlanır.
+  if (cashHistory.length >= 2 && currentBalance !== null) {
+    const [activeExpenses, installments] = await Promise.all([
       db.select({ monthlyAmount: fixedExpenses.monthlyAmount }).from(fixedExpenses).where(eq(fixedExpenses.isActive, true)),
       db.select({ period: loanInstallments.period, installment: loanInstallments.installment }).from(loanInstallments).where(eq(loanInstallments.status, 'scheduled')),
     ]);
-    const currentBalance = toDb(sum(accounts.map((a) => a.balance)));
     const fixedMonthlyExpenses = toDb(sum(activeExpenses.map((e) => e.monthlyAmount)));
     const byMonth = new Map<string, ReturnType<typeof D>>();
     for (const i of installments) byMonth.set(i.period, (byMonth.get(i.period) ?? D(0)).plus(D(i.installment)));

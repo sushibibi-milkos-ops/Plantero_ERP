@@ -99,7 +99,7 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
           <h2 className="text-lg font-semibold">Toplama tamamlandı</h2>
           <p className="text-sm text-muted-foreground">{docNo} irsaliyesindeki tüm satırlar toplandı.</p>
         </div>
-        <Button size="lg" className="h-14 w-full text-base" onClick={() => router.push(`/depo/sevkiyat/${deliveryId}`)}>
+        <Button size="lg" className="h-14 w-full text-base md:h-14" onClick={() => router.push(`/depo/sevkiyat/${deliveryId}`)}>
           İrsaliyeye dön ve sevk et
         </Button>
       </div>
@@ -118,7 +118,7 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
     // sayfanın gerçek başlangıcına yakın (pt-10).
     <div className="mx-auto flex w-full max-w-md flex-col gap-5 pt-4 md:pt-10 lg:max-w-3xl">
       <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={() => router.push(`/depo/sevkiyat/${deliveryId}`)} className="h-11 px-2 text-muted-foreground">
+        <Button variant="ghost" size="sm" onClick={() => router.push(`/depo/sevkiyat/${deliveryId}`)} className="h-11 px-2 text-muted-foreground md:h-11">
           <ArrowLeft className="size-5" /> {docNo}
         </Button>
         <span className="text-sm font-medium tabular-nums text-muted-foreground">{doneCount}/{lines.length} toplandı</span>
@@ -137,7 +137,7 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
           (%2.5) kenetlenir — reflow tetiklemeden her zaman görünür bir iz bırakır. */}
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
         <div
-          className="h-full origin-left rounded-full bg-primary transition-transform duration-200 ease-out"
+          className="h-full origin-left rounded-full bg-brand transition-transform duration-200 ease-out"
           style={{ transform: `scaleX(${lines.length ? Math.max(doneCount / lines.length, 0.025) : 0})` }}
         />
       </div>
@@ -196,13 +196,13 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleScan(); } }}
                 placeholder={current.lotId ? 'Lot okut…' : 'Enter ile onayla…'}
                 disabled={pending}
-                className="h-14 pl-11 text-base font-mono"
+                className="h-14 pl-11 text-base font-mono md:h-14 md:text-base"
               />
               {/* Operatör için sessiz bir klavye ipucu — barkod alanı zaten autoFocus, Enter'ın
                   "Onayla" ile eşdeğer olduğu açık değildi (Tur 4 P2 bulgusu). */}
               <div className="mt-1.5 pl-0.5 text-[11px] text-muted-foreground">Enter ile onayla</div>
             </div>
-            <Button size="lg" className="h-14 w-full text-base" onClick={handleScan} disabled={pending}>
+            <Button size="lg" className="h-14 w-full text-base md:h-14" onClick={handleScan} disabled={pending}>
               <CheckCircle2 className="size-5" /> Onayla
             </Button>
             {/* Eksik/bulunamayan lotta operatörün yapabileceği hiçbir şey yoktu — akış kilitleniyordu
@@ -213,7 +213,7 @@ export function PickScreen({ deliveryId, docNo, initialLines }: { deliveryId: st
                 tek tıkla, onaysız çalışıyordu — buton ağırlığı zaten destructive tonluydu, ama gerçek
                 bir onay adımı ekranda hiç görünmüyordu. `ConfirmDialog` ile sarmalandı. */}
             {hasQueue ? (
-              <Button variant="ghost" size="lg" className="h-11 w-full text-destructive/80 hover:bg-destructive/8 hover:text-destructive" onClick={() => setConfirmSkip(true)} disabled={pending}>
+              <Button variant="ghost" size="lg" className="h-11 w-full text-destructive/80 hover:bg-destructive/8 hover:text-destructive md:h-11" onClick={() => setConfirmSkip(true)} disabled={pending}>
                 Satırı atla — eksik/bulunamadı
               </Button>
             ) : null}

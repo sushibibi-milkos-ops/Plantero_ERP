@@ -14,6 +14,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/command';
+import { matchNav } from '@/lib/nav';
 import { useShell } from './app-shell';
 
 export type QuickAction = {
@@ -22,7 +23,8 @@ export type QuickAction = {
   href?: string;
   onSelect?: () => void;
   icon?: LucideIcon;
-  permission?: string;
+  /** Dizi verilirse izinlerin hepsi gerekir (hedef sayfa birden fazla izin istiyorsa). */
+  permission?: string | string[];
   keywords?: string[];
   shortcut?: string;
 };
@@ -38,14 +40,14 @@ const DEFAULT_ACTIONS: QuickAction[] = [
   // 'new-invoice' (tur 2, muhasebe modülü tur 2 düzeltmesiyle geri eklendi): Tur 10'da fatura modülü
   // henüz yazılmadığı için kaldırılmıştı (/muhasebe/faturalar/yeni kalıcı 404 veriyordu). Modül artık
   // yazılı ve rota gerçekten var (muhasebe-faturalar-yeni-01/02 kök neden düzeltmesi) — eylem geri eklendi.
-  { id: 'new-invoice', label: 'Yeni gider faturası', href: '/muhasebe/faturalar/yeni', icon: Plus, permission: 'accounting.invoice' },
+  { id: 'new-invoice', label: 'Yeni gider faturası', href: '/muhasebe/faturalar/yeni', icon: Plus, permission: ['accounting.view', 'accounting.invoice'] },
   { id: 'new-payment', label: 'Yeni tahsilat/ödeme', href: '/finans/tahsilat/yeni', icon: Plus, permission: 'finance.manage' },
   { id: 'new-fault', label: 'Arıza bildir', href: '/bakim/is-emirleri/yeni', icon: Plus, permission: 'maintenance.report' },
 ];
 
 /**
  * ⌘K komut menüsü: sayfalar + hızlı eylemler + tema.
- * Klavyeyle günde yüzlerce kez açılır → içerik animasyonsuz (yalnızca overlay solar).
+ * Klavyeyle günde yüzlerce kez açılır → pencere de perdesi de animasyonsuz.
  */
 export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickAction[] }) {
   const router = useRouter();
@@ -56,7 +58,11 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
     () => nav.flatMap((g) => g.items.map((i) => ({ ...i, group: g.label }))),
     [nav],
   );
-  const visibleActions = useMemo(() => actions.filter((a) => !a.permission || can(a.permission)), [actions, can]);
+  // Menüde olmayan sayfaların hızlı eylemleri de gizlenir
+  const visibleActions = useMemo(
+    () => actions.filter((a) => [a.permission ?? []].flat().every(can) && (!a.href || matchNav(a.href)?.item.inMenu)),
+    [actions, can],
+  );
 
   const go = (href: string) => {
     setCommandOpen(false);
@@ -70,7 +76,10 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
       title="Komut menüsü"
       description="Sayfa ara veya hızlı eylem çalıştır"
       showCloseButton={false}
-      className="top-[18%] translate-y-0 data-[state=closed]:animate-none data-[state=open]:animate-none sm:max-w-xl"
+      // `!`: tailwind-merge animate-in/out'u tanımaz, CSS sırasında animate-out sonra geldiği için kazanırdı
+      overlayClassName="data-[state=closed]:animate-none! data-[state=open]:animate-none!"
+      // md: satır ve ikon ölçüsü açılır menülerle aynı; telefonda 44px'lik satır kalır
+      className="top-[18%] translate-y-0 data-[state=closed]:animate-none! data-[state=open]:animate-none! sm:max-w-xl md:[&_[cmdk-item]]:py-2 md:[&_[cmdk-item]_svg]:size-4"
     >
       <CommandInput placeholder="Sayfa, belge veya eylem ara…" />
       <CommandList className="max-h-[min(60vh,420px)]">
@@ -106,7 +115,8 @@ export function CommandMenu({ actions = DEFAULT_ACTIONS }: { actions?: QuickActi
             <CommandItem key={p.href} value={`${p.group} ${p.label} ${(p.keywords ?? []).join(' ')}`} onSelect={() => go(p.href)}>
               <p.icon className="size-4 text-muted-foreground" />
               <span>{p.label}</span>
-              <span className="ml-auto text-xs text-muted-foreground">{p.group}</span>
+              {/* "Ana Sayfa · Ana Sayfa" gibi tekrarlar yazılmaz */}
+              {p.group !== p.label ? <span className="ml-auto text-xs text-muted-foreground">{p.group}</span> : null}
             </CommandItem>
           ))}
         </CommandGroup>

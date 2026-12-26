@@ -12,6 +12,8 @@
 - Keep changes focused on the request.
 - Start with the affected files and nearby implementations. Read the relevant sections of [CLAUDE.md](CLAUDE.md), [architecture](docs/ARCHITECTURE.md), [module specifications](docs/modules/) and [invariants](docs/INVARIANTS.md) before changing business logic. Expand only as dependencies require.
 - Distinguish approved requirements from [assumptions](docs/ASSUMPTIONS.md), [open items](docs/FOLLOW-UPS.md) and dated reports in `docs/internal/`. Verify current behavior against code and tests. Flag conflicting requirements and update affected documentation when an approved contract changes.
+- Read [shared decisions](docs/DECISIONS.md) before starting new work. Record a decision there when it affects everyone working on the repository.
+- Approved product decisions are in the [ERP spec](docs/development/plantero-erp-spec.md). When documents conflict, follow this order: this file, the ERP spec and its sub-specs, invariants, then the rest. Module specifications describe the current implementation, not the target screens or menu.
 - Evaluate proposed changes against usability, feasibility and maintenance costs. Explain material trade-offs briefly.
 
 ## Project Structure and Style
@@ -24,10 +26,13 @@
 
 ## ERP Invariants
 
-- Guard server actions with `requirePermission` and `withAudit`. Record stock and related accounting entries through `postStockMove` and `postJournalEntry` in one transaction. Preserve VUK and UFRS postings.
-- Use `decimal.js` for money. Store timestamps in UTC and display them in `Europe/Istanbul`.
-- Require lots for tracked products. Block quarantined or rejected lots from production and shipment. Preserve earliest-expiry-first selection and documented exceptions.
-- Preserve imported product names and barcodes. Maintain `document_links` and enforce invoiced quantity ≤ delivered quantity ≤ ordered quantity.
+- Guard every server action with `requirePermission` and `withAudit`. An audit row records table, record id, action, before/after JSON, user and time.
+- Write stock only through `postStockMove` (`packages/core/src/stock/ledger.ts`) and journal entries only through `postJournalEntry` (`packages/core/src/accounting/journal.ts`), in the same `db.transaction`.
+- Every journal entry has a `ledger` of `VUK` or `UFRS`. Stock, sales and purchase entries post to both; the ledgers differ only in valuation and policy items.
+- Store money as `numeric(18,4)` and calculate with `decimal.js`; never use floats. Store timestamps as UTC `timestamptz` and display them in `Europe/Istanbul`.
+- Require lots for tracked products. The only planned exception is Phase 1 dispatch slips that do not post stock (ERP spec, section 10). It ends in Phase 2. Block quarantined or rejected lots from production and shipment. Preserve earliest-expiry-first selection and documented exceptions.
+- Preserve imported product names and barcodes; never normalize them. Link every document to its source in `document_links` and enforce invoiced quantity ≤ delivered quantity ≤ ordered quantity.
+- Get explicit approval before changing `packages/db/src/schema`, and state how existing data will be migrated.
 
 ## Development and Verification
 
@@ -46,6 +51,14 @@ Use Node.js 22+, pnpm 10.33.0, PostgreSQL 16 and Redis. Check root and package s
 - Never retrieve or expose secret values. Exclude identifiers, raw payloads and full production log entries from reports. Do not query production logs by user identifier.
 - Keep demo accounts, synthetic data and debug controls isolated from production. Distinguish sandbox responses from confirmed live transactions.
 - Publish or deploy only when explicitly requested. Verify target runtime, build steps, schema changes and release safeguards. Never bypass release guards.
+
+## Branches and Pull Requests
+
+- `development` is the shared integration branch. Do not commit to it directly; merge changes through pull requests that target `development`.
+- Create one short-lived branch per task from the latest `development`. Name it `<area>/<task>` in English, such as `ui/visual-direction` or `finance/return-flow`. Never use a person's name.
+- Open a draft pull request early so ongoing work is visible. Before starting, check open pull requests for work on the same files or screens.
+- Merge the latest `development` into the branch and rerun the relevant checks before requesting a merge. Keep pull requests small and delete merged branches.
+- Get a review from another contributor for stock, accounting, permission and schema changes. Announce schema changes before starting; only one may be in progress at a time.
 
 ## Git and Handoff
 

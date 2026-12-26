@@ -40,13 +40,13 @@ const LEVEL_CLASS: Record<ExpiryLevel, string> = {
   notice: 'text-muted-foreground',
   warning: 'text-muted-foreground',
   critical: 'text-amber-700 dark:text-amber-400',
-  urgent: 'bg-warning/12 text-warning',
+  urgent: 'bg-warning/12 text-(--ink-warning)',
   // Önceden tam doygun `bg-destructive` (beyaz metin) — sayfadaki ~20 diğer rozetin tamamı yumuşak
   // tint kullanırken tek başına en yüksek kontrastlı öğe oluyor, birden çok satırda görsel öncelik
   // sırasını bozuyordu (Tur 3 bulgusu, Kokpit). Yumuşak tint (Tur 5'ten itibaren TEK sinyal — bkz.
   // DOT_CLASS'taki "dolgu XOR nokta" notu) anatomi diğer rozetlerle birebir aynı kalır, yalnızca
   // rengiyle (destructive) en acil durumu (süresi geçmiş) ayırır.
-  expired: 'bg-destructive/12 text-destructive',
+  expired: 'bg-destructive/12 text-(--ink-danger)',
 };
 
 // Kök neden (Tur 5 P1): "expired" hem dolgulu bir pil (LEVEL_CLASS: bg-destructive/12) HEM de ayrı
@@ -104,8 +104,8 @@ export function ExpiryBadge({
       )}
     >
       {DOT_CLASS[level] ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT_CLASS[level])} /> : null}
-      {text}
-      {showDate && date && level !== 'none' ? <span className="opacity-70">· {formatDate(date)}</span> : null}
+      <span>{text}</span>
+      {showDate && date && level !== 'none' ? <span className="font-normal">· {formatDate(date)}</span> : null}
     </span>
   );
 }

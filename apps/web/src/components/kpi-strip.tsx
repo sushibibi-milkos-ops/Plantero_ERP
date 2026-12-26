@@ -4,10 +4,9 @@ import { KpiCard } from './kpi-card';
 
 /**
  * `KpiCard variant="strip"` için sarmalayıcı: masaüstünde tek satır + dikey hairline'lar
- * (kutulama yok — Stripe KPI blokları çerçeveli değildir), mobilde 140px'lik kartların
- * yatay kaydıran (snap) bir şeridi. Kart yüksekliği KpiCard'da sabittir (mobil 72px,
- * masaüstü 80px) — böylece 6 kartlık bir şerit 390px'te ~750px yerine tek bir ~88px'lik
- * satıra iner.
+ * (kutulama yok — Stripe KPI blokları çerçeveli değildir), mobilde küçük kartların
+ * yatay kaydıran (snap) bir şeridi — böylece 6 kartlık bir şerit 390px'te ~750px yerine tek
+ * satıra iner. Kartlar en uzun kartın boyuna gerilir.
  */
 export function KpiStripRow({ children, className }: { children: React.ReactNode; className?: string }) {
   // `divide-x` kaldırıldı: KpiCard'ın kendi masaüstü kenarlığı (`md:border-l` + `md:first:border-l-0`,
@@ -45,8 +44,8 @@ export function KpiStripRow({ children, className }: { children: React.ReactNode
         'relative mb-6',
         'scrollbar-thin scroll-fade-x flex gap-2 overflow-x-auto pb-1',
         'snap-x snap-mandatory md:snap-none',
-        // Masaüstü: tek beyaz iOS kartı (14px köşe) içinde hairline ile ayrılmış bloklar.
-        'md:gap-0 md:overflow-hidden md:rounded-[14px] md:border md:border-border/50 md:bg-card md:pb-0 md:[background-image:none]',
+        // Masaüstü: tek çerçeveli kutu içinde dikey çizgiyle ayrılmış bloklar.
+        'md:gap-0 md:overflow-hidden md:rounded-lg md:border md:border-border md:bg-card md:pb-0 md:[background-image:none]',
         compact && 'md:justify-start',
         className,
       )}

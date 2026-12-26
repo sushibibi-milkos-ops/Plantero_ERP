@@ -31,11 +31,12 @@ export function QtyCell({
       className={cn(
         'num inline-flex items-baseline justify-end whitespace-nowrap',
         neg && 'text-destructive',
-        zero && 'text-muted-foreground/70',
+        zero && 'text-muted-foreground',
         className,
       )}
     >
-      {formatQty(s, undefined, { maxDigits, minDigits })}
+      {/* Ayrı öğe: daraltılan sütunda baştaki rakam kırpılmaz, sondan "…" ile kesilir */}
+      <span>{formatQty(s, undefined, { maxDigits, minDigits })}</span>
       {/* `ml-1` yerine `gap-1`'e güvenmiyoruz: çağıran taraf className ile `inline` (flex olmayan)
           bir görüntüleme moduna geçerse gap sıfıra düşer ve birim sayının üstüne yapışır. */}
       {uom ? <span className="ml-1 font-sans text-[11px] text-muted-foreground">{uom}</span> : null}

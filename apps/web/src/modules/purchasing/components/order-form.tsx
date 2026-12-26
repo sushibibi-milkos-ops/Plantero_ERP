@@ -176,7 +176,7 @@ export function PurchaseOrderForm({
                        * görünen değerin hangi tabanda olduğunu (KDV hariç) söylemiyordu. */}
                       <div className="text-right">
                         <MoneyCell value={lineTotal.toString()} className="text-[13px] text-muted-foreground" />
-                        <div className="text-[10px] leading-tight text-muted-foreground/70">KDV hariç</div>
+                        <div className="text-[10px] leading-tight text-muted-foreground">KDV hariç</div>
                       </div>
                       <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} aria-label="Satırı sil" className="size-8 shrink-0 text-muted-foreground hover:text-destructive">
                         <Trash2 className="size-4" />

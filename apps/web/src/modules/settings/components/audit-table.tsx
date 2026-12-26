@@ -67,13 +67,13 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
           const doc = row.original.document;
           if (doc) {
             return (
-              <Link href={doc.href} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-0.5 text-[12px] text-primary hover:underline">
+              <Link href={doc.href} onClick={(e) => e.stopPropagation()} className="link inline-flex items-center gap-0.5 text-[12px]">
                 {doc.docNo} <ArrowUpRight className="size-3" />
               </Link>
             );
           }
           const id = row.original.recordId;
-          return id ? <span className="code text-[12px] text-muted-foreground/70">{id.slice(0, 8)}</span> : <span className="text-muted-foreground/40">—</span>;
+          return id ? <span className="code text-[12px] text-muted-foreground">{id.slice(0, 8)}</span> : <span className="text-muted-foreground/40">—</span>;
         },
       },
       {
@@ -98,7 +98,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
         pagination={false}
         onRowClick={setSelected}
         emptyTitle="Kayıt yok"
-        emptyDescription="Seçili filtrelerle eşleşen bir denetim kaydı bulunamadı."
+        emptyDescription="Seçili filtrelerle eşleşen bir işlem kaydı bulunamadı."
       />
 
       <Sheet open={Boolean(selected)} onOpenChange={(v) => !v && setSelected(null)}>
@@ -127,7 +127,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
                     <>
                       <dt className="text-muted-foreground">Belge</dt>
                       <dd className="text-right">
-                        <Link href={selected.document.href} className="inline-flex items-center gap-0.5 text-primary hover:underline">
+                        <Link href={selected.document.href} className="link inline-flex items-center gap-0.5">
                           {selected.document.typeLabel} {selected.document.docNo} <ArrowUpRight className="size-3" />
                         </Link>
                       </dd>

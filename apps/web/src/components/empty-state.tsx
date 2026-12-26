@@ -26,7 +26,7 @@ export function EmptyState({
         // boş durumu 257-277px'e çıkarıyordu — kokpitin katlama-üstü satır sayısını (foldRows) hedefin
         // (≥15) altına düşürüyordu (admin 11, muhasebe 12, üretim şefi 13). `py-6` (24px) + `size-8`
         // ikon yüksekliği ≤160px'e indirir, üç modülün de aynı kök nedenle tıkanan foldRows'unu açar.
-        compact ? 'gap-2 px-4 py-6' : 'gap-3 rounded-[14px] border border-border/50 bg-card px-6 py-16',
+        compact ? 'gap-2 px-4 py-6' : 'gap-3 rounded-lg border border-border bg-card px-6 py-16',
         className,
       )}
     >

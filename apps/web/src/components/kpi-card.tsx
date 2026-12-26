@@ -1,7 +1,6 @@
 'use client';
 
 import { isValidElement } from 'react';
-import NumberFlow, { type Format as NumberFlowFormat } from '@number-flow/react';
 import Link from 'next/link';
 import { ArrowUpRight, ArrowDownRight, Minus, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -11,7 +10,7 @@ import { Sparkline } from './sparkline';
 export type KpiFormat = 'money' | 'qty' | 'int' | 'pct';
 
 /**
- * KPI kartı: NumberFlow ile canlı sayı, delta rozeti, opsiyonel sparkline.
+ * KPI kartı: sayı, delta rozeti, opsiyonel sparkline. Sayı animasyonsuz: günde onlarca kez okunur.
  * `value` ekran sayısıdır (Decimal string'den Number'a yalnızca gösterim için çevrilir).
  */
 export function KpiCard({
@@ -60,8 +59,8 @@ export function KpiCard({
   /** `onClick` ile birlikte: kart şu an seçili mi (vurgulu çerçeve) */
   active?: boolean;
   /** `card` (varsayılan): kendi çerçeveli/gölgeli kutusu — mevcut kullanım. `strip`: Stripe tarzı,
-   *  çerçevesiz/gölgesiz, sabit 80px yükseklik; masaüstünde `KpiStripRow` ile sarmalanıp dikey
-   *  hairline'larla ayrılır, mobilde kendi küçük kartına (140×72) döner (bkz. `kpi-strip.tsx`). */
+   *  çerçevesiz/gölgesiz; masaüstünde `KpiStripRow` ile sarmalanıp dikey hairline'larla ayrılır,
+   *  mobilde kendi küçük kartına döner (bkz. `kpi-strip.tsx`). */
   variant?: 'card' | 'strip';
   /** `KpiStripRow` 3 ya da daha az kart taşırken enjekte eder: masaüstünde `flex-1` yerine sabit
    *  min genişlik kullanılır — aksi halde az sayıda kart 1600px'lik şeride yayılıp aralarında
@@ -70,7 +69,7 @@ export function KpiCard({
   className?: string;
 }) {
   const num = value === null ? null : typeof value === 'string' ? Number(value) : value;
-  const nfFormat: NumberFlowFormat =
+  const numberFormat: Intl.NumberFormatOptions =
     format === 'money'
       ? { style: 'currency', currency, maximumFractionDigits: fractionDigits ?? 0, minimumFractionDigits: fractionDigits ?? 0 }
       : format === 'pct'
@@ -97,17 +96,15 @@ export function KpiCard({
   // bakiye ya her yerde kırmızıdır ya hiçbir yerde. Yalnızca `format='money'` için (int/qty/pct
   // negatifi ayrı bir anlam taşımaz, bu bulgu yalnızca para tutarlarını kapsıyordu).
   const isNegativeMoney = format === 'money' && getMoneyTone(value) === 'negative';
+  // `data-slot`: e2e testleri değeri başlık ve delta metninden ayrı okur
   const valueNode =
     displayValue === null ? (
-      <span className="text-muted-foreground/60">—</span>
+      <span data-slot="kpi-value" className="text-muted-foreground/60">—</span>
     ) : (
-      <NumberFlow
-        value={displayValue}
-        locales="tr-TR"
-        format={nfFormat}
-        suffix={suffix ? ` ${suffix}` : undefined}
-        className={isNegativeMoney ? 'text-destructive' : isZero ? 'text-muted-foreground' : undefined}
-      />
+      <span data-slot="kpi-value" className={isNegativeMoney ? 'text-destructive' : isZero ? 'text-muted-foreground' : undefined}>
+        {new Intl.NumberFormat('tr-TR', numberFormat).format(displayValue)}
+        {suffix ? ` ${suffix}` : null}
+      </span>
     );
   const deltaNode =
     delta !== undefined ? (
@@ -145,11 +142,10 @@ export function KpiCard({
 
   const body = isStrip ? (
     // Stripe tarzı yoğun satır: ikon yok (etiketin tek satıra sığması için alan ikona değil metne
-    // ayrılır), etiket tek satır (text-xs truncate), sabit yükseklik — bir şeritteki tüm kartlar
-    // aynı taban çizgisinde durur (Tur 2 bulgusu: 115px vs 134px karışık yükseklik).
+    // ayrılır), etiket tek satır (text-xs truncate). İpucu olmayan kart da aynı yeri ayırır.
     <>
       <div className="truncate text-[13px] font-medium text-muted-foreground">{title}</div>
-      <div className="mt-1 truncate text-[22px] leading-none font-bold tracking-[-0.4px] tabular-nums">{valueNode}</div>
+      <div className="mt-1 truncate text-[22px] leading-normal font-semibold tracking-[-0.4px] tabular-nums">{valueNode}</div>
       {deltaNode}
     </>
   ) : (
@@ -166,14 +162,13 @@ export function KpiCard({
       </div>
       <div className="mt-2 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[28px] leading-none font-bold tracking-[-0.5px] tabular-nums">{valueNode}</div>
+          <div className="truncate text-2xl leading-normal font-semibold tracking-[-0.4px] tabular-nums">{valueNode}</div>
           {deltaNode}
         </div>
         {/* Kök neden (Tur 1 P0 kokpit-kpi-clip-01): sparkline sabit ~96px genişlik alıyordu — kart
             container'ı 300px'in altına düşünce (ör. bir bölümün içinde yan yana 2'li KPI ızgarası)
-            değer kutusuna 120px'ten az yer kalıp NumberFlow (shadow DOM, `truncate` ellipsis basamıyor)
-            SESSİZCE kırpılıyordu ("₺689.442.211" → "₺689.442.2"). `truncate` NumberFlow için gerçek bir
-            kırpma koruması değil; asıl koruma sparkline'ı dar container'da hiç göstermemek — container
+            değer kutusuna 120px'ten az yer kalıp tutar kırpılıyordu. `truncate` artık üç nokta basar ama
+            yarım tutar yine okunmaz; asıl koruma sparkline'ı dar container'da hiç göstermemek — container
             query (`@container` + `@min-[300px]`), viewport genişliğinden BAĞIMSIZ olarak KARTIN kendi
             render genişliğini ölçer (bir grid hücresi 1440px ekranda da 4K ekranda da aynı 262px kalabilir,
             viewport breakpoint'i bu durumu yakalayamaz). */}
@@ -188,21 +183,24 @@ export function KpiCard({
 
   const cls = cn(
     'group relative block text-left',
+    // İçe çizilen halka: şerit kabı (overflow-hidden) dış halkayı kırpar
+    (href || onClick) && 'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
     isStrip
       ? [
           // Mobil: kendi küçük kartı (152×72 — 140'ta uzun başlıklar aşırı kırpılıyordu, Tur 4 P1),
           // yatay kaydırma şeridinde snap-start.
-          'h-[88px] w-[172px] shrink-0 snap-start rounded-[14px] border border-border/50 bg-card px-3.5 py-2.5',
+          // Sabit yükseklik yok: ipucu alt kenara yapışıyordu. Şeritteki kartlar flex ile eşit boya gerilir.
+          'min-h-[88px] w-[172px] shrink-0 snap-start rounded-lg border border-border bg-card px-3.5 py-3',
           // Masaüstü: çerçevesiz/gölgesiz taban + SOL kenarlıkla dikey hairline (`divide-x` kaldırıldı —
           // `md:border-0` onu her zaman sıfırlıyordu, ikisi aynı anda tanımlıyken kazanan üretilen
           // CSS'in kaynak sırasına bağlıydı ve pratikte hiç ayraç görünmüyordu, Tur 4 P1 bulgusu).
           // İlk kart kenarlıksız (`md:first:border-l-0`).
-          'md:h-24 md:w-auto md:snap-align-none md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:border-border/60 md:first:border-l-0 md:bg-transparent md:px-5 md:py-3.5',
+          'md:min-h-24 md:w-auto md:snap-align-none md:rounded-none md:border-y-0 md:border-r-0 md:border-l md:border-border/60 md:first:border-l-0 md:bg-transparent md:px-5 md:py-3.5',
           // `stripCompact`: 3 ya da daha az kart — sabit min genişlik, esnek büyümez (aksi halde
           // birkaç kart 1600px şeride yayılır). Aksi halde eskisi gibi `flex-1`.
           stripCompact ? 'md:min-w-[196px] md:shrink-0 md:flex-none md:grow-0' : 'md:flex-1 md:shrink',
         ]
-      : '@container rounded-[14px] border border-border/50 bg-card p-4 shadow-xs',
+      : '@container rounded-lg border border-border bg-card p-4',
     // active:bg-*: `data-pressable` zaten globals.css'in gövde-genelindeki basma seçicisinden ölçek
     // (scale) animasyonu alıyor (shell-button-active-state-01 kök nedeniyle AYNI sınıf) — buradaki
     // zemin koyulaşması RowLink/Button'daki gibi İKİNCİ, TAMAMLAYICI bir basma sinyali; ölçekle
@@ -211,7 +209,8 @@ export function KpiCard({
       (isStrip
         ? 'hover:bg-accent/40 active:bg-accent/60 md:hover:bg-accent/30 md:active:bg-accent/45'
         : 'hover:bg-accent/30 active:bg-accent/50'),
-    active && (isStrip ? 'bg-primary/8 md:bg-primary/8' : 'border-primary/60 ring-2 ring-primary/20'),
+    // Seçili hare: şerit kartları bitişik olduğu için orada içe çizilir
+    active && (isStrip ? 'selected-halo-inset bg-primary/8 md:bg-primary/8' : 'selected-halo border-primary/60'),
     className,
   );
 

@@ -10,7 +10,10 @@ import { StatusBadge } from '@/components/status-badge';
 import { MoneyCell } from '@/components/money-cell';
 import { DocumentChain, type ChainNode } from '@/components/document-chain';
 import { formatDate } from '@/lib/format';
+import { invoiceDisplayStatus } from '@/lib/status';
+import { D, ZERO } from '@plantero/core/money';
 import { getChain } from '@plantero/core/documents/chain';
+import { canSendEInvoice as isEInvoiceSendable } from '@plantero/core/accounting/einvoice';
 import { db } from '@plantero/db';
 
 export const metadata: Metadata = { title: 'Fatura Detayı' };
@@ -25,12 +28,18 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   if (!detail) notFound();
   const { invoice, partner, lines, payments } = detail;
 
+  const displayStatus = invoiceDisplayStatus(invoice);
+  const isReturn = invoice.kind === 'sales_return' || invoice.kind === 'purchase_return';
+  // I10: ödenmeyen ve açık olmayan kısım iadeyle kapanmıştır
+  const offsetAmount = invoice.status === 'cancelled' ? ZERO : D(invoice.grandTotal).minus(D(invoice.paidAmount)).minus(D(invoice.residual));
+  const residualLabel = invoice.kind === 'sales_return' ? 'Müşteriye geri ödenecek' : invoice.kind === 'purchase_return' ? 'Tedarikçiden alınacak' : 'Kalan';
+
   const chain = await getChain(db, 'invoice', id);
-  const current: ChainNode = { type: 'invoice', id: invoice.id, docNo: invoice.docNo, status: invoice.status, date: invoice.invoiceDate, amount: invoice.grandTotal, partnerName: partner.name };
+  const current: ChainNode = { type: 'invoice', id: invoice.id, docNo: invoice.docNo, status: displayStatus,date: invoice.invoiceDate, amount: invoice.grandTotal, partnerName: partner.name };
 
   const canCredit = userCan(user, 'accounting.invoice') && ['posted', 'partially_paid', 'paid'].includes(invoice.status) && !['sales_return', 'purchase_return'].includes(invoice.kind) && !detail.linkedCreditNoteId;
-  const canCancel = userCan(user, 'accounting.invoice') && invoice.status !== 'cancelled' && Number(invoice.paidAmount) === 0;
-  const canSendEInvoice = userCan(user, 'accounting.einvoice') && invoice.kind === 'sales' && invoice.status !== 'cancelled';
+  const canCancel = userCan(user, 'accounting.invoice') && invoice.status !== 'cancelled' && Number(invoice.paidAmount) === 0 && !detail.hasActiveCreditNote;
+  const canSendEInvoice = userCan(user, 'accounting.einvoice') && isEInvoiceSendable(invoice);
 
   return (
     <>
@@ -48,13 +57,13 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             <Link href={`/muhasebe/cariler/${partner.id}/ekstre`} className="inline-flex min-h-11 items-center underline decoration-dotted underline-offset-2 hover:text-foreground md:min-h-0">{partner.name}</Link>
             <span className="ml-3 border-l border-border/60 pl-3">{formatDate(invoice.invoiceDate)}</span>
             <span className="ml-3 border-l border-border/60 pl-3">vade {formatDate(invoice.dueDate)}</span>
-            {invoice.origin === 'manual' ? <span className="ml-3 border-l border-border/60 pl-3 text-muted-foreground/70">(manuel)</span> : null}
+            {invoice.origin === 'manual' ? <span className="ml-3 border-l border-border/60 pl-3 text-muted-foreground">(manuel)</span> : null}
           </span>
         }
         actions={<InvoiceDetailActions invoiceId={invoice.id} canCredit={canCredit} canCancel={canCancel} canSendEInvoice={canSendEInvoice} />}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={invoice.status} kind="invoice" />
+          <StatusBadge status={displayStatus} kind="invoice" />
           {invoice.kind === 'sales' ? <StatusBadge status={invoice.eInvoiceType === 'none' ? 'not_sent' : invoice.eInvoiceStatus} kind="e_invoice" /> : null}
           {invoice.journalEntryId ? (
             <Link href={`/muhasebe/yevmiye/${invoice.journalEntryId}`} className="inline-flex min-h-11 items-center text-[13px] text-muted-foreground underline decoration-dotted underline-offset-2 md:min-h-0 hover:text-foreground">
@@ -62,7 +71,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             </Link>
           ) : null}
           {detail.linkedCreditNoteId ? (
-            <Link href={`/muhasebe/faturalar/${detail.linkedCreditNoteId}`} className="inline-flex min-h-11 items-center text-[13px] text-primary underline decoration-dotted underline-offset-2 md:min-h-0">İade faturası kesildi ↗</Link>
+            <Link href={`/muhasebe/faturalar/${detail.linkedCreditNoteId}`} className="link inline-flex min-h-11 items-center text-[13px] md:min-h-0">İade faturası kesildi ↗</Link>
           ) : null}
           {detail.sourceInvoiceId ? (
             <Link href={`/muhasebe/faturalar/${detail.sourceInvoiceId}`} className="inline-flex min-h-11 items-center text-[13px] text-muted-foreground underline decoration-dotted underline-offset-2 md:min-h-0">Kaynak fatura ↗</Link>
@@ -94,9 +103,15 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           <div className="rounded-lg border border-border/60 p-4">
             <div className="mb-3 text-[13px] font-medium">Tahsilat / ödeme</div>
             <div className="mb-3 flex items-baseline justify-between">
-              <span className="text-[13px] text-muted-foreground">Kalan</span>
+              <span className="text-[13px] text-muted-foreground">{residualLabel}</span>
               <MoneyCell value={invoice.residual} currency={invoice.currency} className="text-base" />
             </div>
+            {offsetAmount.gt(0) ? (
+              <div className="mb-3 flex items-baseline justify-between text-[13px]">
+                <span className="text-muted-foreground">{isReturn ? 'Faturadan düşülen' : 'İadeyle kapanan'}</span>
+                <MoneyCell value={offsetAmount.toFixed(4)} currency={invoice.currency} />
+              </div>
+            ) : null}
             {payments.length ? (
               <ul className="space-y-2">
                 {payments.map((p) => (
@@ -109,11 +124,11 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : isReturn ? null : (
               <p className="text-[13px] text-muted-foreground">Henüz tahsilat/ödeme yapılmadı.</p>
             )}
-            {invoice.residual !== '0.0000' && invoice.status !== 'cancelled' ? (
-              <Link href="/muhasebe/tahsilatlar" className="mt-1 flex min-h-11 items-center text-[13px] text-primary underline decoration-dotted underline-offset-2 md:mt-3 md:min-h-0">
+            {invoice.residual !== '0.0000' && invoice.status !== 'cancelled' && !isReturn ? (
+              <Link href="/muhasebe/tahsilatlar" className="link mt-1 flex min-h-11 items-center text-[13px] md:mt-3 md:min-h-0">
                 Tahsilat/ödeme kaydet ↗
               </Link>
             ) : null}

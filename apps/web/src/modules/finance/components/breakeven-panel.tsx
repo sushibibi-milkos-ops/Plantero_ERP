@@ -1,12 +1,9 @@
 'use client';
 
-import NumberFlow from '@number-flow/react';
 import { Progress } from '@/components/ui/progress';
 import { formatMoney, formatPct } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { BreakEvenDto, SensitivityDto } from '../cashflow-queries';
-
-const MONEY_FMT = { style: 'currency' as const, currency: 'TRY', maximumFractionDigits: 0, minimumFractionDigits: 0 };
 
 export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sensitivity: SensitivityDto }) {
   const mtd = data.monthToDate;
@@ -19,7 +16,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
       <div className="rounded-xl border border-border/70 bg-card p-6">
         <div className="text-[13px] font-medium text-muted-foreground">Bu ay gereken minimum ciro</div>
         <div className="mt-1.5 font-mono text-3xl font-semibold tracking-tight tabular-nums">
-          <NumberFlow value={Number(data.targetRevenue)} locales="tr-TR" format={MONEY_FMT} />
+          {formatMoney(data.targetRevenue, 'TRY', { digits: 0 })}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border/60 pt-4 text-[13px] sm:grid-cols-4">
           <div>
@@ -53,7 +50,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
         </div>
         <Progress value={progressPct} className={cn(ahead && '[&>div]:bg-success')} />
         <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
-          <span>%{Number(mtd.progressPct).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} tamamlandı</span>
+          <span>{formatPct(mtd.progressPct, 1)} tamamlandı</span>
           <span>Hedef: {formatMoney(data.targetRevenue, 'TRY', { digits: 0 })}</span>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border/60 pt-4 text-[13px]">
@@ -67,7 +64,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
           </div>
           <div>
             <div className="text-muted-foreground">Gereken günlük tempo</div>
-            <div className={cn('mt-0.5 font-mono text-base font-medium tabular-nums', Number(mtd.dailyPaceNeeded) > Number(mtd.dailyPaceActual) && !ahead && 'text-warning')}>
+            <div className={cn('mt-0.5 font-mono text-base font-medium tabular-nums', Number(mtd.dailyPaceNeeded) > Number(mtd.dailyPaceActual) && !ahead && 'text-(--ink-warning)')}>
               {formatMoney(mtd.dailyPaceNeeded, 'TRY', { digits: 0 })}
             </div>
           </div>
@@ -84,7 +81,7 @@ export function BreakEvenPanel({ data, sensitivity }: { data: BreakEvenDto; sens
               <div key={c.code} className="flex items-center gap-3 text-[13px]">
                 <span className="w-32 shrink-0 truncate text-muted-foreground sm:w-48">{c.name}</span>
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, pct)}%` }} />
+                  <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} />
                 </div>
                 <span className="w-28 shrink-0 text-right font-mono tabular-nums">{formatMoney(c.share, 'TRY', { digits: 0 })}</span>
               </div>

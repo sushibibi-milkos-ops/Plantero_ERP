@@ -1,7 +1,11 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
 import { db, loans, loanInstallments, bankAccounts } from '@plantero/db';
-import { listConsolidatedInstallments, listOutstandingPrincipal, getOutstandingPrincipal } from '@plantero/core';
+import { businessDate, listConsolidatedInstallments, listOutstandingPrincipal, getOutstandingPrincipal, summarizeInstallments, type InstallmentSummary } from '@plantero/core';
+
+export async function getInstallmentSummary(): Promise<InstallmentSummary> {
+  return summarizeInstallments(await listConsolidatedInstallments(db), businessDate(new Date()));
+}
 
 export type LoanCardRow = {
   id: string; code: string; bankName: string; productName: string; rateKind: string; monthlyRatePct: string; monthlyInstallment: string;

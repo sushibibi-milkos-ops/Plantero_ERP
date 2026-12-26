@@ -229,7 +229,7 @@ export function DunningTable({ due, actions }: { due: DueInvoiceDto[]; actions: 
                       <Button
                         size="xs"
                         variant="ghost"
-                        className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                        className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                         onClick={() => setReviewing({ id: existing.id, docNo: r.docNo, partnerName: r.partnerName, channel: existing.channel, subject: existing.subject, body: existing.body })}
                       >
                         <Eye className="size-3.5" /> İncele ve gönder
@@ -240,7 +240,7 @@ export function DunningTable({ due, actions }: { due: DueInvoiceDto[]; actions: 
                       <Button
                         size="xs"
                         variant="ghost"
-                        className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                        className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                         onClick={() => setCreatingFor(r)}
                       >
                         <Sparkles className="size-3.5" /> Taslak oluştur

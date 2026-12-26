@@ -95,7 +95,7 @@ export default async function ReceiptsPage() {
         <NextStepHint
           action={
             userCan(user, 'stock.receive') ? (
-              <Link href="/depo/mal-kabul/yeni" className="shrink-0 font-medium text-primary hover:underline">
+              <Link href="/depo/mal-kabul/yeni" className="link shrink-0 font-medium">
                 + Yeni mal kabul
               </Link>
             ) : undefined

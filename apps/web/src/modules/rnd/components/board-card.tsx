@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/format';
 import type { BoardCardRow } from '../queries';
 
-const LABEL_COLORS = ['bg-primary/15 text-primary', 'bg-info/15 text-info', 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning', 'bg-destructive/12 text-destructive', 'bg-muted text-muted-foreground'];
+const LABEL_COLORS = ['bg-brand/15 text-(--ink-brand)', 'bg-info/15 text-info', 'bg-warning/15 text-[oklch(0.5_0.14_70)] dark:text-warning', 'bg-destructive/12 text-destructive', 'bg-muted text-muted-foreground'];
 function labelClass(label: string) {
   let hash = 0;
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) % LABEL_COLORS.length;
@@ -34,7 +34,7 @@ export function BoardCard({ card, onOpen, dragging = false }: { card: BoardCardR
       onClick={onOpen}
       className={cn(
         'w-full min-h-11 rounded-lg border border-border/60 bg-card p-2.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none',
-        'transition-[transform,box-shadow,opacity] duration-150 ease-out hover:border-border hover:shadow-sm active:scale-[0.98]',
+        'hover:border-border hover:shadow-sm',
         // focus-visible:border-ring + ring-[3px] ring-ring/50: kök neden düzeltmesi (Tur 10 P2
         // arge-board-16) — kart, tarayıcının varsayılan `outline: 1px auto` odak halkasını
         // gösteriyordu, panodaki paylaşılan Button'ların (Kart ekle/Kolon ekle) 3px yumuşak

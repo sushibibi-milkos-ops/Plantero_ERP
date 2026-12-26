@@ -1,8 +1,8 @@
 import 'server-only';
-import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema } from '@plantero/db';
-import { D, toDb, round4, ZERO, getChain } from '@plantero/core';
-import { getChannelRevenue } from '@plantero/core/sales/channels';
+import { D, toDb, round4, ZERO, getChain, businessDate } from '@plantero/core';
+import { getDailyChannelRevenue, groupRevenueByChannel, sumRevenue, type DailyChannelRevenueRow } from '@plantero/core/sales/channels';
 import { getFunnel } from '@plantero/core/sales/crm';
 
 const {
@@ -181,21 +181,10 @@ export type ChannelCardRow = {
 
 export async function listChannelCards(): Promise<ChannelCardRow[]> {
   const channels = await db.select().from(salesChannels).orderBy(asc(salesChannels.sortOrder));
-  const today = new Date().toISOString().slice(0, 10);
-  const monthStart = `${today.slice(0, 7)}-01`;
-
-  const monthAgg = await db
-    .select({ channelId: salesOrders.channelId, count: sql<string>`count(*)`, net: sql<string>`coalesce(sum(${salesOrders.netRevenue}::numeric * ${salesOrders.exchangeRate}::numeric), 0)` })
-    .from(salesOrders)
-    .where(and(eq(salesOrders.docType, 'order'), gte(salesOrders.orderDate, monthStart), inArray(salesOrders.status, ['confirmed', 'partially_delivered', 'delivered', 'invoiced', 'closed'])))
-    .groupBy(salesOrders.channelId);
-  const todayAgg = await db
-    .select({ channelId: salesOrders.channelId, net: sql<string>`coalesce(sum(${salesOrders.netRevenue}::numeric * ${salesOrders.exchangeRate}::numeric), 0)` })
-    .from(salesOrders)
-    .where(and(eq(salesOrders.docType, 'order'), eq(salesOrders.orderDate, today), inArray(salesOrders.status, ['confirmed', 'partially_delivered', 'delivered', 'invoiced', 'closed'])))
-    .groupBy(salesOrders.channelId);
-  const monthByChannel = new Map(monthAgg.map((r) => [r.channelId, r]));
-  const todayByChannel = new Map(todayAgg.map((r) => [r.channelId, r]));
+  const today = businessDate(new Date());
+  const monthDaily = await getDailyChannelRevenue(db, { from: `${today.slice(0, 7)}-01`, to: today });
+  const monthByChannel = new Map(groupRevenueByChannel(monthDaily).map((r) => [r.channelId, r]));
+  const todayByChannel = new Map(monthDaily.filter((r) => r.date === today).map((r) => [r.channelId, r]));
 
   const syncRows = await db
     .select({ channelId: channelOrders.channelId, lastSyncedAt: sql<Date>`max(${channelOrders.syncedAt})`, errors: sql<string>`count(*) filter (where ${channelOrders.syncStatus} = 'error')` })
@@ -208,9 +197,9 @@ export async function listChannelCards(): Promise<ChannelCardRow[]> {
 
   return channels.map((c) => ({
     channel: c,
-    todayRevenue: toDb(D(todayByChannel.get(c.id)?.net ?? 0)),
-    monthRevenue: toDb(D(monthByChannel.get(c.id)?.net ?? 0)),
-    orderCount: Number(monthByChannel.get(c.id)?.count ?? 0),
+    todayRevenue: toDb(D(todayByChannel.get(c.id)?.netRevenue)),
+    monthRevenue: toDb(D(monthByChannel.get(c.id)?.netRevenue)),
+    orderCount: monthByChannel.get(c.id)?.orderCount ?? 0,
     lastSyncedAt: syncByChannel.get(c.id)?.lastSyncedAt ?? null,
     lastSyncError: firstErrorByChannel.get(c.id) ?? null,
     pendingErrors: Number(syncByChannel.get(c.id)?.errors ?? 0),
@@ -257,33 +246,27 @@ export async function listCustomerPrices() {
 /* ==================================================================== */
 
 export type NetRevenuePeriodTotals = {
-  grossRevenue: string; commission: string; shipping: string; other: string; vatTotal: string; netRevenue: string; orderCount: number; avgBasket: string;
+  grossRevenue: string; returns: string; commission: string; shipping: string; other: string; vatTotal: string; netRevenue: string; orderCount: number; avgBasket: string;
 };
 
-async function periodTotals(from: string, to: string): Promise<NetRevenuePeriodTotals> {
-  const rows = await getChannelRevenue(db, { from, to });
-  let gross = ZERO, commission = ZERO, shipping = ZERO, other = ZERO, vat = ZERO, net = ZERO, orderCount = 0;
-  for (const r of rows) {
-    gross = gross.plus(r.subtotal);
-    commission = commission.plus(r.commissionAmount);
-    shipping = shipping.plus(r.shippingDeduction);
-    other = other.plus(r.otherDeduction);
-    vat = vat.plus(r.vatTotal);
-    net = net.plus(r.netRevenue);
-    orderCount += r.orderCount;
-  }
-  const avgBasket = orderCount > 0 ? round4(gross.div(orderCount)) : ZERO;
-  return { grossRevenue: toDb(gross), commission: toDb(commission), shipping: toDb(shipping), other: toDb(other), vatTotal: toDb(vat), netRevenue: toDb(net), orderCount, avgBasket: toDb(avgBasket) };
+function periodTotals(rows: DailyChannelRevenueRow[]): NetRevenuePeriodTotals {
+  const t = sumRevenue(rows);
+  const avgBasket = t.orderCount > 0 ? round4(t.subtotal.div(t.orderCount)) : ZERO;
+  return {
+    grossRevenue: toDb(t.subtotal), returns: toDb(t.returns), commission: toDb(t.commissionAmount), shipping: toDb(t.shippingDeduction),
+    other: toDb(t.otherDeduction), vatTotal: toDb(t.vatTotal), netRevenue: toDb(t.netRevenue), orderCount: t.orderCount, avgBasket: toDb(avgBasket),
+  };
 }
 
-export type ChannelBreakdownRow = { channelId: string; channelCode: string; channelName: string; gross: string; commission: string; shipping: string; other: string; net: string; netMarginPct: number };
+export type ChannelBreakdownRow = { channelId: string; channelCode: string; channelName: string; gross: string; returns: string; commission: string; shipping: string; other: string; net: string; netMarginPct: number };
 
 export async function getNetRevenueReport(from: string, to: string) {
-  const [current, rows] = await Promise.all([periodTotals(from, to), getChannelRevenue(db, { from, to })]);
   const days = Math.max(1, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000) + 1);
   const prevTo = new Date(new Date(from).getTime() - 86_400_000).toISOString().slice(0, 10);
   const prevFrom = new Date(new Date(prevTo).getTime() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
-  const previous = await periodTotals(prevFrom, prevTo);
+  const [daily, previousDaily] = await Promise.all([getDailyChannelRevenue(db, { from, to }), getDailyChannelRevenue(db, { from: prevFrom, to: prevTo })]);
+  const current = periodTotals(daily);
+  const previous = periodTotals(previousDaily);
 
   // Önceki dönem eşiğin altındaysa (para: <1₺) YA DA sonuç %500'ü aşarsa yüzde delta
   // anlamsızlaşıyor — Tur 2'de yalnızca "önceki < 1₺" korunuyordu, ama küçük-ama-sıfır-olmayan bir
@@ -298,38 +281,25 @@ export async function getNetRevenueReport(from: string, to: string) {
     return pct.abs().gt(DELTA_CAP_PCT) ? null : pct.toNumber();
   };
 
-  const breakdown: ChannelBreakdownRow[] = rows
+  const breakdown: ChannelBreakdownRow[] = groupRevenueByChannel(daily)
     .map((r) => ({
-      channelId: r.channelId, channelCode: r.channelCode, channelName: r.channelName, gross: toDb(r.subtotal), commission: toDb(r.commissionAmount),
+      channelId: r.channelId, channelCode: r.channelCode, channelName: r.channelName, gross: toDb(r.subtotal), returns: toDb(r.returns), commission: toDb(r.commissionAmount),
       shipping: toDb(r.shippingDeduction), other: toDb(r.otherDeduction), net: toDb(r.netRevenue),
       netMarginPct: r.subtotal.gt(0) ? r.netRevenue.div(r.subtotal).mul(100).toNumber() : 0,
     }))
     .sort((a, b) => D(b.net).comparedTo(D(a.net)));
 
   // Günlük kanal bazlı net ciro serisi (recharts)
-  const daily = await db
-    .select({ date: salesOrders.orderDate, channelCode: salesChannels.code, channelName: salesChannels.name, net: sql<string>`coalesce(sum(${salesOrders.netRevenue}::numeric * ${salesOrders.exchangeRate}::numeric), 0)` })
-    .from(salesOrders)
-    .innerJoin(salesChannels, eq(salesChannels.id, salesOrders.channelId))
-    .where(and(eq(salesOrders.docType, 'order'), gte(salesOrders.orderDate, from), lte(salesOrders.orderDate, to), inArray(salesOrders.status, ['confirmed', 'partially_delivered', 'delivered', 'invoiced', 'closed'])))
-    .groupBy(salesOrders.orderDate, salesChannels.code, salesChannels.name)
-    .orderBy(asc(salesOrders.orderDate));
-
   const dateSet = new Set<string>();
   for (let d = new Date(from); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 1)) dateSet.add(d.toISOString().slice(0, 10));
   const channelCodes = Array.from(new Set(daily.map((r) => r.channelCode)));
   const series = Array.from(dateSet)
     .sort()
     .map((date) => {
+      const dayRows = daily.filter((r) => r.date === date);
       const point: Record<string, string | number> = { date };
-      let total = 0;
-      for (const code of channelCodes) {
-        const match = daily.find((r) => r.date === date && r.channelCode === code);
-        const v = match ? Number(match.net) : 0;
-        point[code] = v;
-        total += v;
-      }
-      point.total = Math.round(total * 100) / 100;
+      for (const code of channelCodes) point[code] = dayRows.find((r) => r.channelCode === code)?.netRevenue.toNumber() ?? 0;
+      point.total = sumRevenue(dayRows).netRevenue.toDecimalPlaces(2).toNumber();
       return point;
     });
 
@@ -351,7 +321,10 @@ export async function getNetRevenueReport(from: string, to: string) {
     avgBasket: delta(current.avgBasket, previous.avgBasket),
   };
   const allComputable = Object.values(rawDeltas).every((v) => v !== null);
-  const deltas = allComputable ? rawDeltas : { gross: null, commission: null, shipping: null, net: null, orderCount: null, avgBasket: null };
+  // İade çoğu dönemde sıfırdır; "hep ya da hiç" kümesine girseydi diğer tüm rozetleri gizlerdi.
+  const deltas = allComputable
+    ? { ...rawDeltas, returns: delta(current.returns, previous.returns) }
+    : { gross: null, returns: null, commission: null, shipping: null, net: null, orderCount: null, avgBasket: null };
 
   return {
     current, previous, deltas,

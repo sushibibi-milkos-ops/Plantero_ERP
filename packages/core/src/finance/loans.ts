@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { loans, loanInstallments, journalEntries, type DbOrTx } from '@plantero/db';
-import { D, ZERO, round4, toDb, toDbRate, isZero4 } from '../money.js';
-import { businessDate } from '../dates.js';
+import { D, ZERO, round4, sum, toDb, toDbRate, isZero4 } from '../money.js';
+import { addDays, businessDate } from '../dates.js';
 import { postJournalEntry, type JournalLineInput } from '../accounting/journal.js';
 import { writeAudit } from '../audit/index.js';
 import { NotFoundError, ValidationError } from '../auth/errors.js';
@@ -266,4 +266,39 @@ export async function listConsolidatedInstallments(tx: DbOrTx): Promise<Consolid
     .innerJoin(loans, eq(loans.id, loanInstallments.loanId))
     .orderBy(loanInstallments.period, loans.code);
   return rows;
+}
+
+type ScheduleRow = Pick<ConsolidatedInstallmentRow, 'period' | 'dueDate' | 'installment' | 'status'>;
+export type InstallmentTotal = { count: number; total: string };
+
+const totalOf = (rows: ScheduleRow[]) => toDb(round4(sum(rows.map((r) => r.installment))));
+
+/**
+ * Vadesi `date` günü dahil gelmiş, ödenmemiş taksitler. Durum yalnızca 'paid' ile kıyaslanır:
+ * 'overdue' değerini hiçbir iş atamadığından gecikme vade tarihinden anlaşılır.
+ */
+export function unpaidInstallmentsDueBy(rows: ScheduleRow[], date: string): InstallmentTotal {
+  const due = rows.filter((r) => r.status !== 'paid' && r.dueDate <= date);
+  return { count: due.length, total: totalOf(due) };
+}
+
+export type InstallmentSummary = {
+  monthTotal: string;
+  monthPaid: string;
+  /** Yalnızca bu ayda taksit yoksa dolar */
+  nextPeriod: string | null;
+  pastDue: InstallmentTotal;
+};
+
+/** `/finans/krediler` özeti. `today` İstanbul takvim günüdür (`YYYY-MM-DD`). */
+export function summarizeInstallments(rows: ScheduleRow[], today: string): InstallmentSummary {
+  const current = today.slice(0, 7);
+  const month = rows.filter((r) => r.period === current);
+  const upcoming = rows.filter((r) => r.period > current && r.status !== 'paid').map((r) => r.period).sort();
+  return {
+    monthTotal: totalOf(month),
+    monthPaid: totalOf(month.filter((r) => r.status === 'paid')),
+    nextPeriod: month.length ? null : (upcoming[0] ?? null),
+    pastDue: unpaidInstallmentsDueBy(rows, addDays(today, -1)),
+  };
 }

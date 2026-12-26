@@ -39,8 +39,8 @@ export function MoneyCell({
       className={cn(
         'num inline-block text-right whitespace-nowrap',
         neg && 'text-destructive',
-        positiveSigned && 'text-warning',
-        (zero || muted) && 'text-muted-foreground/70',
+        positiveSigned && 'text-(--ink-warning)',
+        (zero || muted) && 'text-muted-foreground',
         className,
       )}
     >

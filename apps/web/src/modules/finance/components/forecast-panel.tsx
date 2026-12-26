@@ -270,7 +270,13 @@ export function GenerateCashForecastButton() {
 
 export function ForecastPanels({ data }: { data: ForecastPageData }) {
   const salesPoints = useMemo(() => buildSeries(data.salesHistory, data.salesForecast), [data]);
-  const cashPoints = useMemo(() => buildSeries(data.cashHistory, toCashDeltaSeries(data.cashForecast, data.currentBankBalance)), [data]);
+  // Bakiye bilinmiyorsa ilk ayın farkı hesaplanamaz (0'dan hesaplamak sahte bir akış gösterirdi):
+  // nakit grafiği yalnızca gerçekleşeni çizer.
+  const balanceMissing = data.currentBankBalance === null;
+  const cashPoints = useMemo(
+    () => buildSeries(data.cashHistory, data.currentBankBalance === null ? [] : toCashDeltaSeries(data.cashForecast, data.currentBankBalance)),
+    [data],
+  );
   const salesForecastFlat = useMemo(() => isFlatForecast(data.salesForecast), [data.salesForecast]);
   // Kriter 11 kök neden düzeltmesi (Tur 4, P1 — finans-tahmin-08): başlık sabit metinde "son 12 ay"
   // vaat ediyordu ama `loadSalesHistory` yalnızca TAMAMLANMIŞ ayları döndürür (bkz. forecast.ts
@@ -281,7 +287,9 @@ export function ForecastPanels({ data }: { data: ForecastPageData }) {
   const cashHistoryMonths = new Set(data.cashHistory.map((h) => h.period)).size;
   const cashForecastMonths = new Set(data.cashForecast.map((f) => f.period)).size;
   const salesTitle = salesForecastMonths > 0 ? `Toplam satış — son ${salesHistoryMonths} ay + ${salesForecastMonths} aylık tahmin` : `Toplam satış — son ${salesHistoryMonths} ay (tahmin üretilmedi)`;
-  const cashTitle = cashForecastMonths > 0 ? `Aylık net nakit akışı tahmini — son ${cashHistoryMonths} ay + ${cashForecastMonths} aylık tahmin` : `Aylık net nakit akışı tahmini — son ${cashHistoryMonths} ay (tahmin üretilmedi)`;
+  const cashTitle = balanceMissing
+    ? `Aylık net nakit akışı tahmini — son ${cashHistoryMonths} ay (banka bakiyesi girilmemiş)`
+    : cashForecastMonths > 0 ? `Aylık net nakit akışı tahmini — son ${cashHistoryMonths} ay + ${cashForecastMonths} aylık tahmin` : `Aylık net nakit akışı tahmini — son ${cashHistoryMonths} ay (tahmin üretilmedi)`;
 
   return (
     <div className="space-y-4">
@@ -338,9 +346,9 @@ export function ForecastPanels({ data }: { data: ForecastPageData }) {
           <EmptyState
             compact
             icon={TrendingUp}
-            title="Nakit tahmini üretilmedi"
-            description="Önce Bütçe ekranından “Gerçekleşenleri yenile”yi çalıştırın, sonra nakit tahminini üretin."
-            action={<GenerateCashForecastButton />}
+            title={balanceMissing ? 'Banka bakiyesi girilmemiş' : 'Nakit tahmini üretilmedi'}
+            description={balanceMissing ? 'Finans altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın.' : 'Önce Bütçe ekranından “Gerçekleşenleri yenile”yi çalıştırın, sonra nakit tahminini üretin.'}
+            action={balanceMissing ? undefined : <GenerateCashForecastButton />}
           />
         )}
       </div>
@@ -469,7 +477,7 @@ function ChannelForecastTable({ channelForecast, channels }: { channelForecast: 
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                     disabled={applyingId === f.id}
                     aria-label={`${nameById.get(f.channelId ?? '') ?? f.channelName ?? ''} — ${formatMonth(f.period)} tahminini uygula`}
                     onClick={() => applyRow(f)}

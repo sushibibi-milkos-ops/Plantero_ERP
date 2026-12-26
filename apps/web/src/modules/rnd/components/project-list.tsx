@@ -84,7 +84,7 @@ export function ProjectList({
           const p = row.original;
           const overTarget = p.targetUnitCost && p.currentUnitCost && Number(p.currentUnitCost) > Number(p.targetUnitCost);
           if (!p.currentUnitCost) return <span className="text-muted-foreground">—</span>;
-          return <MoneyCell value={p.currentUnitCost} digits={2} className={cn(overTarget && 'text-warning')} />;
+          return <MoneyCell value={p.currentUnitCost} digits={2} className={cn(overTarget && 'text-(--ink-warning)')} />;
         },
       },
       { id: 'ownerName', accessorFn: (r) => r.ownerName ?? '', header: 'Sahibi', meta: { width: 130, mobile: 'hidden' }, cell: ({ row }) => row.original.ownerName ?? <span className="text-muted-foreground">Sahipsiz</span> },
@@ -147,7 +147,8 @@ export function ProjectList({
             <Link
               key={p.id}
               href={`/arge/projeler/${p.id}/board`}
-              className="group flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4 transition-[transform,box-shadow] duration-150 ease-out hover:border-border hover:shadow-sm active:scale-[0.99]"
+              data-pressable
+              className="group flex flex-col gap-3 rounded-xl border border-border/60 bg-card p-4 hover:border-border hover:shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -168,7 +169,7 @@ export function ProjectList({
                 <div className="flex items-center justify-between border-t border-border/60 pt-3 text-[11px]">
                   <span className="text-muted-foreground">Birim maliyet</span>
                   <div className="flex items-center gap-1.5">
-                    {p.currentUnitCost ? <MoneyCell value={p.currentUnitCost} digits={2} className={cn('text-[13px] font-medium', overTarget && 'text-warning')} /> : <span className="text-muted-foreground">—</span>}
+                    {p.currentUnitCost ? <MoneyCell value={p.currentUnitCost} digits={2} className={cn('text-[13px] font-medium', overTarget && 'text-(--ink-warning)')} /> : <span className="text-muted-foreground">—</span>}
                     {p.targetUnitCost ? <span className="text-muted-foreground">/ hedef <MoneyCell value={p.targetUnitCost} digits={2} className="text-muted-foreground" /></span> : null}
                   </div>
                 </div>

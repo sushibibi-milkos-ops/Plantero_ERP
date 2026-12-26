@@ -38,7 +38,7 @@ export function NotificationBell({ className }: { className?: string }) {
       <Link href="/bildirimler">
         <Bell className="size-4" />
         {hasUnread ? (
-          <span className="absolute top-1 right-1 grid size-4 place-items-center rounded-full bg-destructive text-[9px] font-semibold text-white tabular-nums">
+          <span className="absolute top-1 right-1 grid size-4 place-items-center rounded-full bg-destructive text-[9px] font-semibold text-white tabular-nums dark:text-destructive-foreground">
             {count! > 9 ? '9+' : count}
           </span>
         ) : null}
