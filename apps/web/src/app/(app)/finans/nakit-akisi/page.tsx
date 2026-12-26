@@ -63,7 +63,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: Pro
         description={`36 aylık projeksiyon — ${formatDate(`${lines[0]?.period}-01`)} → ${formatDate(`${lines[lines.length - 1]?.period}-01`)}${computedAt ? ` · gerçekleşen veri en son ${formatDate(computedAt)} güncellendi` : ''}`}
         actions={
           // Telefonda senaryo tam satır, altında iki düğme yan yana
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <div className="col-span-2">
               <ScenarioSelect scenario={scenario} />
             </div>

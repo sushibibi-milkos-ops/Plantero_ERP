@@ -78,8 +78,8 @@ export function StatusBadge({
         className,
       )}
     >
-      {dot ? <span aria-hidden className={cn('size-1.5 rounded-full', t.dot, pulseDot && 'motion-safe:animate-pulse')} /> : null}
-      {label ?? info.label}
+      {dot ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', t.dot, pulseDot && 'motion-safe:animate-pulse')} /> : null}
+      <span>{label ?? info.label}</span>
     </span>
   );
 }

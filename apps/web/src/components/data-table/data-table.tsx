@@ -73,7 +73,7 @@ export type DataTableProps<T> = {
 /** Sabit yerleşimde (kullanıcı sütun çekince) içerik komşu sütuna taşmaz, "…" ile kesilir.
  *  `.truncate` kutuları sütunu doldurur: auto yerleşim için verilmiş sabit genişlik genişletmeyi engellemesin. */
 const FIXED_CELL =
-  'overflow-hidden text-ellipsis [&>*]:max-w-full [&>.truncate]:w-full [&>*]:overflow-clip [&>*]:text-ellipsis [&>*>*]:min-w-0 [&>*>*]:overflow-clip [&>*>*]:text-ellipsis';
+  'overflow-hidden text-ellipsis [&>*]:max-w-full [&>.truncate]:w-full [&>*]:overflow-clip [&>*]:text-ellipsis [&>*>*]:min-w-0 [&>*>*]:overflow-clip [&>*>*]:text-ellipsis [&_span]:min-w-0 [&_span]:overflow-clip [&_span]:text-ellipsis';
 
 /** Sütun sınırındaki tutma alanı: yalnızca fareli cihazda; çizgi üzerine gelince ve sürerken görünür */
 const RESIZER =

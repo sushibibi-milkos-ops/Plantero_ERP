@@ -45,6 +45,25 @@ const pageOverflow = (page: Page) =>
 test.describe('Sütun genişliği', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  test('daraltılan miktar sütununda baştaki rakam kırpılmaz', async ({ page }) => {
+    await loginAs(page, 'admin');
+    await page.goto('/depo/lotlar');
+    await expect(header(page, 'onHandQty')).toBeVisible();
+    await expect(async () => {
+      await drag(page, 'onHandQty', -200);
+      expect(await widthOf(page, 'onHandQty')).toBeLessThan(70);
+    }).toPass();
+    // Sağa yaslı içerik sola taşarsa "2.000" yerine "00" okunur
+    const cutFromLeft = await page.locator('tbody tr').evaluateAll((rows, index) =>
+      rows.filter((row) => {
+        const cell = (row as HTMLTableRowElement).cells[index];
+        if (!cell) return false;
+        const left = cell.getBoundingClientRect().left;
+        return [...cell.querySelectorAll('span')].some((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().left < left);
+      }).length, await header(page, 'onHandQty').evaluate((th) => (th as HTMLTableCellElement).cellIndex));
+    expect(cutFromLeft).toBe(0);
+  });
+
   test('yalnızca çekilen sütun değişir, sayfa yatay kaymaz ve yenilemede korunur', async ({ page }) => {
     const before = await openAndWiden(page);
     const after = await allWidths(page);
