@@ -7,7 +7,7 @@ import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 import { MobileNav } from './mobile-nav';
 import { CommandMenu } from './command-menu';
-import { SIDEBAR_COOKIE } from './sidebar-cookie';
+import { SIDEBAR_COOKIE, SIDEBAR_WIDTH_COOKIE } from './sidebar-cookie';
 
 export type ShellUser = {
   userId: string;
@@ -23,6 +23,9 @@ type ShellContextValue = {
   nav: MenuGroup[];
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
+  /** Açık kenar çubuğunun kayıtlı genişliği (px); dar ekranda CSS %40 ile sınırlar */
+  width: number;
+  setWidth: (v: number) => void;
   commandOpen: boolean;
   setCommandOpen: (v: boolean) => void;
   mobileMenuOpen: boolean;
@@ -43,19 +46,22 @@ export function useShell(): ShellContextValue {
 
 /**
  * Uygulama kabuğu: sol kenar çubuğu + üst bar + mobil alt sekmeler + ⌘K.
- * Daraltma durumu cookie'de tutulur (SSR'da doğru genişlikle gelir, zıplama olmaz).
+ * Daraltma durumu ve genişlik cookie'de tutulur (SSR'da doğru genişlikle gelir, zıplama olmaz).
  */
 export function AppShell({
   user,
   initialCollapsed,
+  initialWidth,
   children,
 }: {
   user: ShellUser;
   initialCollapsed: boolean;
+  initialWidth: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsedState] = useState(initialCollapsed);
+  const [width, setWidthState] = useState(initialWidth);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
@@ -66,6 +72,11 @@ export function AppShell({
   const setCollapsed = useCallback((v: boolean) => {
     setCollapsedState(v);
     document.cookie = `${SIDEBAR_COOKIE}=${v ? 'collapsed' : 'expanded'}; path=/; max-age=31536000; samesite=lax`;
+  }, []);
+
+  const setWidth = useCallback((v: number) => {
+    setWidthState(v);
+    document.cookie = `${SIDEBAR_WIDTH_COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`;
   }, []);
 
   // Rota değişince mobil menüyü kapat. Odak modunu burada sıfırlamıyoruz — `useFocusMode()` kendi
@@ -93,8 +104,8 @@ export function AppShell({
   }, [collapsed, setCollapsed]);
 
   const value = useMemo<ShellContextValue>(
-    () => ({ user, can, nav, collapsed, setCollapsed, commandOpen, setCommandOpen, mobileMenuOpen, setMobileMenuOpen, focusMode, setFocusMode }),
-    [user, can, nav, collapsed, setCollapsed, commandOpen, mobileMenuOpen, focusMode],
+    () => ({ user, can, nav, collapsed, setCollapsed, width, setWidth, commandOpen, setCommandOpen, mobileMenuOpen, setMobileMenuOpen, focusMode, setFocusMode }),
+    [user, can, nav, collapsed, setCollapsed, width, setWidth, commandOpen, mobileMenuOpen, focusMode],
   );
 
   // Odak modu: kenar çubuğu, üst bar ve mobil sekmeler kalkar; içerik viewport'un tamamını kullanır.

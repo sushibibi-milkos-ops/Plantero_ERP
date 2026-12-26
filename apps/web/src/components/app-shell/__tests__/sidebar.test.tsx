@@ -6,15 +6,25 @@ import { filterNav } from '@/lib/nav';
 import { Sidebar } from '../sidebar';
 import { navCurrent, parseOpenGroups } from '../use-nav-groups';
 
-const state = vi.hoisted(() => ({ pathname: '/kokpit' }));
+const state = vi.hoisted(() => ({ pathname: '/kokpit', collapsed: false, width: 240, setCollapsed: vi.fn(), setWidth: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => state.pathname }));
 vi.mock('@/components/app-shell/app-shell', () => ({
-  useShell: () => ({ nav: filterNav(() => true), collapsed: false, setCollapsed: () => {} }),
+  useShell: () => ({
+    nav: filterNav(() => true),
+    collapsed: state.collapsed,
+    setCollapsed: state.setCollapsed,
+    width: state.width,
+    setWidth: state.setWidth,
+  }),
 }));
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  state.collapsed = false;
+  state.width = 240;
+  state.setCollapsed.mockClear();
+  state.setWidth.mockClear();
 });
 
 describe('parseOpenGroups', () => {
@@ -54,12 +64,18 @@ describe('klasik kenar çubuğu', () => {
     const button = arrow('Finans');
     expect(button.closest('a')).toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(document.getElementById(button.getAttribute('aria-controls')!)).not.toBeNull();
+    const list = document.getElementById(button.getAttribute('aria-controls')!)!;
+    expect(list).not.toBeNull();
+    // Bağlantılar DOM'da durur ama klavye ve ekran okuyucu erişemez
+    expect(list.querySelector('a[href="/muhasebe/banka"]')).not.toBeNull();
+    expect(list.hasAttribute('inert')).toBe(true);
+    expect(list.style.visibility).toBe('hidden');
     expect(link('Banka')).toBeNull();
 
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(button.getAttribute('aria-label')).toBe('Finans alt sayfalarını gizle');
+    expect(list.hasAttribute('inert')).toBe(false);
     expect(link('Banka')).not.toBeNull();
   });
 
@@ -103,5 +119,52 @@ describe('klasik kenar çubuğu', () => {
     render(view());
     expect(arrow('Satış').getAttribute('aria-expanded')).toBe('true');
     expect(arrow('Finans').getAttribute('aria-expanded')).toBe('false');
+  });
+});
+
+describe('kenar çubuğu genişliği', () => {
+  const view = () => (
+    <TooltipProvider>
+      <Sidebar />
+    </TooltipProvider>
+  );
+  const handle = () => screen.getByRole('separator', { name: 'Kenar çubuğu genişliği' });
+  const aria = (name: string) => handle().getAttribute(`aria-${name}`);
+
+  it('tutma alanı dikey ayırıcıdır ve sınırlarını bildirir', () => {
+    state.width = 300;
+    render(view());
+    expect([aria('orientation'), aria('valuenow'), aria('valuemin'), aria('valuemax')]).toEqual(['vertical', '300', '208', '360']);
+  });
+
+  it('ok tuşları 16px adımlar, sınırı aşmaz', () => {
+    render(view());
+    fireEvent.keyDown(handle(), { key: 'ArrowRight' });
+    fireEvent.keyDown(handle(), { key: 'ArrowLeft' });
+    expect(state.setWidth.mock.calls).toEqual([[256], [224]]);
+
+    cleanup();
+    state.setWidth.mockClear();
+    state.width = 208;
+    render(view());
+    fireEvent.keyDown(handle(), { key: 'ArrowLeft' });
+    expect(state.setWidth).not.toHaveBeenCalled();
+  });
+
+  it('çift tıklama varsayılan genişliğe döndürür', () => {
+    state.width = 320;
+    render(view());
+    fireEvent.doubleClick(handle());
+    expect(state.setWidth).toHaveBeenCalledWith(240);
+    expect(state.setCollapsed).not.toHaveBeenCalled();
+  });
+
+  it('daraltılmışken sağ ok açar', () => {
+    state.collapsed = true;
+    render(view());
+    expect(aria('valuenow')).toBe('56');
+    fireEvent.keyDown(handle(), { key: 'ArrowRight' });
+    expect(state.setCollapsed).toHaveBeenCalledWith(false);
+    expect(state.setWidth).not.toHaveBeenCalled();
   });
 });

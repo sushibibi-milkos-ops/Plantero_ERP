@@ -33,12 +33,19 @@ export function useNavGroups(nav: NavGroup[], pathname: string) {
   // Etkin başlık açık gelir; okla kapatılırsa yalnızca o sayfada kapalı kalır, gezinince yine açılır
   const [closedOn, setClosedOn] = useState<string | null>(null);
 
+  // Kayıtlı açık başlıklar boyandıktan sonra açılır: ilk yüklemede liste animasyonu oynamaz
+  const [animate, setAnimate] = useState(false);
+
   useEffect(() => {
     try {
       setOpen(parseOpenGroups(localStorage.getItem(OPEN_GROUPS_KEY)));
     } catch {
       /* depolama kapalı olabilir */
     }
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setAnimate(true));
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -61,5 +68,5 @@ export function useNavGroups(nav: NavGroup[], pathname: string) {
     }
   };
 
-  return { activeGroupId, isOpen, toggle };
+  return { activeGroupId, isOpen, toggle, animate };
 }
