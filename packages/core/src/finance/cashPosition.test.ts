@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { bankAccounts, type Tx } from '@plantero/db';
 import { getCashPosition } from './cashPosition.js';
-import { getBankSummary } from '../cockpit/kpis.js';
 import { withRollback, suffix } from '../__tests__/helpers.js';
 
 const TODAY = '2026-12-20';
@@ -34,7 +33,6 @@ describe('finance/cashPosition — getCashPosition', () => {
       const position = await getCashPosition(tx, { today: TODAY });
       expect(position).toMatchObject({ total: '-750.2500', asOf: '2026-12-19', staleAccounts: [], missingAccounts: [] });
       expect(position.foreignAccounts).toEqual([{ code: eur, bankName: 'Test Banka', currency: 'EUR', balance: '90.0000', balanceDate: '2026-12-20' }]);
-      expect((await getBankSummary(tx)).totalTry).toBe('-750.2500');
     });
   });
 
@@ -71,7 +69,6 @@ describe('finance/cashPosition — getCashPosition', () => {
       expect(await getCashPosition(tx, { today: TODAY })).toEqual({ total: null, asOf: null, staleAccounts: [], missingAccounts: [], foreignAccounts: [] });
       await onlyAccounts(tx, [{ balance: '0', date: null }, { balance: '10', date: '2026-12-19', currency: 'EUR' }]);
       expect((await getCashPosition(tx, { today: TODAY })).total).toBeNull();
-      expect((await getBankSummary(tx)).totalTry).toBeNull();
     });
   });
 });

@@ -1,20 +1,16 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { requirePermission } from '@/lib/auth';
 import { getNetRevenueReport } from '@/modules/sales/queries';
-import { resolveRange, PERIOD_LABELS, type PeriodKey } from '@/modules/sales/period';
+import { resolveRange } from '@/modules/sales/period';
 import { NetRevenueChart } from '@/modules/sales/components/net-revenue-chart';
-import { NetRevenueDateRange } from '@/modules/sales/components/net-revenue-date-range';
+import { PeriodPicker } from '@/modules/sales/components/period-picker';
 import { PageHeader } from '@/components/page-header';
 import { KpiCard } from '@/components/kpi-card';
 import { KpiStripRow } from '@/components/kpi-strip';
 import { MoneyCell } from '@/components/money-cell';
-import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Net Ciro' };
 export const dynamic = 'force-dynamic';
-
-const PRESETS: PeriodKey[] = ['bugun', '7g', '30g', 'ay'];
 
 /** formatPct gereksiz sıfırları atar (%100 vs %77,4) — bu sütunda karışık hassasiyet yerine her
  *  zaman 1 ondalık basılır ki sağa hizalı ondalık ayracı tüm satırlarda aynı x'e düşsün. */
@@ -38,22 +34,7 @@ export default async function NetRevenuePage({ searchParams }: { searchParams: P
       >
         {/* Tur 10 P1 satis-net-ciro-03: h-8 (32px) 44px eşiğinin altındaydı; bu 5 kontrol sayfanın
             TEK filtresi. Masaüstünde eski yoğun h-8 korunur. */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {PRESETS.map((p) => (
-            <Link
-              key={p}
-              href={`/satis/net-ciro?period=${p}`}
-              data-pressable
-              className={cn(
-                'inline-flex h-11 items-center rounded-md px-3 text-[13px] font-medium md:h-8',
-                period === p ? 'selected-halo bg-primary text-primary-foreground' : 'border border-border/70 bg-background hover:bg-accent',
-              )}
-            >
-              {PERIOD_LABELS[p]}
-            </Link>
-          ))}
-          <NetRevenueDateRange from={from} to={to} active={period === 'custom'} />
-        </div>
+        <PeriodPicker basePath="/satis/net-ciro" period={period} from={from} to={to} />
       </PageHeader>
 
       {/* Stripe tarzı KPI şeridi (KpiStripRow + variant="strip") — /depo/stok ile aynı dil; kutulu

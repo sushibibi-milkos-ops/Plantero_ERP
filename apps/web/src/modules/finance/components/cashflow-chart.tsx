@@ -63,27 +63,34 @@ function ChartTooltip({ active, payload, label, name, color }: { active?: boolea
   );
 }
 
+/** Dönem sonu nakit çizgisi (Nakit Akışı ve Ana Sayfa). En az bir ayın bakiyesi bilinmelidir. */
+export function ClosingCashChart({ points }: { points: Point[] }) {
+  const closingTicks = niceTicks(points.flatMap((p) => (p.closingCash === null ? [] : [p.closingCash])));
+
+  return (
+    <ResponsiveContainer width="100%" height={220}>
+      <AreaChart data={points} margin={chartMargin}>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis {...xAxisProps} />
+        <YAxis {...yAxisProps} ticks={closingTicks} domain={[closingTicks[0]!, closingTicks[closingTicks.length - 1]!]} />
+        <ReferenceLine {...zeroLine} />
+        <Tooltip content={<ChartTooltip name="Dönem sonu nakit" color={() => CLOSING_COLOR} />} cursor={{ stroke: 'var(--input)' }} isAnimationActive={false} allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ outline: 'none' }} />
+        <Area type="linear" dataKey="closingCash" name="Dönem sonu nakit" stroke={CLOSING_COLOR} strokeWidth={2} fill={CLOSING_COLOR} fillOpacity={0.04} isAnimationActive={false} />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
 export function CashflowChart({ points }: { points: Point[] }) {
-  const closingValues = points.flatMap((p) => (p.closingCash === null ? [] : [p.closingCash]));
-  const closingTicks = niceTicks(closingValues);
   const netTicks = niceTicks(points.map((p) => p.netCashflow), 3);
 
   return (
     <SectionCard title="Dönem sonu nakit" className="mb-4">
       <div className="p-3 md:p-4">
-        {closingValues.length === 0 ? (
+        {points.every((p) => p.closingCash === null) ? (
           <EmptyState compact title="Banka bakiyesi girilmemiş" description="Finans altındaki Banka ekranından kapanış bakiyesi olan bir MT940 ekstresi içe aktarın." />
         ) : (
-          <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={points} margin={chartMargin}>
-              <CartesianGrid stroke="var(--border)" vertical={false} />
-              <XAxis {...xAxisProps} />
-              <YAxis {...yAxisProps} ticks={closingTicks} domain={[closingTicks[0]!, closingTicks[closingTicks.length - 1]!]} />
-              <ReferenceLine {...zeroLine} />
-              <Tooltip content={<ChartTooltip name="Dönem sonu nakit" color={() => CLOSING_COLOR} />} cursor={{ stroke: 'var(--input)' }} isAnimationActive={false} allowEscapeViewBox={{ x: false, y: false }} wrapperStyle={{ outline: 'none' }} />
-              <Area type="linear" dataKey="closingCash" name="Dönem sonu nakit" stroke={CLOSING_COLOR} strokeWidth={2} fill={CLOSING_COLOR} fillOpacity={0.04} isAnimationActive={false} />
-            </AreaChart>
-          </ResponsiveContainer>
+          <ClosingCashChart points={points} />
         )}
       </div>
 

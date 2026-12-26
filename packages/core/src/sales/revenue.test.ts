@@ -5,7 +5,6 @@ import { getChannelRevenue, getDailyChannelRevenue, sumRevenue, type RevenueMeas
 import { createSalesDoc, confirmOrder, cancelOrder } from './orders.js';
 import { createInvoiceFromOrder } from './invoicing.js';
 import { createCreditNote, cancelInvoice } from '../accounting/invoices.js';
-import { getChannelSalesToday, getSalesCards } from '../cockpit/kpis.js';
 import { getMonthToDate } from '../finance/cashflow.js';
 import { D } from '../money.js';
 import { withRollback, seedBase, ctx, d, today, type Base } from '../__tests__/helpers.js';
@@ -146,7 +145,8 @@ describe('sales/revenue — net ciro', () => {
     });
   });
 
-  it('Ana Sayfa, Net Ciro ve Başabaş aynı dönem için aynı tutarı verir', async () => {
+  // Ana Sayfa, Net Ciro ekranıyla aynı `getDailyChannelRevenue` okumasını kullanır
+  it('Net Ciro ve Başabaş aynı dönem için aynı tutarı verir', async () => {
     await withRollback(async (tx) => {
       const { b, channelId } = await setup(tx);
       await makeOrder(tx, b, channelId, '2001-05-10');
@@ -156,15 +156,10 @@ describe('sales/revenue — net ciro', () => {
 
       const netCiro = sumRevenue(await getChannelRevenue(tx, { from: '2001-05-01', to: '2001-05-31' }));
       const breakEven = await getMonthToDate(tx, '2001-05', D(10_000));
-      const dashboard = await getChannelSalesToday(tx, { date: '2001-05-16' });
 
       // 855 (10 Mayıs) + 500 − 50 − 45 − 500 (16 Mayıs, tamamı iade)
       expect(netCiro.netRevenue.toFixed(4)).toBe('760.0000');
       expect(breakEven.actualNetRevenue.toFixed(4)).toBe('760.0000');
-      expect(dashboard.trend7d.reduce((acc, p) => acc.plus(p.net), D(0)).toFixed(4)).toBe('760.0000');
-      expect(dashboard.netTotal).toBe(sumRevenue(await getChannelRevenue(tx, { from: '2001-05-16', to: '2001-05-16' })).netRevenue.toFixed(4));
-      expect(dashboard.grossTotal).toBe('500.0000');
-      expect(dashboard.rows.map((r) => r.orderCount)).toEqual([1]);
     });
   });
 
@@ -192,24 +187,6 @@ describe('sales/revenue — net ciro', () => {
 
       expect(mtd.actualNetRevenue.toFixed(4)).toBe('0.0000');
       expect(mtd.dailyPaceNeeded.toFixed(4)).toBe(D(1000).div(31).toFixed(4));
-    });
-  });
-
-  it('bugünkü sipariş sayısı ve en çok satan 5, taslak ve iptal siparişleri saymaz', async () => {
-    await withRollback(async (tx) => {
-      const { b, channelId } = await setup(tx);
-      const before = await getSalesCards(tx);
-      // Yerel veriden bağımsız olarak ilk 5'e girecek kadar büyük tutar
-      await makeOrder(tx, b, channelId, today(), { unitPrice: 900_000_000, status: 'draft' });
-      await makeOrder(tx, b, channelId, today(), { unitPrice: 900_000_000, status: 'cancelled' });
-      const skipped = await getSalesCards(tx);
-      expect(skipped.todayOrders).toBe(before.todayOrders);
-      expect(skipped.top5Products.find((p) => p.productId === b.finished.id)).toBeUndefined();
-
-      await makeOrder(tx, b, channelId, today(), { unitPrice: 900_000_000 });
-      const counted = await getSalesCards(tx);
-      expect(counted.todayOrders).toBe(before.todayOrders + 1);
-      expect(counted.top5Products[0]).toMatchObject({ productId: b.finished.id, qty: '10.0000' });
     });
   });
 });
