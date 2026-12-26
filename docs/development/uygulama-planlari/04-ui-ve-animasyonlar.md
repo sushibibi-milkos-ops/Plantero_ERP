@@ -160,7 +160,7 @@ Kural: günde onlarca kez yapılan işte animasyon yok. Projedeki `animate` ve `
 3. Üç ekran: açık ve koyu, 1440px, 1280px, 390px ve 375px. Yukarıdaki edge case'ler görüntüyle kontrol edilir.
 4. 114 sayfanın tamamı açılıp taranır: konsol hatası, yatay taşma, okunmayan metin, kaybolan çizgi veya düğme. Bozuklar düzeltilir, yalnızca güzelleştirme gerekenler yayma planına yazılır.
 5. `qa-tester`: satış, finans ve operatör rolleriyle, klavye gezinmesi dahil. Veri değişmediği için `veri-critic` gerekmez.
-6. `CLAUDE.md` içindeki "görsel yön belli değil" satırı ve `docs/ARCHITECTURE.md` stil satırı güncellenir. Görsel yön `docs/WORK/DECISIONS.md` dosyasına eklenir.
+6. `CLAUDE.md` içindeki "görsel yön belli değil" satırı ve `docs/ARCHITECTURE.md` stil satırı güncellenir. Görsel yön `docs/DECISIONS.md` dosyasına eklenir.
 7. Adımı kullanıcının tarayıcı ve telefon denemesi kapatır. Onay gelmeden dal birleştirilmez.
 
 **Kabul ölçütü:** Üç ekran iki temada ve telefonda referansla aynı dili konuşur. Ekranda tek ana düğme vardır, yeşil yalnızca yukarıdaki yerlerde kalır. Hiçbir sayfa bozulmaz, hiçbir içerik ve işlev kaybolmaz.
@@ -171,7 +171,7 @@ Kural: günde onlarca kez yapılan işte animasyon yok. Projedeki `animate` ve `
 - Kodu Sonnet alt ajanları yazar (Faz 7 medium, diğerleri high). Claude diff'i ve ekran görüntülerini inceler. Codex kullanılmaz.
 - **Ara durak:** Faz 4 bitince Siparişler ekranı kullanıcıya gösterilir. Yön beğenilmezse diğer iki ekrana geçmeden düzeltilir.
 - Onaydan sonra kalan ekranlara yayma, ayrı bir planla ve bölüm bölüm yapılır.
-- **Bu plan bitince ilk iş:** [UI notlarına](<../UI REFERENCE/Plantero ERP UI Notları.md>) uygulama başladıktan sonra eklenen maddeler birlikte incelenir ve değişikliklere oradan devam edilir. Bu planın kapsamına girmezler.
+- **Bu plan bitince ilk iş:** [UI notlarına](<../UI REFERENCE/Plantero ERP UI Notları.md>) uygulama başladıktan sonra eklenen maddeler bu planın kapsamında değildir, [04.1 planında](04-1-etkilesim-ve-hareket.md) uygulanır.
 
 ## Yayma planına kalanlar
 
