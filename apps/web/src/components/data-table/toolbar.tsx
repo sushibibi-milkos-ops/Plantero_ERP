@@ -34,6 +34,7 @@ export function DataTableToolbar<TData>({
   columnToggle = true,
   extra,
   total,
+  onResetWidths,
 }: {
   table: Table<TData>;
   searchable?: boolean;
@@ -42,6 +43,8 @@ export function DataTableToolbar<TData>({
   columnToggle?: boolean;
   extra?: React.ReactNode;
   total?: number;
+  /** Verilirse "Sütunlar" menüsünde genişlik sıfırlama çıkar (yalnızca ayar varken) */
+  onResetWidths?: () => void;
 }) {
   const globalFilter = (table.getState().globalFilter as string | undefined) ?? '';
   const showToolbar = searchable || filters.length > 0 || columnToggle || extra;
@@ -175,6 +178,12 @@ export function DataTableToolbar<TData>({
                       {c.getIsVisible() ? <Check className="ml-auto size-3 text-primary" /> : null}
                     </DropdownMenuCheckboxItem>
                   ))}
+                {onResetWidths ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={onResetWidths}>Genişlikleri sıfırla</DropdownMenuItem>
+                  </>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}

@@ -15,9 +15,10 @@ export function DataTableColumnHeader<TData, TValue>({
   className?: string;
 }) {
   const align = column.columnDef.meta?.align;
-  // Başlık metni asla kırpılmaz — sütun genişliğini gövde hücreleri belirler (whitespace-nowrap),
+  // Başlık metni burada kırpılmaz — sütun genişliğini gövde hücreleri belirler (whitespace-nowrap),
   // dar sütunlar meta.width ile açıkça genişletilir; aksi halde "Kalite Skoru" gibi başlıklar kesilip
-  // altındaki dar gövde ile tutarsız görünürdü.
+  // altındaki dar gövde ile tutarsız görünürdü. Yalnızca kullanıcı sütunu kendisi daraltınca
+  // DataTable başlığı "…" ile keser.
   if (!column.getCanSort() || column.columnDef.meta?.noSort) {
     return <span className={cn('block whitespace-nowrap', align === 'right' && 'text-right', className)}>{title}</span>;
   }
